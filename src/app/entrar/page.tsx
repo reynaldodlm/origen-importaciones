@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
+import { GlobeHero } from "@/components/three/globe-hero";
 import { demoEnabled, env } from "@/lib/env";
 import { DEMO_PERSONAS } from "@/lib/demo";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -28,6 +29,9 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
         <Link href="/" className="relative z-10">
           <Logo tone="white" />
         </Link>
+        <div className="relative z-10 mx-auto w-full max-w-[440px]">
+          <GlobeHero tiles={false} compact />
+        </div>
         <div className="relative z-10">
           <p className="text-[44px] font-semibold leading-[1.05] tracking-[-0.03em]">
             Lo que no sepas,

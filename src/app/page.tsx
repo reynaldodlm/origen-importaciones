@@ -1,5 +1,6 @@
 import { ButtonLink, Eyebrow, Logo } from "@/components/ui";
-import { RouteVisual } from "@/components/route-visual";
+import { GlobeHero } from "@/components/three/globe-hero";
+import { ContainerHero } from "@/components/three/container-hero";
 import { Reveal } from "@/components/reveal";
 
 const STAGES = [
@@ -71,8 +72,10 @@ export default function Home() {
               </Reveal>
             </div>
             <div className="relative">
-              <RouteVisual />
-              <p className="mt-3 text-right text-[11px] text-white/40">Ilustración. Los datos de las etiquetas son de ejemplo.</p>
+              <GlobeHero />
+              <p className="mt-3 text-right text-[11px] text-white/40">
+                Ilustración. Las ciudades están en su lugar real; las rutas y las etiquetas son de ejemplo.
+              </p>
             </div>
           </div>
         </div>
@@ -123,7 +126,8 @@ export default function Home() {
               </p>
             </Reveal>
             <Reveal delay={0.1}>
-              <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur">
+              <ContainerHero />
+              <div className="-mt-6 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur">
                 <p className="text-[12px] uppercase tracking-[0.16em] text-white/50">Cómo se calcula</p>
                 <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
                   <div className="rounded-2xl bg-white/5 p-4">
