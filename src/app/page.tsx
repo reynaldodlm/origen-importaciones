@@ -1,7 +1,14 @@
 import { ButtonLink, Eyebrow, Logo } from "@/components/ui";
 import { GlobeHero } from "@/components/three/globe-hero";
 import { ContainerHero } from "@/components/three/container-hero";
+import Image from "next/image";
 import { Reveal } from "@/components/reveal";
+
+const SCENES = [
+  { src: "/visuales/06-inspeccion-proveedor-960.webp", t: "Buscamos y revisamos", d: "Muestras, medidas y fichas antes de que pagues." },
+  { src: "/visuales/05-consolidacion-tarima-960.webp", t: "Consolidamos", d: "Lo de varios proveedores sale junto y protegido." },
+  { src: "/visuales/04-ruta-origen-destino-960.webp", t: "Llega a tu bodega", d: "Del origen a México con cada paso a la vista." },
+];
 
 const STAGES = [
   { n: "01", t: "Entender", d: "Nos cuentas qué quieres traer, aunque no tengas todos los datos. Lo que no sepas se vuelve una pregunta para tu asesor.", live: true },
@@ -88,6 +95,31 @@ export default function Home() {
             Un solo expediente, de la idea a tu bodega.
           </h2>
         </Reveal>
+        <div className="mt-12 -mx-5 flex snap-x snap-mandatory gap-4 scroll-px-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+          {SCENES.map((sc, i) => (
+            <Reveal key={sc.src} delay={i * 0.08} className="w-[78%] shrink-0 snap-start sm:w-auto">
+              <figure className="group">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-[#e4e4e4]">
+                  <Image
+                    src={sc.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 640px) 33vw, 78vw"
+                    className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.04]"
+                  />
+                  <span className="tabular absolute left-4 top-4 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-ink backdrop-blur">
+                    0{i + 1}
+                  </span>
+                </div>
+                <figcaption className="mt-4">
+                  <p className="text-[17px] font-semibold tracking-[-0.01em]">{sc.t}</p>
+                  <p className="mt-1 text-[14px] text-ink-2">{sc.d}</p>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-3 text-[11px] text-ink-2/70">Imágenes ilustrativas.</p>
         <ol className="mt-14 border-t border-line">
           {STAGES.map((s, i) => (
             <li key={s.n}>

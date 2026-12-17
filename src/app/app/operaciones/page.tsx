@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireClient } from "@/lib/session";
@@ -44,8 +45,8 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
 
       {list.length === 0 ? (
         <div className="mt-10 rounded-[1.75rem] bg-surface p-10 text-center shadow-[0_0_0_1px_var(--color-line)]">
-          <p className="text-[40px]">🧭</p>
-          <p className="mt-3 text-[18px] font-semibold">Nada por aquí todavía</p>
+          <Image src="/visuales/07-vacio-operaciones-512.webp" alt="" width={160} height={160} className="mx-auto rounded-[1.5rem]" />
+          <p className="mt-4 text-[18px] font-semibold">Nada por aquí todavía</p>
           <p className="mt-1 text-[14px] text-ink-2">Cuando envíes una solicitud, la verás avanzar aquí.</p>
           <ButtonLink href="/app/traer" className="mt-6">Contar qué quiero traer</ButtonLink>
         </div>
