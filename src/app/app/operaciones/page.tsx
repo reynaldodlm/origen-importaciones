@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireClient } from "@/lib/session";
+import { clientOrgIds, requireClient } from "@/lib/session";
 import { ButtonLink, StatusPill, relTime } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Operaciones" };
@@ -19,6 +19,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
   let q = s.supabase
     .from("requests")
     .select("id, code, title, status, updated_at, is_textile_kg, origin_country")
+    .in("org_id", clientOrgIds(s))
     .order("updated_at", { ascending: false })
     .limit(100);
   if (f.statuses) q = q.in("status", f.statuses);

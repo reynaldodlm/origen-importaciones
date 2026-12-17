@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ENTRY_KINDS, STATUS_COPY } from "@/lib/brief";
-import { primaryOrg, requireClient } from "@/lib/session";
+import { clientOrgIds, primaryOrg, requireClient } from "@/lib/session";
 import { ButtonLink, Eyebrow, StatusPill, relTime } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 
@@ -20,6 +20,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
   const { data: reqs } = await s.supabase
     .from("requests")
     .select("id, code, title, status, updated_at, is_textile_kg")
+    .in("org_id", clientOrgIds(s))
     .neq("status", "cancelada")
     .order("updated_at", { ascending: false })
     .limit(20);

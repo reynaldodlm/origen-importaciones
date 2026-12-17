@@ -31,7 +31,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
     .select("id, code, title, status, org_id, brief, unknown_fields, is_textile_kg, origin_country, scope_version, submitted_at, scope_defined_at, created_at")
     .eq("id", id)
     .maybeSingle();
-  if (!r) notFound();
+  if (!r || !s.memberships.some((m) => m.org_id === r.org_id)) notFound();
   if (r.status === "borrador") redirect(`/app/traer?id=${r.id}`);
 
   const [{ data: pend }, { data: files }, { data: events }, { data: scope }] = await Promise.all([

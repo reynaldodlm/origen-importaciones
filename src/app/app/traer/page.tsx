@@ -39,10 +39,10 @@ export default async function TraerPage({ searchParams }: PageProps<"/app/traer"
   if (typeof sp.id === "string") {
     const { data } = await s.supabase
       .from("requests")
-      .select("id, title, entry_kind, is_textile_kg, origin_country, brief, unknown_fields, status")
+      .select("id, org_id, title, entry_kind, is_textile_kg, origin_country, brief, unknown_fields, status")
       .eq("id", sp.id)
       .maybeSingle();
-    if (!data) notFound();
+    if (!data || !s.memberships.some((m) => m.org_id === (data as { org_id?: string }).org_id)) notFound();
     draft = data as unknown as DraftRow;
     if (draft && draft.status !== "borrador") redirect(`/app/operaciones/${draft.id}`);
   }

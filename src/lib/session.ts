@@ -29,6 +29,9 @@ export const getSession = cache(async () => {
 export async function requireClient() {
   const s = await getSession();
   if (!s) redirect("/entrar?siguiente=/app");
+  // Una persona del equipo sin cuenta de cliente va a su sistema: la app del cliente
+  // muestra solo lo de su propia organización.
+  if (s.memberships.length === 0 && s.staffRoles.length > 0) redirect("/admin");
   return s;
 }
 
@@ -46,4 +49,10 @@ export function primaryOrg(s: { memberships: Membership[] }) {
 
 export function canWrite(m: Membership | null) {
   return Boolean(m && m.role !== "lector");
+}
+
+export function clientOrgIds(s: { memberships: Membership[] }) {
+  // Sin organización, un id imposible: la consulta no devuelve nada.
+  const ids = s.memberships.map((m) => m.org_id);
+  return ids.length ? ids : ["00000000-0000-0000-0000-000000000000"];
 }
