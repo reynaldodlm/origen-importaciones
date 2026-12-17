@@ -1,0 +1,168 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireStaff } from "@/lib/session";
+import { FIELDS, TEXTILE_TYPES, type Brief, type FieldKey } from "@/lib/brief";
+import { CertaintyTag, Eyebrow, StatusPill, fmtDate, cx } from "@/components/ui";
+import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
+
+export const metadata: Metadata = { title: "Solicitud" };
+
+function show(b: Brief, k: FieldKey) {
+  const v = b[k];
+  if (!v) return null;
+  if (k === "precio_objetivo" && typeof v === "object") return `${v.monto} ${v.moneda}`;
+  if (k === "textil_tipo") return TEXTILE_TYPES.find((t) => t.id === v)?.label;
+  if (k === "textil_kg") return `${v} kg`;
+  return String(v);
+}
+
+export default async function AdminSolicitud({ params }: PageProps<"/admin/solicitudes/[id]">) {
+  const { id } = await params;
+  const s = await requireStaff();
+  const { data: r } = await s.supabase
+    .from("requests")
+    .select("id, code, title, status, org_id, brief, unknown_fields, is_textile_kg, origin_country, scope_version, advisor_id, submitted_at, created_by, organizations(name, kind, is_demo)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!r) notFound();
+
+  const [{ data: pend }, { data: files }, { data: events }, { data: notes }, { data: versions }, { data: people }] = await Promise.all([
+    s.supabase.from("pending_items").select("id, origin, field_key, question, status, answer, answered_at").eq("request_id", id).order("created_at"),
+    s.supabase.from("attachments").select("id, file_name, mime_type, size_bytes, storage_path, created_at").eq("request_id", id).order("created_at", { ascending: false }),
+    s.supabase.from("request_events").select("id, kind, message, internal, created_at").eq("request_id", id).order("created_at", { ascending: false }).limit(60),
+    s.supabase.from("internal_notes").select("id, body, created_at, author_id").eq("request_id", id).order("created_at", { ascending: false }),
+    s.supabase.from("brief_versions").select("version, summary, origin_country, created_at").eq("request_id", id).order("version", { ascending: false }),
+    s.supabase.from("profiles").select("id, full_name"),
+  ]);
+  const nameOf = (uid?: string | null) => (people ?? []).find((p) => p.id === uid)?.full_name ?? "Alguien del equipo";
+  const org = r.organizations as unknown as { name: string; kind: string; is_demo: boolean } | null;
+  const brief = (r.brief ?? {}) as Brief;
+  const live = (pend ?? []).filter((p) => p.status === "abierto" || p.status === "respondido");
+  const closed = (pend ?? []).filter((p) => p.status === "resuelto" || p.status === "descartado");
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 lg:pt-10">
+      <Link href="/admin/solicitudes" className="text-[13px] text-ink-2 hover:text-ink">← Solicitudes</Link>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <span className="tabular text-[13px] text-ink-2">{r.code}</span>
+        <StatusPill status={r.status} />
+        {r.is_textile_kg && <span className="rounded-full bg-line-2 px-2.5 py-1 text-[12px]">🧵 Ropa por kilo</span>}
+        {org?.is_demo && <span className="rounded bg-line-2 px-1.5 py-0.5 text-[10px] font-semibold text-ink-2">DEMO</span>}
+      </div>
+      <h1 className="mt-2 text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[36px]">{r.title}</h1>
+      <p className="mt-1 text-[14px] text-ink-2">
+        {org?.name} · creada por {nameOf(r.created_by)} · enviada {fmtDate(r.submitted_at, true)} · asesor: {r.advisor_id ? nameOf(r.advisor_id) : "sin asignar"}
+      </p>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid min-w-0 gap-6">
+          <section className="rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)] sm:p-6">
+            <div className="flex items-center justify-between">
+              <Eyebrow>Lo que pidió el cliente</Eyebrow>
+              <CertaintyTag kind="REQUIERE VALIDACIÓN" />
+            </div>
+            <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed">{brief.producto}</p>
+            <dl className="mt-5 grid gap-2 sm:grid-cols-2">
+              {FIELDS.filter((f) => f.key !== "producto" && (r.is_textile_kg || !f.textileOnly)).map((f) => {
+                const v = show(brief, f.key);
+                const u = (r.unknown_fields ?? []).includes(f.key);
+                return (
+                  <div key={f.key} className={cx("rounded-xl px-3 py-2.5", u ? "bg-review/20" : "bg-canvas")}>
+                    <dt className="text-[12px] text-ink-2">{f.label}</dt>
+                    <dd className={cx("text-[14px] break-words", v ? "font-medium" : "text-ink-2")}>{v ?? (u ? "No lo sabe" : "Sin dato")}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+            <p className="mt-3 text-[12px] text-ink-2">País sugerido por el cliente: {r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "sin definir"}</p>
+          </section>
+
+          <section>
+            <h2 className="text-[18px] font-semibold">Pendientes</h2>
+            {live.length === 0 && closed.length === 0 && <p className="mt-2 text-[14px] text-ink-2">Sin pendientes.</p>}
+            <div className="mt-3 grid gap-2">
+              {live.map((p) => <PendingAdmin key={p.id} requestId={r.id} item={p} />)}
+            </div>
+            {closed.length > 0 && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-[13px] text-ink-2">{closed.length} cerrados</summary>
+                <ul className="mt-2 grid gap-1.5">
+                  {closed.map((p) => (
+                    <li key={p.id} className="rounded-xl bg-surface px-4 py-2.5 text-[13px] shadow-[0_0_0_1px_var(--color-line)]">
+                      <span className="text-ink-2">{p.status === "resuelto" ? "✓" : "—"}</span> {p.question}
+                      {p.answer && <span className="block text-ink-2">“{p.answer}”</span>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
+
+          <section>
+            <h2 className="text-[18px] font-semibold">Archivos del cliente</h2>
+            {(files ?? []).length === 0 ? (
+              <p className="mt-2 text-[14px] text-ink-2">Sin archivos.</p>
+            ) : (
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {(files ?? []).map((f) => <li key={f.id}><FileLink file={f} /></li>)}
+              </ul>
+            )}
+          </section>
+
+          {(versions ?? []).length > 0 && (
+            <section>
+              <h2 className="text-[18px] font-semibold">Versiones de alcance</h2>
+              <ul className="mt-3 grid gap-2">
+                {(versions ?? []).map((v) => (
+                  <li key={v.version} className="rounded-[1.25rem] bg-navy p-5 text-white">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-progress">Versión {v.version} · {v.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(v.created_at, true)}</p>
+                    <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{v.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <aside className="grid content-start gap-4">
+          <AdminActions
+            requestId={r.id}
+            status={r.status}
+            hasAdvisor={Boolean(r.advisor_id)}
+            mine={r.advisor_id === s.uid}
+            liveCount={live.length}
+            hasProduct={Boolean(brief.producto)}
+            suggestedOrigin={r.origin_country}
+          />
+          <section className="rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)]">
+            <Eyebrow>Notas internas</Eyebrow>
+            <p className="mt-1 text-[12px] text-ink-2">El cliente no las ve.</p>
+            <NoteForm requestId={r.id} />
+            <ul className="mt-3 grid gap-2">
+              {(notes ?? []).map((n) => (
+                <li key={n.id} className="rounded-xl bg-review/15 px-3 py-2.5 text-[13px]">
+                  <p className="whitespace-pre-line">{n.body}</p>
+                  <p className="mt-1 text-[11px] text-ink-2">{nameOf(n.author_id)} · {fmtDate(n.created_at, true)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)]">
+            <Eyebrow>Bitácora</Eyebrow>
+            <ol className="mt-3 grid gap-3 border-l border-line pl-4">
+              {(events ?? []).map((e) => (
+                <li key={e.id} className="relative text-[13px]">
+                  <span className={cx("absolute -left-[21px] top-1.5 size-2 rounded-full", e.internal ? "bg-review" : "bg-action")} />
+                  {e.message}
+                  {e.internal && <span className="ml-1 text-[11px] text-ink-2">(interno)</span>}
+                  <span className="block text-[11px] text-ink-2">{fmtDate(e.created_at, true)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,14 @@
+alter function public.tg_immutable() set search_path = '';
+alter function public.tg_touch() set search_path = '';
+revoke execute on function public.is_staff(uuid) from public, anon;
+revoke execute on function public.has_staff_role(public.staff_role[], uuid) from public, anon;
+revoke execute on function public.is_member(uuid, uuid) from public, anon;
+revoke execute on function public.member_role(uuid, uuid) from public, anon;
+revoke execute on function public.can_see_request(uuid, uuid) from public, anon;
+grant execute on function public.is_staff(uuid) to authenticated;
+grant execute on function public.has_staff_role(public.staff_role[], uuid) to authenticated;
+grant execute on function public.is_member(uuid, uuid) to authenticated;
+grant execute on function public.member_role(uuid, uuid) to authenticated;
+grant execute on function public.can_see_request(uuid, uuid) to authenticated;
+revoke execute on function public.tg_immutable() from public, anon, authenticated;
+revoke execute on function public.tg_touch() from public, anon, authenticated;

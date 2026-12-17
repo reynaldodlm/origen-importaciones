@@ -1,0 +1,121 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { supabaseServer } from "@/lib/supabase/server";
+import { briefSchema, questionsFor, FIELDS } from "@/lib/brief";
+
+export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
+
+const fieldKeys = FIELDS.map((f) => f.key) as [string, ...string[]];
+
+function fail(e: { message?: string } | null | undefined): { ok: false; error: string } {
+  return { ok: false, error: e?.message || "Algo salió mal. Intenta de nuevo." };
+}
+
+const createSchema = z.object({
+  org: z.uuid(),
+  entry: z.enum(["se_que_quiero", "foto_o_enlace", "reponer", "marca_propia", "comparar_nacional"]),
+  title: z.string().trim().min(2).max(140),
+  textile: z.boolean(),
+});
+
+export async function createDraft(input: z.infer<typeof createSchema>): Promise<ActionResult<string>> {
+  const p = createSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: "Faltan datos para crear el borrador." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("create_request", {
+    _org: p.data.org,
+    _entry: p.data.entry,
+    _title: p.data.title,
+    _textile: p.data.textile,
+  });
+  if (error) return fail(error);
+  revalidatePath("/app", "layout");
+  return { ok: true, data: data as string };
+}
+
+const draftSchema = z.object({
+  id: z.uuid(),
+  title: z.string().trim().max(140),
+  brief: briefSchema,
+  unknown: z.array(z.enum(fieldKeys)).max(20),
+  origin: z.enum(["CN", "TR", "sin_definir"]),
+  textile: z.boolean(),
+});
+
+export async function saveDraft(input: z.infer<typeof draftSchema>): Promise<ActionResult> {
+  const p = draftSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Revisa los datos." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("save_request_draft", {
+    _req: p.data.id,
+    _title: p.data.title,
+    _brief: p.data.brief,
+    _unknown: p.data.unknown,
+    _origin: p.data.origin,
+    _textile: p.data.textile,
+  });
+  if (error) return fail(error);
+  return { ok: true };
+}
+
+export async function submitDraft(input: z.infer<typeof draftSchema>): Promise<ActionResult> {
+  const saved = await saveDraft(input);
+  if (!saved.ok) return saved;
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("submit_request", {
+    _req: input.id,
+    _questions: questionsFor(input.unknown, input.textile),
+  });
+  if (error) return fail(error);
+  revalidatePath("/app", "layout");
+  return { ok: true };
+}
+
+export async function answerPending(itemId: string, requestId: string, answer: string): Promise<ActionResult> {
+  const p = z.object({ itemId: z.uuid(), requestId: z.uuid(), answer: z.string().trim().min(1).max(2000) }).safeParse({ itemId, requestId, answer });
+  if (!p.success) return { ok: false, error: "Escribe una respuesta." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("answer_pending", { _item: p.data.itemId, _answer: p.data.answer });
+  if (error) return fail(error);
+  revalidatePath(`/app/operaciones/${p.data.requestId}`);
+  revalidatePath("/app");
+  return { ok: true };
+}
+
+export async function registerAttachment(input: { requestId: string; path: string; name: string; mime: string; size: number }): Promise<ActionResult> {
+  const p = z
+    .object({ requestId: z.uuid(), path: z.string().max(400), name: z.string().min(1).max(200), mime: z.string().max(120), size: z.number().int().positive().max(20971520) })
+    .safeParse(input);
+  if (!p.success) return { ok: false, error: "Archivo inválido." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("register_attachment", {
+    _req: p.data.requestId,
+    _path: p.data.path,
+    _name: p.data.name,
+    _mime: p.data.mime,
+    _size: p.data.size,
+  });
+  if (error) return fail(error);
+  revalidatePath(`/app/operaciones/${p.data.requestId}`);
+  return { ok: true };
+}
+
+export async function signedUrl(path: string): Promise<ActionResult<string>> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.storage.from("expedientes").createSignedUrl(path, 120);
+  if (error || !data) return fail(error ?? undefined);
+  return { ok: true, data: data.signedUrl };
+}
+
+export async function updateProfile(form: FormData): Promise<void> {
+  const supabase = await supabaseServer();
+  const exp = String(form.get("experience") ?? "");
+  await supabase.rpc("update_my_profile", {
+    _full_name: String(form.get("full_name") ?? "").slice(0, 120),
+    _phone: String(form.get("phone") ?? "").slice(0, 32),
+    _experience: ["ninguna", "algunas", "frecuente"].includes(exp) ? exp : "",
+  });
+  revalidatePath("/app/cuenta");
+}
