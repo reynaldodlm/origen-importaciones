@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
 import { Button, cx } from "@/components/ui";
+import { ENTRY_ICON, Flag, Icon } from "@/components/icons";
 import {
   ENTRY_KINDS,
   FIELDS,
@@ -133,27 +135,75 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
 
   if (!entry) {
     return (
-      <div className="mx-auto max-w-[880px] px-4 pt-8 sm:px-8 lg:pt-14">
-        <p className="text-[14px] text-ink-2">Traer algo</p>
-        <h1 className="mt-1 text-[32px] font-semibold tracking-[-0.03em] sm:text-[44px]">¿Cómo quieres empezar?</h1>
-        <div className="mt-8 grid gap-3">
-          {ENTRY_KINDS.map((k, i) => (
-            <motion.button
-              key={k.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              onClick={() => setEntry(k.id)}
-              className="group flex items-center gap-5 rounded-[1.5rem] bg-surface p-5 text-left shadow-[0_0_0_1px_var(--color-line)] transition hover:shadow-[0_0_0_1px_var(--color-action),0_20px_40px_-24px_rgba(0,64,255,0.5)]"
+      <div className="mx-auto max-w-[1180px] px-4 pt-6 sm:px-8 lg:pt-12">
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+            className="relative overflow-hidden rounded-[2rem] bg-[#e6e6e6] lg:sticky lg:top-10 lg:h-[calc(100dvh-80px)]"
+          >
+            <motion.div
+              className="relative aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto"
+              initial={{ scale: 1.12 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
             >
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-canvas text-[28px] transition group-hover:scale-105">{k.glyph}</span>
-              <span className="flex-1">
-                <span className="block text-[17px] font-semibold">{k.title}</span>
-                <span className="block text-[14px] text-ink-2">{k.hint}</span>
-              </span>
-              <span className="text-ink-2 transition group-hover:translate-x-1 group-hover:text-action">→</span>
-            </motion.button>
-          ))}
+              <Image src="/visuales/02-materiales-bodegon.webp" alt="" fill priority sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
+            </motion.div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgba(3,13,28,0.75),transparent)]" />
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">Traer algo</p>
+              <p className="mt-2 max-w-[360px] text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[28px]">
+                Desde un termo hasta un contenedor de ropa por kilo.
+              </p>
+              <p className="mt-3 text-[11px] text-white/50">Imagen ilustrativa.</p>
+            </div>
+          </motion.div>
+
+          <div>
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              className="text-[36px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]"
+            >
+              ¿Cómo quieres
+              <br />
+              <span className="text-ink-grad">empezar?</span>
+            </motion.h1>
+            <p className="mt-4 max-w-[440px] text-[15px] leading-relaxed text-ink-2">
+              Elige lo que más se parece a tu caso. Lo que no sepas lo marcas como &ldquo;no lo sé&rdquo; y lo resolvemos contigo.
+            </p>
+            <div className="mt-8 border-t border-line">
+              {ENTRY_KINDS.map((k, i) => {
+                const I = Icon[ENTRY_ICON[k.id] ?? "Spark"];
+                return (
+                  <motion.button
+                    key={k.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 + i * 0.07, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                    onClick={() => setEntry(k.id)}
+                    className="group relative flex w-full items-center gap-5 border-b border-line py-5 text-left sm:py-6"
+                  >
+                    <span className="absolute inset-y-0 -left-3 right-0 origin-left scale-x-0 rounded-2xl bg-surface shadow-[0_18px_40px_-28px_rgba(3,13,28,0.5)] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
+                    <span className="tabular relative w-7 text-[12px] font-medium text-ink-2/70">0{i + 1}</span>
+                    <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)] transition duration-500 group-hover:-rotate-6 group-hover:bg-navy group-hover:text-white">
+                      <I size={24} />
+                    </span>
+                    <span className="relative flex-1">
+                      <span className="block text-[18px] font-semibold tracking-[-0.015em] transition-colors group-hover:text-action sm:text-[21px]">{k.title}</span>
+                      <span className="block text-[14px] text-ink-2">{k.hint}</span>
+                    </span>
+                    <span className="relative grid size-9 place-items-center rounded-full text-ink-2 transition duration-500 group-hover:bg-action group-hover:text-white">
+                      <Icon.Arrow size={18} className="transition-transform duration-500 group-hover:translate-x-0.5" />
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -165,7 +215,10 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
     <div className="mx-auto max-w-[1080px] px-4 pt-6 sm:px-8 lg:pt-10">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-[13px] text-ink-2">
-          <span>{kind.glyph}</span>
+          {(() => {
+            const I = Icon[ENTRY_ICON[kind.id] ?? "Spark"];
+            return <I size={18} />;
+          })()}
           <span>{kind.title}</span>
         </div>
         <SaveBadge state={save} />
@@ -210,7 +263,7 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
                       value={brief.producto ?? ""}
                       onChange={(e) => set("producto", e.target.value)}
                       placeholder="Ej. Termos de acero inoxidable de 500 ml con tapa de bambú, para vender en mi tienda."
-                      className="w-full resize-none rounded-[1.25rem] bg-surface p-5 text-[17px] leading-relaxed shadow-[inset_0_0_0_1px_var(--color-line)] outline-none transition placeholder:text-ink-2/60 focus:shadow-[inset_0_0_0_2px_var(--color-action)]"
+                      className="w-full resize-none rounded-[1.25rem] bg-surface p-5 text-[17px] leading-relaxed shadow-[inset_0_0_0_1px_var(--color-line)] outline-none transition placeholder:text-ink-2/60 field"
                     />
                     <span className="mt-2 block text-[13px] text-ink-2">Con tus palabras. Entre más detalle, mejor, pero no es obligatorio.</span>
                   </label>
@@ -224,7 +277,7 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
                     )}
                     aria-pressed={textile}
                   >
-                    <span className="text-[26px]">🧵</span>
+                    <span className={cx("grid size-11 shrink-0 place-items-center rounded-2xl transition", textile ? "bg-white/10" : "bg-canvas shadow-[0_0_0_1px_var(--color-line)]")}><Icon.Bale size={22} /></span>
                     <span className="flex-1">
                       <span className="block text-[15px] font-semibold">Es ropa por kilogramo</span>
                       <span className={cx("block text-[13px]", textile ? "text-white/60" : "text-ink-2")}>
@@ -267,7 +320,7 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
                   <TextField k="normas" value={brief.normas} onChange={(v) => set("normas", v)} unknown={unknown.includes("normas")} onUnknown={() => toggleUnknown("normas")} placeholder="Si sabes de alguna norma o etiqueta que deba cumplir" />
                   {textile && (
                     <div className="grid gap-6 rounded-[1.5rem] bg-navy p-5 text-white sm:p-6">
-                      <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-white/60">🧵 Lote por kilo</p>
+                      <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-white/60"><Icon.Bale size={16} /> Lote por kilo</p>
                       <ChipField
                         dark
                         k="textil_tipo"
@@ -300,9 +353,9 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
                     <p className="text-[14px] font-medium">¿De dónde prefieres traerlo?</p>
                     <div className="mt-2 grid grid-cols-3 gap-2">
                       {([
-                        ["CN", "🇨🇳", "China"],
-                        ["TR", "🇹🇷", "Turquía"],
-                        ["sin_definir", "🧭", "Que me recomienden"],
+                        ["CN", "CN", "China"],
+                        ["TR", "TR", "Turquía"],
+                        ["sin_definir", "", "Que me recomienden"],
                       ] as const).map(([v, f, l]) => (
                         <button
                           key={v}
@@ -314,7 +367,7 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
                             origin === v ? "bg-action text-white shadow-[0_12px_24px_-12px_rgba(0,64,255,0.8)]" : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]",
                           )}
                         >
-                          <span className="block text-[24px]">{f}</span>
+                          <span className="mb-1.5 flex h-7 items-center justify-center">{f ? <Flag c={f} size={22} /> : <Icon.Pin size={22} />}</span>
                           {l}
                         </button>
                       ))}
@@ -450,7 +503,7 @@ function UnknownChip({ on, onClick, dark }: { on: boolean; onClick: () => void; 
         on ? "bg-review text-ink" : dark ? "bg-white/10 text-white/70 hover:text-white" : "bg-line-2 text-ink-2 hover:text-ink",
       )}
     >
-      {on ? "✓ No lo sé" : "No lo sé"}
+      {on ? <span className="inline-flex items-center gap-1"><Icon.Check size={12} /> No lo sé</span> : "No lo sé"}
     </button>
   );
 }
@@ -467,6 +520,7 @@ function FieldHead({ k, unknown, onUnknown, dark }: { k: FieldKey; unknown: bool
 const inputCls = (dark?: boolean) =>
   cx(
     "mt-2 w-full rounded-xl px-4 text-[16px] outline-none transition",
+    !dark && "field",
     dark
       ? "bg-white/10 text-white placeholder:text-white/40 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] focus:shadow-[inset_0_0_0_2px_#fff]"
       : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-2/60 focus:shadow-[inset_0_0_0_2px_var(--color-action)]",
@@ -557,7 +611,7 @@ function MoneyField({
                 onChange(monto ? { monto, moneda } : undefined);
               }}
               placeholder={perKg ? "Por kilo" : "Por pieza"}
-              className="h-12 w-full rounded-xl bg-surface pl-8 pr-4 text-[16px] tabular shadow-[inset_0_0_0_1px_var(--color-line)] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-action)]"
+              className="h-12 w-full rounded-xl bg-surface pl-8 pr-4 text-[16px] tabular shadow-[inset_0_0_0_1px_var(--color-line)] outline-none field"
             />
           </div>
           <div className="grid grid-cols-2 rounded-xl bg-line-2 p-1">

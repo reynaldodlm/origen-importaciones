@@ -31,7 +31,7 @@ export function Field({
         autoComplete={autoComplete}
         required={required}
         defaultValue={defaultValue}
-        className="mt-1.5 h-12 w-full rounded-xl bg-surface px-4 text-[16px] shadow-[inset_0_0_0_1px_var(--color-line)] outline-none transition focus:shadow-[inset_0_0_0_2px_var(--color-action)]"
+        className="mt-1.5 h-12 w-full rounded-xl bg-surface px-4 text-[16px] shadow-[inset_0_0_0_1px_var(--color-line)] outline-none field"
       />
       {hint && <span className="mt-1 block text-[12px] text-ink-2">{hint}</span>}
     </label>

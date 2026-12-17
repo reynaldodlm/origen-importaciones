@@ -5,6 +5,8 @@ import { requireStaff } from "@/lib/session";
 import { FIELDS, TEXTILE_TYPES, type Brief, type FieldKey } from "@/lib/brief";
 import { CertaintyTag, Eyebrow, StatusPill, fmtDate, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
+import { SplitHeading } from "@/components/motion/text";
+import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Solicitud" };
 
@@ -43,21 +45,21 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 lg:pt-10">
-      <Link href="/admin/solicitudes" className="text-[13px] text-ink-2 hover:text-ink">← Solicitudes</Link>
+      <Link href="/admin/solicitudes" className="group inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition hover:text-ink"><Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Solicitudes</Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <span className="tabular text-[13px] text-ink-2">{r.code}</span>
+        <span className="tabular rounded-full px-2.5 py-1 text-[12px] text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]">{r.code}</span>
         <StatusPill status={r.status} />
-        {r.is_textile_kg && <span className="rounded-full bg-line-2 px-2.5 py-1 text-[12px]">🧵 Ropa por kilo</span>}
+        {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-line-2 px-2.5 py-1 text-[12px]"><Icon.Bale size={14} /> Ropa por kilo</span>}
         {org?.is_demo && <span className="rounded bg-line-2 px-1.5 py-0.5 text-[10px] font-semibold text-ink-2">DEMO</span>}
       </div>
-      <h1 className="mt-2 text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[36px]">{r.title}</h1>
-      <p className="mt-1 text-[14px] text-ink-2">
+      <SplitHeading text={r.title} className="mt-4 max-w-[860px] text-[30px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[46px]" />
+      <p className="mt-3 text-[14px] text-ink-2">
         {org?.name} · creada por {nameOf(r.created_by)} · enviada {fmtDate(r.submitted_at, true)} · asesor: {r.advisor_id ? nameOf(r.advisor_id) : "sin asignar"}
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="grid min-w-0 gap-6">
-          <section className="rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)] sm:p-6">
+          <section className="surface-lux rounded-[1.75rem] p-5 sm:p-7">
             <div className="flex items-center justify-between">
               <Eyebrow>Lo que pidió el cliente</Eyebrow>
               <CertaintyTag kind="REQUIERE VALIDACIÓN" />
@@ -79,7 +81,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           </section>
 
           <section>
-            <h2 className="text-[18px] font-semibold">Pendientes</h2>
+            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Pendientes</h2>
             {live.length === 0 && closed.length === 0 && <p className="mt-2 text-[14px] text-ink-2">Sin pendientes.</p>}
             <div className="mt-3 grid gap-2">
               {live.map((p) => <PendingAdmin key={p.id} requestId={r.id} item={p} />)}
@@ -90,7 +92,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
                 <ul className="mt-2 grid gap-1.5">
                   {closed.map((p) => (
                     <li key={p.id} className="rounded-xl bg-surface px-4 py-2.5 text-[13px] shadow-[0_0_0_1px_var(--color-line)]">
-                      <span className="text-ink-2">{p.status === "resuelto" ? "✓" : "—"}</span> {p.question}
+                      <span className="mr-1.5 inline-grid size-4 translate-y-[3px] place-items-center rounded-full bg-line-2 text-ink-2">{p.status === "resuelto" ? <Icon.Check size={11} /> : <span className="block h-px w-2 bg-current" />}</span>{p.question}
                       {p.answer && <span className="block text-ink-2">“{p.answer}”</span>}
                     </li>
                   ))}
@@ -100,7 +102,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           </section>
 
           <section>
-            <h2 className="text-[18px] font-semibold">Archivos del cliente</h2>
+            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Archivos del cliente</h2>
             {(files ?? []).length === 0 ? (
               <p className="mt-2 text-[14px] text-ink-2">Sin archivos.</p>
             ) : (
@@ -112,7 +114,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
 
           {(versions ?? []).length > 0 && (
             <section>
-              <h2 className="text-[18px] font-semibold">Versiones de alcance</h2>
+              <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Versiones de alcance</h2>
               <ul className="mt-3 grid gap-2">
                 {(versions ?? []).map((v) => (
                   <li key={v.version} className="rounded-[1.25rem] bg-navy p-5 text-white">
@@ -135,7 +137,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
             hasProduct={Boolean(brief.producto)}
             suggestedOrigin={r.origin_country}
           />
-          <section className="rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)]">
+          <section className="surface-lux rounded-[1.75rem] p-5">
             <Eyebrow>Notas internas</Eyebrow>
             <p className="mt-1 text-[12px] text-ink-2">El cliente no las ve.</p>
             <NoteForm requestId={r.id} />
@@ -148,7 +150,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
               ))}
             </ul>
           </section>
-          <section className="rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)]">
+          <section className="surface-lux rounded-[1.75rem] p-5">
             <Eyebrow>Bitácora</Eyebrow>
             <ol className="mt-3 grid gap-3 border-l border-line pl-4">
               {(events ?? []).map((e) => (

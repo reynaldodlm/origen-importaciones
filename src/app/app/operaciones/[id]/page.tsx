@@ -4,12 +4,14 @@ import { canWrite, requireClient } from "@/lib/session";
 import { FIELDS, STATUS_COPY, TEXTILE_TYPES, type Brief, type FieldKey } from "@/lib/brief";
 import { Eyebrow, StatusPill, fmtDate, cx } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
+import { SplitHeading } from "@/components/motion/text";
+import { Flag, Icon } from "@/components/icons";
+import { JourneyRail } from "@/components/journey-rail";
+import { Tabs } from "@/components/tabs";
 import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
 
 export const metadata: Metadata = { title: "Expediente" };
-
-const STAGES = ["Entender", "Diagnosticar", "Demostrar", "Acordar", "Acompañar", "Mejorar"];
 
 function show(b: Brief, k: FieldKey) {
   const v = b[k];
@@ -49,117 +51,177 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   const brief = (r.brief ?? {}) as Brief;
   const latest = scope?.[0];
 
+  const resumen = (
+    <div className="grid gap-10">
+      {team.length > 0 && (
+        <section>
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[22px] font-semibold tracking-[-0.025em]">{openTeam.length > 0 ? "Tu asesor te pregunta" : "Preguntas de tu asesor"}</h2>
+            {openTeam.length > 0 && (
+              <span className="flex items-center gap-2 text-[13px] font-medium text-pending-ink">
+                <span className="ping-soft relative size-1.5 rounded-full bg-pending text-pending" />
+                {openTeam.length} sin responder
+              </span>
+            )}
+          </div>
+          <PendingList requestId={r.id} items={team} writable={writable} />
+        </section>
+      )}
+
+      {latest && (
+        <section className="navy-lux grain relative overflow-hidden rounded-[1.75rem] p-6 text-white sm:p-8">
+          <div className="blueprint-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+          <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(0,230,118,0.35),transparent_65%)]" />
+          <p className="relative flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-progress">
+            <Icon.Check size={14} /> Alcance definido · versión {latest.version}
+          </p>
+          <p className="relative mt-4 whitespace-pre-line text-[17px] leading-relaxed">{latest.summary}</p>
+          <p className="relative mt-5 flex flex-wrap items-center gap-2 text-[13px] text-white/55">
+            <Flag c={latest.origin_country ?? ""} size={16} /> Búsqueda en {latest.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(latest.created_at)}. Esta versión ya no cambia; si algo se ajusta, se crea una nueva.
+          </p>
+        </section>
+      )}
+
+      <section>
+        <h2 className="text-[22px] font-semibold tracking-[-0.025em]">Lo que nos contaste</h2>
+        <div className="surface-lux mt-4 rounded-[1.75rem] p-5 sm:p-7">
+          <p className="whitespace-pre-line text-[17px] leading-relaxed">{brief.producto}</p>
+          <div className="hairline my-6" />
+          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            {FIELDS.filter((f) => f.key !== "producto" && (r.is_textile_kg || !f.textileOnly)).map((f) => {
+              const v = show(brief, f.key);
+              const q = yours.find((y) => y.field_key === f.key);
+              return (
+                <div key={f.key} className="min-w-0">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-2">{f.label}</dt>
+                  <dd className={cx("mt-1 break-words text-[15px]", v ? "font-medium" : "text-ink-2")}>
+                    {v ?? (q ? (q.status === "abierto" ? (
+                      <span className="inline-flex items-center gap-1.5 text-review-ink"><span className="size-1.5 rounded-full bg-review" /> Lo vemos con tu asesor</span>
+                    ) : q.answer ?? "Resuelto con tu asesor") : "Sin dato")}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      </section>
+
+      <section>
+        <Eyebrow>Lo que viene</Eyebrow>
+        <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {["Diagnóstico", "Proveedores", "Muestras", "Cotización", "Pagos", "Envío"].map((t, i) => (
+            <li key={t} className="flex items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-3.5 text-[14px] text-ink-2">
+              <Icon.Lock size={18} className="shrink-0" />
+              <span className="figure text-[11px] opacity-60">0{i + 2}</span>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[13px] text-ink-2">Se abren conforme avanza tu operación.</p>
+      </section>
+    </div>
+  );
+
+  const bitacora = (
+    <div className="surface-lux rounded-[1.75rem] p-6 sm:p-7">
+      <ol className="relative grid gap-6 pl-6">
+        <span className="absolute bottom-2 left-[5px] top-2 w-px bg-gradient-to-b from-action via-line to-transparent" aria-hidden />
+        {(events ?? []).map((e, i) => (
+          <li key={e.id} className="relative">
+            <span className={cx("absolute -left-6 top-1.5 size-[11px] rounded-full border-2 border-surface", i === 0 ? "bg-action shadow-[0_0_0_4px_rgba(0,64,255,0.15)]" : "bg-ink-2/40")} />
+            <p className="text-[15px]">{e.message}</p>
+            <p className="tabular mt-0.5 text-[12px] text-ink-2">{fmtDate(e.created_at, true)}</p>
+          </li>
+        ))}
+        {(events ?? []).length === 0 && <li className="text-[14px] text-ink-2">Aún no hay movimientos.</li>}
+      </ol>
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-[1080px] px-4 pt-6 sm:px-8 lg:pt-12">
+    <div className="mx-auto max-w-[1120px] px-4 pt-6 sm:px-8 lg:pt-12">
       {sp.enviada && (
         <Reveal>
           <div className="mb-6 flex items-center gap-3 rounded-2xl bg-progress/15 px-4 py-3 text-[14px] text-progress-ink">
-            <span className="text-[18px]">✓</span> Enviada. Tu asesor la revisa y te avisa aquí si necesita algo.
+            <span className="grid size-7 place-items-center rounded-full bg-progress text-white">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path className="draw-check" d="m5 12.5 4.2 4.2L19 7" />
+              </svg>
+            </span>
+            Enviada. Tu asesor la revisa y te avisa aquí si necesita algo.
           </div>
         </Reveal>
       )}
 
       <Reveal>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="tabular text-[13px] text-ink-2">{r.code}</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="tabular rounded-full px-2.5 py-1 text-[12px] text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]">{r.code}</span>
           <StatusPill status={r.status} />
-          {r.is_textile_kg && <span className="rounded-full bg-line-2 px-2.5 py-1 text-[12px]">🧵 Ropa por kilo</span>}
+          {r.is_textile_kg && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-line-2 px-2.5 py-1 text-[12px]">
+              <Icon.Bale size={14} /> Ropa por kilo
+            </span>
+          )}
         </div>
-        <h1 className="mt-2 text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[42px]">{r.title}</h1>
-        <p className="mt-2 max-w-[640px] text-[15px] text-ink-2">{STATUS_COPY[r.status]?.client}</p>
+      </Reveal>
+      <SplitHeading text={r.title} className="mt-4 max-w-[860px] text-[34px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[54px]" />
+      <Reveal delay={0.1}>
+        <p className="mt-4 max-w-[640px] text-[16px] leading-relaxed text-ink-2">{STATUS_COPY[r.status]?.client}</p>
       </Reveal>
 
-      {/* Riel del recorrido completo */}
-      <Reveal delay={0.06}>
-        <ol className="mt-8 grid grid-cols-6 gap-1.5">
-          {STAGES.map((st, i) => {
-            const done = i === 0 && r.status === "alcance_definido";
-            const active = i === 0 && !done ? true : i === 1 && done;
-            return (
-              <li key={st}>
-                <span className={cx("relative block h-1.5 overflow-hidden rounded-full", done ? "bg-progress" : active ? "sweep bg-action" : "bg-line")} />
-                <span className={cx("mt-2 hidden text-[12px] font-medium sm:block", active ? "text-ink" : done ? "text-progress-ink" : "text-ink-2")}>{st}</span>
-              </li>
-            );
-          })}
-        </ol>
+      <Reveal delay={0.12} className="mt-9">
+        <JourneyRail status={r.status} />
       </Reveal>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]">
-        <div className="grid min-w-0 gap-8">
-          {team.length > 0 && (
-            <section>
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
-                  {openTeam.length > 0 ? "Tu asesor te pregunta" : "Preguntas de tu asesor"}
-                </h2>
-                {openTeam.length > 0 && <span className="text-[13px] font-medium text-pending-ink">{openTeam.length} sin responder</span>}
-              </div>
-              <PendingList requestId={r.id} items={team} writable={writable} />
-            </section>
-          )}
+      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_300px]">
+        <Tabs
+          className="min-w-0"
+          tabs={[
+            { id: "resumen", label: "Resumen", count: openTeam.length, tone: "pending", content: resumen },
+            { id: "archivos", label: "Archivos", count: (files ?? []).length, content: <Uploader requestId={r.id} orgId={r.org_id} writable={writable} files={files ?? []} /> },
+            { id: "bitacora", label: "Bitácora", count: (events ?? []).length, content: bitacora },
+          ]}
+        />
 
-          {latest && (
-            <section className="relative overflow-hidden rounded-[1.5rem] bg-navy p-6 text-white">
-              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[radial-gradient(circle,rgba(0,230,118,0.35),transparent_65%)]" />
-              <p className="relative text-[12px] font-semibold uppercase tracking-[0.16em] text-progress">Alcance definido · versión {latest.version}</p>
-              <p className="relative mt-3 whitespace-pre-line text-[16px] leading-relaxed">{latest.summary}</p>
-              <p className="relative mt-4 text-[13px] text-white/55">
-                Búsqueda en {latest.origin_country === "CN" ? "China 🇨🇳" : "Turquía 🇹🇷"} · {fmtDate(latest.created_at)}. Esta versión ya no cambia; si algo se ajusta, se crea una nueva.
-              </p>
-            </section>
-          )}
-
-          <section>
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Lo que nos contaste</h2>
-            <div className="mt-4 rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)] sm:p-6">
-              <p className="whitespace-pre-line text-[16px] leading-relaxed">{brief.producto}</p>
-              <dl className="mt-5 grid gap-2 sm:grid-cols-2">
-                {FIELDS.filter((f) => f.key !== "producto" && (r.is_textile_kg || !f.textileOnly)).map((f) => {
-                  const v = show(brief, f.key);
-                  const q = yours.find((y) => y.field_key === f.key);
-                  return (
-                    <div key={f.key} className="rounded-xl bg-canvas px-3 py-2.5">
-                      <dt className="text-[12px] text-ink-2">{f.label}</dt>
-                      <dd className={cx("text-[14px] break-words", v ? "font-medium" : "text-ink-2")}>
-                        {v ?? (q ? (q.status === "abierto" ? "Lo vemos con tu asesor" : q.answer ?? "Resuelto con tu asesor") : "Sin dato")}
-                      </dd>
+        <aside className="lg:pt-16">
+          <Reveal delay={0.2}>
+            <div className="surface-lux sticky top-8 rounded-[1.75rem] p-6">
+              <Eyebrow>Ficha</Eyebrow>
+              <dl className="mt-4 grid gap-4 text-[14px]">
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-ink-2">Origen</dt>
+                  <dd className="flex items-center gap-2 font-medium">
+                    {r.origin_country === "CN" || r.origin_country === "TR" ? (
+                      <>
+                        <Flag c={r.origin_country} size={16} /> {r.origin_country === "CN" ? "China" : "Turquía"}
+                      </>
+                    ) : (
+                      <span className="text-ink-2">Por definir</span>
+                    )}
+                  </dd>
+                </div>
+                <div className="hairline" />
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-ink-2">Enviada</dt>
+                  <dd className="tabular font-medium">{r.submitted_at ? fmtDate(r.submitted_at) : "No aún"}</dd>
+                </div>
+                <div className="hairline" />
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-ink-2">Versión de alcance</dt>
+                  <dd className="tabular font-medium">{r.scope_version ? `v${r.scope_version}` : "Sin definir"}</dd>
+                </div>
+                {r.is_textile_kg && brief.textil_kg ? (
+                  <>
+                    <div className="hairline" />
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-ink-2">Kilos que buscas</dt>
+                      <dd className="figure text-[18px] font-semibold">{Number(brief.textil_kg).toLocaleString("es-MX")} kg</dd>
                     </div>
-                  );
-                })}
+                  </>
+                ) : null}
               </dl>
             </div>
-          </section>
-
-          <section>
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Fotos y documentos</h2>
-            <Uploader requestId={r.id} orgId={r.org_id} writable={writable} files={files ?? []} />
-          </section>
-
-          <section>
-            <Eyebrow>Lo que viene</Eyebrow>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {["Diagnóstico", "Proveedores", "Muestras", "Cotización", "Pagos", "Envío"].map((t) => (
-                <span key={t} className="rounded-full bg-line-2 px-3 py-1.5 text-[13px] text-ink-2">🔒 {t}</span>
-              ))}
-            </div>
-            <p className="mt-2 text-[13px] text-ink-2">Se abren conforme avanza tu operación.</p>
-          </section>
-        </div>
-
-        <aside>
-          <div className="sticky top-8 rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)]">
-            <Eyebrow>Bitácora</Eyebrow>
-            <ol className="relative mt-4 grid gap-5 border-l border-line pl-5">
-              {(events ?? []).map((e) => (
-                <li key={e.id} className="relative">
-                  <span className="absolute -left-[25px] top-1.5 size-2.5 rounded-full border-2 border-surface bg-action" />
-                  <p className="text-[14px]">{e.message}</p>
-                  <p className="text-[12px] text-ink-2">{fmtDate(e.created_at, true)}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          </Reveal>
         </aside>
       </div>
     </div>

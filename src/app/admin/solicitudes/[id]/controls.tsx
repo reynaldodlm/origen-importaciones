@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button, cx } from "@/components/ui";
 import { addNote, adminSignedUrl, defineScope, requestInfo, resolvePending, takeRequest, type AdminResult } from "../../actions";
+import { Flag } from "@/components/icons";
 
 function useRun() {
   const [pending, start] = useTransition();
@@ -109,7 +110,7 @@ export function AdminActions({
               <div className="grid grid-cols-2 gap-2">
                 {(["CN", "TR"] as const).map((o) => (
                   <button key={o} onClick={() => setOrigin(o)} aria-pressed={origin === o} className={cx("h-11 rounded-xl text-[14px] font-medium", origin === o ? "bg-white text-navy" : "bg-white/10")}>
-                    {o === "CN" ? "🇨🇳 China" : "🇹🇷 Turquía"}
+                    <span className="inline-flex items-center gap-1.5"><Flag c={o} size={16} />{o === "CN" ? "China" : "Turquía"}</span>
                   </button>
                 ))}
               </div>

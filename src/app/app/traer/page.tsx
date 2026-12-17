@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { canWrite, primaryOrg, requireClient } from "@/lib/session";
 import { ENTRY_KINDS, type Brief, type EntryKind } from "@/lib/brief";
+import { Icon } from "@/components/icons";
 import { Wizard } from "./wizard";
 
 export const metadata: Metadata = { title: "Traer algo" };
@@ -14,7 +15,9 @@ export default async function TraerPage({ searchParams }: PageProps<"/app/traer"
   if (!org || !canWrite(org)) {
     return (
       <div className="mx-auto max-w-[640px] px-5 pt-16 text-center">
-        <p className="text-[40px]">🔒</p>
+        <span className="surface-lux mx-auto grid size-20 place-items-center rounded-[1.75rem] text-ink">
+          <Icon.Lock size={34} />
+        </span>
         <h1 className="mt-4 text-[28px] font-semibold tracking-[-0.02em]">Tu acceso es de solo lectura</h1>
         <p className="mt-3 text-[15px] text-ink-2">
           Puedes ver las operaciones de tu organización. Para crear una solicitud, pide a quien autoriza en tu equipo que

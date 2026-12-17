@@ -111,3 +111,164 @@ body {
   stroke-dasharray: 2 8;
   animation: dash 1.6s linear infinite;
 }
+
+/* ---------- Dirección de arte: detalle fino ---------- */
+
+.text-accent-grad {
+  background: linear-gradient(100deg, #ffffff 0%, #9db4ff 45%, #3d6bff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-ink-grad {
+  background: linear-gradient(100deg, #101114 0%, #1b2a55 55%, #0040ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Superficies con luz en capas: borde interior, brillo superior y sombra larga. */
+.surface-lux {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 1)) padding-box,
+    linear-gradient(180deg, rgba(16, 17, 20, 0.1), rgba(16, 17, 20, 0.04)) border-box;
+  border: 1px solid transparent;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 1px 2px rgba(3, 13, 28, 0.04),
+    0 12px 32px -16px rgba(3, 13, 28, 0.16);
+}
+.navy-lux {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(0, 64, 255, 0.35), transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(0, 230, 118, 0.08), transparent 50%),
+    linear-gradient(160deg, #0b1a33, #030d1c 62%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 40px 80px -40px rgba(3, 13, 28, 0.9);
+}
+
+/* Cuadrícula técnica muy tenue, como plano de embarque. */
+.blueprint {
+  background-image:
+    linear-gradient(rgba(16, 17, 20, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 17, 20, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.blueprint-dark {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 75%);
+}
+
+/* Botón principal: destello que cruza al pasar el cursor y flecha que avanza. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.btn-shine:hover::before {
+  transform: translateX(120%);
+}
+.btn-arrow {
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.group:hover .btn-arrow,
+.btn-shine:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+/* Campos: el borde se enciende y respira al enfocar. */
+.field {
+  transition:
+    box-shadow 0.35s var(--ease-out-expo),
+    background-color 0.35s var(--ease-out-expo);
+}
+.field:hover {
+  box-shadow: inset 0 0 0 1px rgba(16, 17, 20, 0.22);
+}
+.field:focus,
+.field:focus-within {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-action),
+    0 0 0 5px rgba(0, 64, 255, 0.12);
+  background-color: #fff;
+}
+
+/* Carga: brillo que recorre el esqueleto. */
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.skeleton {
+  border-radius: 14px;
+  background: linear-gradient(90deg, #eef0f3 0%, #f8f9fa 40%, #eef0f3 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Cinta de palabras que corre sin fin. */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+
+/* Palomita que se dibuja. */
+@keyframes draw {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+.draw-check {
+  stroke-dasharray: 30;
+  animation: draw 0.8s 0.2s var(--ease-out-expo) both;
+}
+
+/* Pulso suave para lo que espera al cliente. */
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.ping-soft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ping-soft 1.8s var(--ease-out-expo) infinite;
+}
+
+/* Números de reporte: cifras alineadas y ligeramente estrechas. */
+.figure {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum", "ss01", "cv11";
+  letter-spacing: -0.045em;
+}
+
+/* Hairline con degradado. */
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(16, 17, 20, 0.14), transparent);
+}
+.hairline-dark {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }

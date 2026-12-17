@@ -72,12 +72,13 @@ export function CertaintyTag({ kind }: { kind: Certainty }) {
 type BtnProps = { variant?: "primary" | "dark" | "ghost" | "soft"; size?: "md" | "lg" };
 
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background,box-shadow] duration-300 ease-[var(--ease-out-expo)] active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none";
+  "group/btn inline-flex select-none items-center justify-center gap-2 rounded-full font-medium tracking-[-0.005em] transition-[transform,background,box-shadow,color] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.97] active:duration-150 disabled:opacity-50 disabled:pointer-events-none";
 const btnVariant = {
-  primary: "bg-action text-white shadow-[0_8px_24px_-8px_rgba(0,64,255,0.7)] hover:bg-action-ink",
-  dark: "bg-navy text-white hover:bg-navy-2",
+  primary:
+    "btn-shine bg-[linear-gradient(180deg,#2a5dff,#0040ff_55%,#0036d9)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,30,120,0.4),0_10px_28px_-10px_rgba(0,64,255,0.85)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_1px_2px_rgba(0,30,120,0.4),0_18px_40px_-12px_rgba(0,64,255,0.95)]",
+  dark: "btn-shine bg-[linear-gradient(180deg,#14223d,#030d1c)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_24px_-12px_rgba(3,13,28,0.9)]",
   ghost: "text-ink hover:bg-line-2",
-  soft: "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-ink-2)]",
+  soft: "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-line),0_1px_2px_rgba(3,13,28,0.05)] hover:shadow-[inset_0_0_0_1px_rgba(16,17,20,0.25),0_8px_20px_-12px_rgba(3,13,28,0.3)]",
 };
 const btnSize = { md: "h-11 px-5 text-[14px]", lg: "h-14 px-7 text-[15px]" };
 
