@@ -1,10 +1,11 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { Icon } from "@/components/icons";
 
 /**
  * Ilustración de rutas: Shenzhen y Estambul hacia México.
- * Todo es vector, sin imágenes externas; los emojis son decorativos.
+ * Todo es vector, sin imágenes externas; las fichas son de ejemplo.
  */
 const NODES = [
   { id: "szx", x: 560, y: 150, label: "Shenzhen", sub: "China" },
@@ -18,9 +19,9 @@ const ROUTES = [
 ];
 
 const TILES = [
-  { glyph: "📦", label: "Muestra aprobada", x: "6%", y: "4%", r: "-6deg", delay: 0.2 },
-  { glyph: "🧵", label: "1,240 kg netos", x: "62%", y: "62%", r: "5deg", delay: 0.45 },
-  { glyph: "🚢", label: "En tránsito", x: "70%", y: "2%", r: "4deg", delay: 0.7 },
+  { glyph: Icon.Check, label: "Muestra aprobada", x: "6%", y: "4%", r: "-6deg", delay: 0.2 },
+  { glyph: Icon.Bale, label: "1,240 kg netos", x: "62%", y: "62%", r: "5deg", delay: 0.45 },
+  { glyph: Icon.Ship, label: "En tránsito", x: "70%", y: "2%", r: "4deg", delay: 0.7 },
 ];
 
 export function RouteVisual() {
@@ -105,10 +106,13 @@ export function RouteVisual() {
             className="float-y flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 py-2 pl-2 pr-3.5 text-[12px] font-medium text-white backdrop-blur-xl shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)]"
             style={{ ["--r" as string]: t.r, animationDelay: `${t.delay * 3}s` }}
           >
-            <span className="grid size-8 place-items-center rounded-xl bg-[linear-gradient(145deg,rgba(255,255,255,0.35),rgba(255,255,255,0.05))] text-[17px] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]">
-              {t.glyph}
+            <span className="grid size-8 place-items-center rounded-xl bg-[linear-gradient(145deg,rgba(255,255,255,0.35),rgba(255,255,255,0.05))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]">
+              <t.glyph size={17} />
             </span>
-            {t.label}
+            <span className="flex flex-col leading-tight">
+              {t.label}
+              <span className="text-[10px] font-normal text-white/55">Ejemplo</span>
+            </span>
           </div>
         </motion.div>
       ))}
