@@ -19,7 +19,7 @@ const TILES = [
  * Globo 3D con rutas Shenzhen y Estambul hacia México.
  * Sin WebGL se muestra la ilustración vectorial. Con movimiento reducido el globo queda quieto.
  */
-export function GlobeHero({ tiles = true, compact = false }: { tiles?: boolean; compact?: boolean }) {
+export function GlobeHero({ tiles = true }: { tiles?: boolean }) {
   const reduce = useReducedMotion() ?? false;
   const box = useRef<HTMLDivElement>(null);
   const labels = useRef<(HTMLDivElement | null)[]>([]);
@@ -41,13 +41,15 @@ export function GlobeHero({ tiles = true, compact = false }: { tiles?: boolean; 
   if (webgl === false) return <RouteVisual />;
 
   return (
-    <div ref={box} className={`relative w-full ${compact ? "aspect-square" : "aspect-[1/1] sm:aspect-[5/4]"}`}>
+    <div ref={box} className="relative aspect-square w-full">
       <div className="pointer-events-none absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(0,64,255,0.35),transparent_62%)] blur-2xl" />
-      <motion.div
-        className="absolute inset-0"
-        initial={reduce ? false : { opacity: 0, scale: 0.94 }}
-        animate={ready ? { opacity: 1, scale: 1 } : undefined}
-        transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+      <div
+        className="pointer-events-none absolute -inset-[9%]"
+        style={{
+          opacity: ready ? 1 : 0,
+          transform: ready || reduce ? "none" : "scale(0.94)",
+          transition: reduce ? "none" : "opacity 1.4s cubic-bezier(0.16,1,0.3,1), transform 1.4s cubic-bezier(0.16,1,0.3,1)",
+        }}
       >
         {webgl && <GlobeScene animate={!reduce} running={inView} labels={labels} />}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -66,7 +68,7 @@ export function GlobeHero({ tiles = true, compact = false }: { tiles?: boolean; 
             </div>
           ))}
         </div>
-      </motion.div>
+      </div>
 
       {tiles &&
         TILES.map((t) => (

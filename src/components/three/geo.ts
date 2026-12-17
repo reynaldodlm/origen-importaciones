@@ -12,7 +12,7 @@ export function arcCurve(a: THREE.Vector3, b: THREE.Vector3, r: number) {
   const an = a.clone().normalize();
   const bn = b.clone().normalize();
   const angle = an.angleTo(bn);
-  const lift = r * (0.12 + angle * 0.22);
+  const lift = r * (0.05 + angle * 0.11);
   const pts: THREE.Vector3[] = [];
   const steps = 96;
   for (let i = 0; i <= steps; i++) {

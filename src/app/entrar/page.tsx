@@ -30,7 +30,7 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
           <Logo tone="white" />
         </Link>
         <div className="relative z-10 mx-auto w-full max-w-[440px]">
-          <GlobeHero tiles={false} compact />
+          <GlobeHero tiles={false} />
         </div>
         <div className="relative z-10">
           <p className="text-[44px] font-semibold leading-[1.05] tracking-[-0.03em]">

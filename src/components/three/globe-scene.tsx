@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { arcCurve, fibonacciSphere, latLon } from "./geo";
 
@@ -19,14 +19,14 @@ function Atmosphere() {
         depthWrite: false,
         side: THREE.BackSide,
         blending: THREE.AdditiveBlending,
-        uniforms: { c: { value: new THREE.Color("#2a5cff") } },
+        uniforms: { c: { value: new THREE.Color("#3a66ff") } },
         vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `uniform vec3 c; varying vec3 vN; void main(){ float i = pow(0.72 - dot(vN, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(c, 1.0) * i * 1.6; }`,
+        fragmentShader: `uniform vec3 c; varying vec3 vN; void main(){ float i = pow(max(0.66 - dot(vN, vec3(0.0,0.0,1.0)), 0.0), 3.2); gl_FragColor = vec4(c, 1.0) * i * 0.85; }`,
       }),
     [],
   );
   return (
-    <mesh material={mat} scale={1.18}>
+    <mesh material={mat} scale={1.14}>
       <sphereGeometry args={[R, 64, 64]} />
     </mesh>
   );
@@ -36,9 +36,9 @@ function Core() {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { base: { value: new THREE.Color("#06152e") }, rim: { value: new THREE.Color("#2f63ff") } },
+        uniforms: { base: { value: new THREE.Color("#06152e") }, rim: { value: new THREE.Color("#2450d8") } },
         vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `uniform vec3 base; uniform vec3 rim; varying vec3 vN; void main(){ float f = pow(1.0 - max(dot(vN, vec3(0.0,0.0,1.0)),0.0), 2.4); gl_FragColor = vec4(mix(base, rim, f*0.85), 1.0); }`,
+        fragmentShader: `uniform vec3 base; uniform vec3 rim; varying vec3 vN; void main(){ float f = pow(1.0 - max(dot(vN, vec3(0.0,0.0,1.0)),0.0), 2.4); gl_FragColor = vec4(mix(base, rim, f*0.55), 1.0); }`,
       }),
     [],
   );
@@ -57,7 +57,7 @@ function Dots() {
   }, []);
   return (
     <points geometry={geo}>
-      <pointsMaterial color="#9fb6ff" size={0.012} sizeAttenuation transparent opacity={0.55} depthWrite={false} />
+      <pointsMaterial color="#9fb6ff" size={0.011} sizeAttenuation transparent opacity={0.5} depthWrite={false} />
     </points>
   );
 }
@@ -201,14 +201,14 @@ function Orbit({ animate }: { animate: boolean }) {
     if (g.current && animate) g.current.rotation.y += dt * 0.18;
   });
   return (
-    <group rotation={[0.42, 0, -0.18]}>
+    <group rotation={[0.5, 0, -0.22]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[R * 1.42, 0.0025, 8, 200]} />
+        <torusGeometry args={[R * 1.27, 0.0025, 8, 200]} />
         <meshBasicMaterial color="#8fa8ff" transparent opacity={0.25} />
       </mesh>
       <group ref={g}>
         {items.map((it) => (
-          <group key={it.a} position={[Math.cos(it.a) * R * 1.42, 0, Math.sin(it.a) * R * 1.42]} rotation={[0, -it.a, 0.08]}>
+          <group key={it.a} position={[Math.cos(it.a) * R * 1.27, 0, Math.sin(it.a) * R * 1.27]} rotation={[0, -it.a, 0.08]} scale={1.7}>
             <Container color={it.color} />
           </group>
         ))}
@@ -248,8 +248,8 @@ function Globe({ animate, labels }: { animate: boolean; labels: LabelRefs }) {
   const spin = useRef<THREE.Group>(null);
   const positions = useMemo(() => CITIES.map((c) => latLon(c.lat, c.lon, R)), []);
   const [szx, ist, mex] = positions;
-  // Empieza mirando al Pacífico, entre México y Shenzhen.
-  const start = THREE.MathUtils.degToRad(82);
+  // Empieza con México a la izquierda y Estambul a la derecha; al girar aparece Shenzhen.
+  const start = THREE.MathUtils.degToRad(-50);
   useFrame((_, dt) => {
     if (spin.current && animate) spin.current.rotation.y += dt * 0.07;
   });
@@ -272,15 +272,26 @@ function Globe({ animate, labels }: { animate: boolean; labels: LabelRefs }) {
   );
 }
 
+/** Con movimiento reducido solo se dibuja a pedido: se pide un cuadro al montar y tras acomodarse el tamaño. */
+function Kick() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const ids = [30, 250, 800, 1600].map((t) => setTimeout(() => invalidate(), t));
+    return () => ids.forEach(clearTimeout);
+  }, [invalidate]);
+  return null;
+}
+
 export default function GlobeScene({ animate, running, labels }: { animate: boolean; running: boolean; labels: LabelRefs }) {
   return (
     <Canvas
       dpr={[1, 2]}
-      camera={{ position: [0, 0.55, 6.1], fov: 34 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      camera={{ position: [0, 0, 8.6], fov: 34 }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: !animate }}
       frameloop={animate ? (running ? "always" : "never") : "demand"}
       aria-hidden
     >
+      {!animate && <Kick />}
       <ambientLight intensity={0.7} />
       <directionalLight position={[3, 4, 5]} intensity={2.2} color="#ffffff" />
       <directionalLight position={[-4, -2, -3]} intensity={1.2} color="#3366ff" />

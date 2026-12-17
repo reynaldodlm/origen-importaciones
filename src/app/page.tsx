@@ -71,7 +71,7 @@ export default function Home() {
                 </div>
               </Reveal>
             </div>
-            <div className="relative">
+            <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
               <GlobeHero />
               <p className="mt-3 text-right text-[11px] text-white/40">
                 Ilustración. Las ciudades están en su lugar real; las rutas y las etiquetas son de ejemplo.
@@ -127,7 +127,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={0.1}>
               <ContainerHero />
-              <div className="-mt-6 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur">
+              <div className="mt-2 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur">
                 <p className="text-[12px] uppercase tracking-[0.16em] text-white/50">Cómo se calcula</p>
                 <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
                   <div className="rounded-2xl bg-white/5 p-4">

@@ -23,6 +23,7 @@ export function ContainerHero() {
   }, [inView]);
   return (
     <div ref={box} className="relative h-[240px] w-full sm:h-[300px]">
+      <div className="pointer-events-none absolute inset-x-[18%] bottom-[8%] h-10 rounded-[50%] bg-black/45 blur-xl" />
       {webgl && seen && <ContainerScene animate={!reduce} running={inView} />}
     </div>
   );
