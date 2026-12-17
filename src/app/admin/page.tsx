@@ -23,7 +23,7 @@ export default async function Mando() {
       <Reveal>
         <p className="text-[14px] text-ink-2">Centro de comando</p>
         <h1 className="mt-1 text-[30px] font-semibold tracking-[-0.03em] sm:text-[40px]">
-          {counts[0].n + counts[1].n > 0 ? `${first ? `${first}, h` : "H"}ay ${counts[0].n + counts[1].n} cosas que mover hoy.` : "Todo al día."}
+          {counts[0].n + counts[1].n > 0 ? `${first ? `${first}, h` : "H"}ay ${counts[0].n + counts[1].n} ${counts[0].n + counts[1].n === 1 ? "cosa" : "cosas"} que mover hoy.` : "Todo al día."}
         </h1>
       </Reveal>
 

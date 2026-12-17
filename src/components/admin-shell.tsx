@@ -19,7 +19,7 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
     <div className="flex min-h-dvh flex-1 bg-canvas">
-      <aside className="grain sticky top-0 hidden h-dvh w-[260px] shrink-0 flex-col overflow-y-auto bg-navy px-4 py-6 text-white lg:flex">
+      <aside className="grain sticky top-0 hidden h-dvh w-[260px] shrink-0 flex-col overflow-y-auto bg-navy px-4 [scrollbar-width:none] py-6 text-white lg:flex">
         <div className="relative z-10 flex items-center justify-between px-2">
           <Logo tone="white" />
           <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-white/70">EQUIPO</span>
