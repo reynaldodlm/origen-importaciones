@@ -1,0 +1,47 @@
+# ORIGEN (nombre provisional)
+
+Plataforma de importaciones China y Turquía → México.
+
+- `/app`: app del cliente (pedir, seguir y aprobar importaciones).
+- `/admin`: sistema del administrador (equipo interno).
+
+> ORIGEN es un nombre de trabajo, no una marca aprobada.
+
+## Estado
+
+| Recorrido | Qué cubre | Estado |
+| --- | --- | --- |
+| R0 | Bases: sesión, organizaciones, roles internos separados, permisos por fila, archivos privados, bitácora | Hecho |
+| R1 | Solicitud guiada con "no lo sé" → pendientes → asesor toma, pide datos y define el alcance (versión inmutable) | Hecho |
+| R2 a R6 | Búsqueda de proveedor, cotización, pago, operación, entrega | Siguientes |
+
+## Arquitectura
+
+- Next.js 16 (App Router, `src/proxy.ts` protege `/app` y `/admin`).
+- Supabase: Postgres con RLS de solo lectura; **toda escritura pasa por funciones `SECURITY DEFINER`** que validan organización, rol y estado. Los roles internos viven en `staff_roles`, separados de las membresías de cliente; registrarse nunca da un rol interno.
+- Archivos en el bucket privado `expedientes`, ruta `{org}/{solicitud}/{archivo}`, descarga con URL firmada de 2 minutos.
+- Dinero: decimal en texto con moneda obligatoria (MXN o USD), nunca flotantes.
+
+Migraciones en `supabase/migrations`. Datos demo en `supabase/seed` (la contraseña nunca está en el repositorio).
+
+## Variables de entorno
+
+| Variable | Dónde | Nota |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | todas | URL del proyecto |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | todas | llave pública (no privilegiada) |
+| `DEMO_MODE` | solo vista previa | `1` muestra el panel de acceso demo |
+| `DEMO_PASSWORD` | solo vista previa | contraseña de los usuarios demo; marcada como sensible |
+
+La app no usa la llave `service_role` en ningún lado.
+
+## Pruebas
+
+```bash
+npm test                 # reglas del brief (vitest)
+npm run build            # compila y revisa tipos
+```
+
+`supabase/tests/permisos.sql` corre 31 pruebas de permisos suplantando usuarios demo
+(cliente A contra cliente B, lector, asesor, dirección, visitante sin sesión, archivos privados)
+y deshace todo al final. Se regenera con `python3 supabase/tests/generar_permisos.py supabase/tests/permisos.sql`.
