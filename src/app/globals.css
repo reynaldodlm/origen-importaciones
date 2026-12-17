@@ -1,9 +1,16 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
+  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-grotesk: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f4f2ee;
   --color-surface: #ffffff;
   --color-canvas: #fafafa;
   --color-ink: #101114;
@@ -272,3 +279,51 @@ body {
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+
+/* ——— Dirección editorial (portada) ——— */
+.editorial {
+  font-family: var(--font-grotesk);
+  font-stretch: 100%;
+  font-feature-settings: "kern", "liga";
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+  font-feature-settings: "kern", "liga", "dlig";
+}
+.display em,
+.display i {
+  font-style: italic;
+  letter-spacing: -0.035em;
+}
+.wide {
+  font-family: var(--font-grotesk);
+  font-stretch: 125%;
+  font-weight: 560;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wide-num {
+  font-family: var(--font-grotesk);
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+.hair {
+  height: 1px;
+  background: currentColor;
+  opacity: 0.18;
+}
+.drop::first-letter {
+  font-family: var(--font-display);
+  float: left;
+  font-size: 5.6em;
+  line-height: 0.78;
+  padding: 0.06em 0.12em 0 0;
+}
+.photo-tone {
+  filter: saturate(0.92) contrast(1.04);
+}

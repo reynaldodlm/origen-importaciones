@@ -1,26 +1,22 @@
-import { Logo } from "@/components/ui";
-import { Hero } from "@/components/landing/hero";
-import { Marquee } from "@/components/landing/marquee";
-import { Story } from "@/components/landing/story";
-import { Entries, FinalCta, Kilo, Manifesto, Stages } from "@/components/landing/sections";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { Cover, Masthead } from "@/components/editorial/cover";
+import { Colofon, Empezar, Encargo, Evidencia, Interlude, Kilo, Sumario } from "@/components/editorial/chapters";
+import { Route } from "@/components/editorial/route";
 
 export default function Home() {
   return (
-    <main className="flex-1 overflow-x-clip">
+    <main className="editorial flex-1 overflow-x-clip bg-paper">
       <SmoothScroll />
-      <Hero />
-      <Marquee />
-      <Manifesto />
-      <Story />
-      <Stages />
+      <Masthead />
+      <Cover />
+      <Sumario />
+      <Encargo />
+      <Interlude slot="bosphorus" kicker="Estambul · El Bósforo" lines={["Dos orígenes.", <em key="u">Un solo expediente.</em>]} />
+      <Route />
       <Kilo />
-      <Entries />
-      <FinalCta />
-      <footer className="mx-auto flex max-w-[1320px] flex-col gap-3 px-5 py-10 text-[12px] text-ink-2 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <Logo />
-        <p>ORIGEN es un nombre provisional. Vista previa en construcción. Las imágenes son ilustrativas.</p>
-      </footer>
+      <Evidencia />
+      <Empezar />
+      <Colofon />
     </main>
   );
 }
