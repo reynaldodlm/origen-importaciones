@@ -5,7 +5,8 @@ import { StatusPill, cx, relTime } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { CountUp } from "@/components/motion/count-up";
 import { ENTRY_ICON, Icon } from "@/components/icons";
-import { JOURNEY, Journey, journeyAt } from "@/components/journey";
+import { Journey } from "@/components/journey";
+import { JOURNEY, journeyAt } from "@/lib/journey";
 import { CargoHero } from "@/components/three/cargo-hero";
 
 type Req = { id: string; code: string; title: string; status: string; updated_at: string; is_textile_kg: boolean };

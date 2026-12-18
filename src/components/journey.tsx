@@ -1,15 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { stageIndex } from "@/components/stage-track";
+import { JOURNEY, journeyAt } from "@/lib/journey";
 import { cx } from "@/components/ui";
-
-/** El recorrido completo de una importación. Hoy solo existen los tres primeros tramos (R1). */
-export const JOURNEY = ["Solicitud", "Con tu asesor", "Alcance", "Proveedores", "Muestras", "Cotización", "Envío"] as const;
-
-export function journeyAt(status: string) {
-  return Math.min(stageIndex(status), JOURNEY.length - 1);
-}
 
 export function Journey({ status, className, labels = true }: { status: string; className?: string; labels?: boolean }) {
   const reduce = useReducedMotion();
