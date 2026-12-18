@@ -4,6 +4,7 @@ import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type M
 import { useEffect, useRef, useState } from "react";
 import { FILM, type FrameSequence } from "./media";
 import { EASE, Photo, useReduce } from "./photo";
+import { LivePhoto } from "./live";
 import type { Slot } from "./photos";
 import { useMedia } from "@/components/motion/use-media";
 
@@ -53,7 +54,7 @@ function ShotLayer({ shot, i, p }: { shot: Shot; i: number; p: MotionValue<numbe
     <>
       <motion.div className="absolute inset-0 overflow-hidden" style={{ opacity }}>
         <motion.div className="absolute inset-0 will-change-transform" style={{ scale, x, y }}>
-          <Photo slot={shot.slot} sizes="100vw" />
+          <LivePhoto slot={shot.slot} sizes="100vw" />
         </motion.div>
       </motion.div>
       <motion.div style={{ opacity: capO, y: capY }} className="pointer-events-none absolute inset-x-0 bottom-[16%] z-20 px-5 sm:px-8 lg:px-10">

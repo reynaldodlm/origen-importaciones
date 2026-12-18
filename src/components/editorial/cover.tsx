@@ -72,6 +72,7 @@ export function Cover() {
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,13,28,0.55)_0%,rgba(3,13,28,0)_28%,rgba(3,13,28,0.1)_55%,rgba(3,13,28,0.88)_100%)]" />
       <motion.div aria-hidden className="absolute inset-0 bg-navy" style={reduce ? { opacity: 0.15 } : { opacity: shade }} />
       <div className="grain pointer-events-none absolute inset-0" aria-hidden />
+      <p className="wide absolute right-5 top-[72px] z-10 text-[8.5px] text-white/45 sm:right-8 lg:right-10">Imagen ilustrativa</p>
 
       <motion.div style={s({ y: headY })} className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-5 pb-7 sm:px-8 lg:px-10 lg:pb-10">
         <motion.p

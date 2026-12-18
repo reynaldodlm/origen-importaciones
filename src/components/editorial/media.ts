@@ -12,7 +12,15 @@ export type Clip = {
   mobile?: string;
 };
 
-export const CLIPS: Partial<Record<Slot, Clip>> = {};
+// Clips de Veo (plan Gemini de Rey), 1280×720, 10 s, en el Storage público de ORIGEN. Ilustrativos.
+const STORAGE = "https://xxghdunvapvfsfryhqkj.supabase.co/storage/v1/object/public/media/video";
+
+export const CLIPS: Partial<Record<Slot, Clip>> = {
+  cover: { mp4: `${STORAGE}/01-puerto-shenzhen.mp4` },
+  panorama: { mp4: `${STORAGE}/01-puerto-shenzhen.mp4` },
+  bazaar: { mp4: `${STORAGE}/02-taller-estambul-seda.mp4` },
+  truck: { mp4: `${STORAGE}/03-trailer-carretera.mp4` },
+};
 
 /** Video partido en cuadros que avanza con el scroll (ver scripts/cuadros.sh). */
 export type FrameSequence = {

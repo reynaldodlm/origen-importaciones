@@ -367,7 +367,7 @@ export function Colofon() {
           </div>
           <div className="text-[13px] leading-[1.6] text-white/55">
             <p className="wide text-[10px] text-white/50">Colofón</p>
-            <p className="mt-3">ORIGEN es un nombre provisional. Vista previa en construcción. Las fotografías son ilustrativas, no de proveedores, lotes ni entregas reales. Tipografía: Instrument Serif y Archivo.</p>
+            <p className="mt-3">ORIGEN es un nombre provisional. Vista previa en construcción. Las fotografías y los videos son ilustrativos, generados con IA; no son de proveedores, lotes ni entregas reales. Tipografía: Instrument Serif y Archivo.</p>
           </div>
         </div>
       </div>
