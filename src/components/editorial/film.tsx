@@ -58,7 +58,7 @@ function ShotLayer({ shot, i, p }: { shot: Shot; i: number; p: MotionValue<numbe
         </motion.div>
       </motion.div>
       <motion.div style={{ opacity: capO, y: capY }} className="pointer-events-none absolute inset-x-0 bottom-[16%] z-20 px-5 sm:px-8 lg:px-10">
-        <p className="wide text-[10px] text-white/70">{shot.k}</p>
+        <p className="wide text-[12px] text-white/70">{shot.k}</p>
         <p className="display mt-3 max-w-[14ch] text-[clamp(48px,8.4vw,160px)] text-white">{shot.t}</p>
       </motion.div>
     </>
@@ -139,7 +139,7 @@ export function Film() {
   if (reduce) {
     return (
       <section aria-label="La travesía" className="bg-navy px-5 py-20 text-white sm:px-8 lg:px-10">
-        <p className="wide text-[10px] text-white/60">Prólogo · La travesía</p>
+        <p className="wide text-[12px] text-white/60">Prólogo · La travesía</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SHOTS.map((s) => (
             <figure key={s.slot}>
@@ -150,7 +150,7 @@ export function Film() {
             </figure>
           ))}
         </div>
-        <p className="wide mt-8 text-[9px] text-white/45">Secuencia ilustrativa</p>
+        <p className="wide mt-8 text-[11px] text-white/45">Secuencia ilustrativa</p>
       </section>
     );
   }
@@ -171,8 +171,8 @@ export function Film() {
         {/* Pizarra de rodaje */}
         <div className="absolute inset-x-0 bottom-0 z-40 flex h-[7svh] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
           <div className="flex items-center gap-4" aria-hidden>
-            <p className="wide hidden text-[9.5px] text-white/70 md:block">Prólogo · La travesía</p>
-            <p className="wide-num text-[10px] text-white/80">
+            <p className="wide hidden whitespace-nowrap text-[11.5px] text-white/70 lg:block">Prólogo · La travesía</p>
+            <p className="wide-num whitespace-nowrap text-[11.5px] text-white/80">
               <motion.span>{tc}</motion.span>
             </p>
           </div>
@@ -183,10 +183,10 @@ export function Film() {
               </span>
             ))}
           </div>
-          <p className="wide-num hidden text-[9.5px] text-white/55 sm:block">
+          <p className="wide-num hidden whitespace-nowrap text-[11px] text-white/55 lg:block">
             Cuadro <motion.span>{frame}</motion.span> / {String(N * 4 * FPS).padStart(4, "0")}
           </p>
-          <p className="wide whitespace-nowrap text-[8.5px] text-white/45 sm:text-[9px]">
+          <p className="wide whitespace-nowrap text-[11px] text-white/45 sm:text-[11px]">
             <span className="hidden sm:inline">Secuencia </span>ilustrativa
           </p>
         </div>
@@ -198,14 +198,14 @@ export function Film() {
             whileInView={{ opacity: 1, letterSpacing: "0.32em" }}
             viewport={{ once: true }}
             transition={{ duration: 1.6, ease: EASE }}
-            className="wide text-[11px] text-white/80"
+            className="wide text-[13px] text-white/80"
           >
             Una casa de importación presenta
           </motion.p>
           <p className="display mt-5 text-[clamp(64px,11vw,210px)]">
             La <em>travesía.</em>
           </p>
-          <p className="wide mt-6 text-[9.5px] text-white/60">Sigue bajando</p>
+          <p className="wide mt-6 text-[11.5px] text-white/60">Sigue bajando</p>
         </motion.div>
       </div>
     </section>

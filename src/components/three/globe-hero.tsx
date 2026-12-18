@@ -8,6 +8,7 @@ import { canUseWebGL, useInView } from "./use-scene-mode";
 import { CITIES } from "./cities";
 import { kmBetween, stageOf } from "./stages";
 import { Flag, Icon } from "@/components/icons";
+import { useMedia } from "@/components/motion/use-media";
 
 const GlobeScene = dynamic(() => import("./globe-scene"), { ssr: false, loading: () => null });
 
@@ -59,7 +60,7 @@ function CityDetail({ c }: { c: (typeof CITIES)[number] }) {
           <span className="font-semibold text-[#5dffb0]">Llegada</span>
         </div>
       )}
-      <div className="tabular text-[10px] uppercase tracking-[0.14em] text-white/40">{coord}</div>
+      <div className="tabular text-[11.5px] tracking-[0.01em] text-white/40">{coord}</div>
     </div>
   );
 }
@@ -80,6 +81,7 @@ export function GlobeHero({ tiles = true, progress = null }: { tiles?: boolean; 
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState(-1);
   const [picked, setPicked] = useState<string | null>(null);
+  const compact = useMedia("(max-width: 639px)");
 
   useEffect(() => {
     const ok = canUseWebGL();
@@ -100,7 +102,7 @@ export function GlobeHero({ tiles = true, progress = null }: { tiles?: boolean; 
   if (webgl === false) return <RouteVisual />;
 
   const scrollCity = stage >= 0 ? CITIES[stage].id : null;
-  const open = picked ?? scrollCity;
+  const open = compact ? picked : (picked ?? scrollCity);
   const scene = progress && !reduce ? progress : null;
 
   return (
@@ -155,13 +157,13 @@ export function GlobeHero({ tiles = true, progress = null }: { tiles?: boolean; 
                     <motion.div layout="position" className="flex items-center gap-2 text-[11px] leading-none">
                       <Flag c={c.flag} size={14} />
                       <span className="font-semibold">{c.name}</span>
-                      <span className="text-white/50">{c.sub}</span>
-                      <span
-                        className="ml-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
+                      {!compact && <span className="text-white/50">{c.sub}</span>}
+                      {!compact && <span
+                        className="ml-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tracking-[0.01em]"
                         style={{ background: c.id === "mex" ? "rgba(0,230,118,0.16)" : "rgba(0,64,255,0.28)", color: c.id === "mex" ? "#5dffb0" : "#b9caff" }}
                       >
                         {c.role}
-                      </span>
+                      </span>}
                     </motion.div>
                     <AnimatePresence initial={false}>
                       {isOpen && (
@@ -210,7 +212,7 @@ export function GlobeHero({ tiles = true, progress = null }: { tiles?: boolean; 
                     </span>
                     <span className="grid leading-tight">
                       <span className="whitespace-nowrap">{t.label}</span>
-                      <span className="text-[10px] font-normal uppercase tracking-[0.14em] text-white/45">{t.sub}</span>
+                      <span className="text-[11.5px] font-normal tracking-[0.01em] text-white/45">{t.sub}</span>
                     </span>
                   </div>
                 </motion.div>

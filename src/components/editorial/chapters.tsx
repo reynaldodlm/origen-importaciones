@@ -12,8 +12,8 @@ import { ENTRY_KINDS } from "@/lib/brief";
 
 /* ——— Sumario ——— */
 const INDEX: { n: string; t: string; href: string; slot: Slot }[] = [
-  { n: "I", t: "El encargo", href: "#encargo", slot: "sample" },
-  { n: "II", t: "La ruta", href: "#ruta", slot: "crane" },
+  { n: "I", t: "La ruta", href: "#ruta", slot: "crane" },
+  { n: "II", t: "El encargo", href: "#encargo", slot: "sample" },
   { n: "III", t: "Ropa por kilo", href: "#kilo", slot: "bales" },
   { n: "IV", t: "Evidencia en cada paso", href: "#evidencia", slot: "hands" },
   { n: "V", t: "Empezar", href: "#empezar", slot: "warehouse" },
@@ -51,11 +51,11 @@ export function Sumario() {
                 onPointerLeave={() => setHover(null)}
                 className="group grid grid-cols-[56px_1fr_auto] items-baseline gap-4 border-b border-ink/15 py-5 sm:grid-cols-[90px_1fr_auto] sm:py-7"
               >
-                <span className="wide text-[11px] text-ink-2">{r.n}</span>
-                <span className="display text-[clamp(32px,4vw,64px)] transition-[transform,font-style] duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:italic">
+                <span className="wide text-[13px] text-ink-2">{r.n}</span>
+                <span className="display text-[clamp(32px,4vw,64px)] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-3">
                   {r.t}
                 </span>
-                <span className="wide text-[10px] text-ink-2 transition-colors group-hover:text-action">Ir →</span>
+                <span className="wide text-[12px] text-ink-2 transition-colors group-hover:text-action">Ir →</span>
               </a>
             </li>
           ))}
@@ -93,10 +93,10 @@ export function Encargo() {
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Folio n="I" label="El encargo" />
+            <Folio n="II" label="El encargo" />
             <motion.div style={reduce ? undefined : { y: yA }} className="mt-10">
               <RevealPhoto slot="sample" sizes="(min-width:1024px) 30vw, 100vw" className="aspect-[3/4] w-full" />
-              <p className="wide mt-3 text-[9px] text-ink-2">Fig. 1 — Una muestra antes de comprar. Imagen ilustrativa.</p>
+              <p className="wide mt-3 text-[11px] text-ink-2">Fig. 1 — Una muestra antes de comprar. Imagen ilustrativa.</p>
             </motion.div>
           </div>
           <div className="lg:col-span-8 lg:pl-10 lg:pt-24">
@@ -117,8 +117,8 @@ export function Encargo() {
                   viewport={{ once: true, margin: "-10%" }}
                   transition={{ duration: 1, delay: i * 0.12, ease: EASE }}
                 >
-                  <p className="wide text-[10px] text-ink-2">0{i + 1}</p>
-                  <p className="display mt-3 text-[34px] italic">{t}</p>
+                  <p className="wide text-[12px] text-ink-2">0{i + 1}</p>
+                  <p className="display mt-3 text-[34px]">{t}</p>
                   <p className="mt-3 max-w-[300px] text-[14.5px] leading-[1.6] text-ink-2">{d}</p>
                 </motion.div>
               ))}
@@ -127,7 +127,7 @@ export function Encargo() {
         </div>
         <motion.div style={reduce ? undefined : { y: yB }} className="relative mt-16 lg:ml-[33%] lg:mt-0 lg:w-[58%]">
           <RevealPhoto slot="swatches" sizes="(min-width:1024px) 58vw, 100vw" className="aspect-[16/10] w-full" />
-          <p className="wide mt-3 text-[9px] text-ink-2">Fig. 2 — Telas, avíos y medidas, decididos antes del pedido. Imagen ilustrativa.</p>
+          <p className="wide mt-3 text-[11px] text-ink-2">Fig. 2 — Telas, avíos y medidas, decididos antes del pedido. Imagen ilustrativa.</p>
         </motion.div>
       </div>
     </section>
@@ -150,11 +150,11 @@ export function Interlude({ slot, kicker, lines, id }: { slot: Slot; kicker: str
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,13,28,0.15),rgba(3,13,28,0.65))]" />
         <div className="grain pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-5 pb-12 text-white sm:px-8 lg:px-10 lg:pb-16">
-          <p className="wide text-[10.5px] text-white/70">{kicker}</p>
-          <p className="display mt-5 text-[clamp(52px,9vw,170px)]">
+          <p className="wide text-[12.5px] text-white/70">{kicker}</p>
+          <p className="display mt-5 text-[clamp(44px,8vw,150px)]">
             <Lines lines={lines} stagger={0.12} />
           </p>
-          <p className="wide mt-8 text-[9px] text-white/45">Imagen ilustrativa</p>
+          <p className="wide mt-8 text-[11px] text-white/45">Imagen ilustrativa</p>
         </div>
       </motion.div>
     </section>
@@ -167,7 +167,7 @@ function TicketRow({ label, note, value, tone, delay }: { label: string; note: s
   return (
     <div className="grid grid-cols-[1fr_auto] items-end gap-6 border-b border-ink/15 py-5">
       <div>
-        <p className="wide text-[10.5px]">{label}</p>
+        <p className="wide text-[12.5px]">{label}</p>
         <p className="mt-1 text-[13px] text-ink-2">{note}</p>
         <div className="mt-3 h-[3px] bg-ink/8">
           <motion.span
@@ -182,7 +182,7 @@ function TicketRow({ label, note, value, tone, delay }: { label: string; note: s
       </div>
       <p className="wide-num text-[clamp(44px,5vw,84px)] font-[300] leading-none">
         <CountUp to={value} delay={delay} />
-        <span className="wide ml-2 text-[11px] text-ink-2">kg</span>
+        <span className="wide ml-2 text-[13px] text-ink-2">kg</span>
       </p>
     </div>
   );
@@ -207,7 +207,7 @@ export function Kilo() {
               <br />
               <em>Devoluciones / Usada / Mixta</em>
             </p>
-            <p className="wide mt-4 text-[9px] text-white/50">Imagen ilustrativa</p>
+            <p className="wide mt-4 text-[11px] text-white/50">Imagen ilustrativa</p>
           </div>
         </div>
         <div className="px-5 py-20 sm:px-8 lg:px-16 lg:py-36">
@@ -221,18 +221,18 @@ export function Kilo() {
 
           <div className="mt-14 border border-ink/15 bg-surface/70 p-6 shadow-[0_40px_80px_-50px_rgba(3,13,28,0.35)] sm:p-8">
             <div className="flex items-center justify-between border-b border-dashed border-ink/25 pb-4">
-              <p className="wide text-[10.5px]">Boleta de báscula</p>
-              <p className="wide text-[9.5px] text-review-ink">Ejemplo</p>
+              <p className="wide text-[12.5px]">Boleta de báscula</p>
+              <p className="wide text-[11.5px] text-review-ink">Ejemplo</p>
             </div>
             <TicketRow label="Kilos brutos" note="Todo, con empaque." value={1320} tone="#101114" delay={0.1} />
             <TicketRow label="Tara" note="Flejes, costal y tarima." value={80} tone="#FF6500" delay={0.35} />
             <TicketRow label="Kilos netos" note="Lo que de verdad recibes." value={1240} tone="#0040FF" delay={0.6} />
             <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
               <p className="text-[13px] leading-snug text-ink-2">Todo lo que pagaste para traerlo</p>
-              <span className="display text-[48px] italic leading-none">÷</span>
+              <span className="display text-[48px] leading-none">÷</span>
               <p className="text-[13px] leading-snug text-ink-2">Kilos netos recibidos</p>
             </div>
-            <p className="display mt-5 border-t border-ink/15 pt-5 text-center text-[30px] italic">= tu costo puesto por kilo</p>
+            <p className="display mt-5 border-t border-ink/15 pt-5 text-center text-[30px]">= tu costo puesto por kilo</p>
           </div>
         </div>
       </div>
@@ -266,8 +266,8 @@ function Plate({ pl, i, total }: { pl: (typeof PLATES)[number]; i: number; total
         <motion.div aria-hidden className="absolute inset-0 bg-black" style={reduce ? { opacity: 0 } : { opacity: dim }} />
         <div className="relative z-10 mx-auto grid h-full max-w-[1600px] grid-rows-[auto_1fr_auto] px-5 py-24 sm:px-8 lg:px-10">
           <div className="flex items-center justify-between">
-            <p className="wide text-[10.5px] text-white/70">{pl.k}</p>
-            <p className="wide text-[10.5px] text-white/50">
+            <p className="wide text-[12.5px] text-white/70">{pl.k}</p>
+            <p className="wide text-[12.5px] text-white/50">
               {pl.n} / 0{total}
             </p>
           </div>
@@ -278,7 +278,7 @@ function Plate({ pl, i, total }: { pl: (typeof PLATES)[number]; i: number; total
               <p className="mt-6 max-w-[420px] text-[16px] leading-[1.6] text-white/75">{pl.d}</p>
             </div>
           </div>
-          <p className="wide text-[9px] text-white/40">Imagen ilustrativa</p>
+          <p className="wide text-[11px] text-white/40">Imagen ilustrativa</p>
         </div>
       </motion.article>
     </div>
@@ -334,8 +334,8 @@ export function Empezar() {
                 className="group relative grid grid-cols-[40px_1fr_auto] items-center gap-4 overflow-hidden border-b border-ink/15 py-6 sm:grid-cols-[90px_1fr_1fr_auto] sm:py-8"
               >
                 <span aria-hidden className="absolute inset-0 origin-bottom scale-y-0 bg-navy transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-y-100" />
-                <span className="wide relative text-[10.5px] text-ink-2 transition-colors duration-500 group-hover:text-white/60">0{i + 1}</span>
-                <span className="display relative text-[clamp(30px,3.6vw,60px)] transition-colors duration-500 group-hover:italic group-hover:text-white">{k.title}</span>
+                <span className="wide relative text-[12.5px] text-ink-2 transition-colors duration-500 group-hover:text-white/60">0{i + 1}</span>
+                <span className="display relative text-[clamp(30px,3.6vw,60px)] transition-colors duration-500 group-hover:text-white">{k.title}</span>
                 <span className="relative hidden text-[14px] text-ink-2 transition-colors duration-500 group-hover:text-white/70 sm:block">{k.hint}</span>
                 <span className="relative pr-2 text-[22px] transition-all duration-500 group-hover:translate-x-1 group-hover:text-white">→</span>
               </Link>
@@ -361,13 +361,13 @@ export function Colofon() {
             ¿Qué quieres <em>traer?</em>
           </p>
           <div className="flex flex-col gap-3 text-[15px]">
-            <p className="wide text-[10px] text-white/50">Empieza</p>
+            <p className="wide text-[12px] text-white/50">Empieza</p>
             <Link href="/entrar?modo=crear" className="w-fit border-b border-white/40 pb-0.5 hover:border-white">Contar qué quiero traer</Link>
             <Link href="/entrar" className="w-fit border-b border-white/40 pb-0.5 hover:border-white">Entrar</Link>
           </div>
           <div className="text-[13px] leading-[1.6] text-white/55">
-            <p className="wide text-[10px] text-white/50">Colofón</p>
-            <p className="mt-3">ORIGEN es un nombre provisional. Vista previa en construcción. Las fotografías y los videos son ilustrativos, generados con IA; no son de proveedores, lotes ni entregas reales. Tipografía: Instrument Serif y Archivo.</p>
+            <p className="wide text-[12px] text-white/50">Colofón</p>
+            <p className="mt-3">ORIGEN es un nombre provisional. Vista previa en construcción. Las fotografías y los videos son ilustrativos, generados con IA; no son de proveedores, lotes ni entregas reales. Tipografía: Fraunces y Archivo.</p>
           </div>
         </div>
       </div>
@@ -436,8 +436,8 @@ export function Origins() {
               {i === 0 && <span aria-hidden className="absolute inset-y-0 right-0 z-10 hidden w-px bg-white/25 lg:block" />}
               <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-8 lg:p-10">
                 <div className="flex items-start justify-between gap-6">
-                  <p className="wide text-[10px] text-white/75">{o.k}</p>
-                  <p className="wide-num text-right text-[10px] text-white/60">{o.coord}</p>
+                  <p className="wide text-[12px] text-white/75">{o.k}</p>
+                  <p className="wide-num text-right text-[11.5px] text-white/60">{o.coord}</p>
                 </div>
                 <div>
                   <p className="display whitespace-nowrap text-[clamp(64px,19cqi,240px)] leading-[0.8]">{o.city}</p>
@@ -445,7 +445,7 @@ export function Origins() {
                     <p className="display text-[clamp(26px,2.4vw,40px)] leading-[1]">{o.t}</p>
                     <p className="text-[14px] leading-[1.6] text-white/75">{o.d}</p>
                   </div>
-                  <p className="wide mt-6 text-[9px] text-white/45">Imagen ilustrativa</p>
+                  <p className="wide mt-6 text-[11px] text-white/45">Imagen ilustrativa</p>
                 </div>
               </div>
             </motion.article>

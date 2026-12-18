@@ -109,7 +109,7 @@ export function Lines({
 export function Folio({ n, label, tone = "ink", className = "" }: { n: string; label: string; tone?: "ink" | "white"; className?: string }) {
   const c = tone === "white" ? "text-white/60" : "text-ink-2";
   return (
-    <p className={`wide flex items-center gap-3 text-[10.5px] ${c} ${className}`}>
+    <p className={`wide flex items-center gap-3 text-[12.5px] ${c} ${className}`}>
       <span className={tone === "white" ? "text-white" : "text-ink"}>{n}</span>
       <span className="h-px w-8 bg-current opacity-40" />
       {label}

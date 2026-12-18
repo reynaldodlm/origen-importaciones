@@ -11,12 +11,12 @@ export default function Home() {
       <SmoothScroll />
       <Masthead />
       <Cover />
+      <Route />
       <Film />
       <Sumario />
       <Encargo />
       <Origins />
       <Interlude slot="bosphorus" kicker="Estambul · El Bósforo" lines={["Dos orígenes.", <em key="u">Un solo expediente.</em>]} />
-      <Route />
       <Kilo />
       <Crossing>
         <Interlude slot="crane" kicker="En tránsito" lines={["Lo que se mueve,", <em key="d">se documenta.</em>]} />

@@ -1,13 +1,12 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/fraunces/full.css";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
   --font-grotesk: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-paper: #f4f2ee;
@@ -289,22 +288,36 @@ html.lenis, html.lenis body { height: auto; }
 }
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.86;
-  font-feature-settings: "kern", "liga", "dlig";
+  font-weight: 330;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  letter-spacing: -0.018em;
+  line-height: 0.9;
+  font-feature-settings: "kern", "liga", "ss01";
+}
+/* Sin cursivas: el acento es de tono, no de estilo. */
+.editorial em,
+.editorial i {
+  font-style: normal;
 }
 .display em,
 .display i {
-  font-style: italic;
-  letter-spacing: -0.035em;
+  font-style: normal;
+  color: color-mix(in oklab, currentColor 62%, transparent);
 }
+/* Rótulos: caja normal, Archivo semiexpandida, sin mayúsculas forzadas. */
 .wide {
   font-family: var(--font-grotesk);
+  font-stretch: 112%;
+  font-weight: 520;
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+.wordmark {
+  font-family: var(--font-grotesk);
   font-stretch: 125%;
-  font-weight: 560;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.14em;
 }
 .wide-num {
   font-family: var(--font-grotesk);

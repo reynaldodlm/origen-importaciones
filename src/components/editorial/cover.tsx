@@ -22,10 +22,10 @@ export function Masthead() {
       className="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference"
     >
       <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr_auto] items-center gap-6 px-5 py-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
-        <Link href="/" className="wide pointer-events-auto text-[15px] tracking-[0.32em]" aria-label="ORIGEN, inicio">
-          Origen
+        <Link href="/" className="wordmark pointer-events-auto text-[15px]" aria-label="ORIGEN, inicio">
+          ORIGEN
         </Link>
-        <p className="wide hidden text-[10px] text-white/70 lg:block">Casa de importación · China · Turquía → México</p>
+        <p className="wide hidden text-[12px] text-white/70 lg:block">Casa de importación · China · Turquía → México</p>
         <nav className="pointer-events-auto flex items-center justify-end gap-6 text-[13px]">
           <a href="#ruta" className="hidden md:inline">La ruta</a>
           <a href="#kilo" className="hidden md:inline">Por kilo</a>
@@ -72,21 +72,21 @@ export function Cover() {
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,13,28,0.55)_0%,rgba(3,13,28,0)_28%,rgba(3,13,28,0.1)_55%,rgba(3,13,28,0.88)_100%)]" />
       <motion.div aria-hidden className="absolute inset-0 bg-navy" style={reduce ? { opacity: 0.15 } : { opacity: shade }} />
       <div className="grain pointer-events-none absolute inset-0" aria-hidden />
-      <p className="wide absolute right-5 top-[72px] z-10 text-[8.5px] text-white/45 sm:right-8 lg:right-10">Imagen ilustrativa</p>
+      <p className="wide absolute right-5 top-[72px] z-10 text-[11px] text-white/45 sm:right-8 lg:right-10">Imagen ilustrativa</p>
 
       <motion.div style={s({ y: headY })} className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-5 pb-7 sm:px-8 lg:px-10 lg:pb-10">
         <motion.p
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1, duration: 1.2 }}
-          className="wide mb-6 flex items-center gap-3 text-[10.5px] text-white/70 sm:mb-8"
+          className="wide mb-6 flex items-center gap-3 text-[12.5px] text-white/70 sm:mb-8"
         >
           <span className="text-white">N.º 01</span>
           <span className="h-px w-8 bg-white/40" />
           Importa sin adivinar
         </motion.p>
 
-        <h1 className="display text-[clamp(60px,12.4vw,232px)]" aria-label="Traemos el mundo hasta tu bodega.">
+        <h1 className="display text-[clamp(52px,10.6vw,204px)]" aria-label="Traemos el mundo hasta tu bodega.">
           <Lines onView={false} delay={0.7} stagger={0.14} lines={["Traemos el mundo", <em key="b" className="pl-[0.6em] sm:pl-[1.4em]">hasta tu bodega.</em>]} />
         </h1>
 
@@ -94,17 +94,17 @@ export function Cover() {
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.45, duration: 1.2, ease: EASE }}
-          className="mt-8 grid gap-8 border-t border-white/20 pt-6 lg:mt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end"
+          className="mt-8 grid gap-8 border-t border-white/20 pt-6 lg:mt-12 xl:grid-cols-[1.3fr_1fr] xl:items-end"
         >
           <dl className="grid grid-cols-3 gap-4 sm:gap-8">
             {COORDS.map((c) => (
               <div key={c.city}>
                 <dt className="text-[13px] text-white sm:text-[15px]">{c.city}</dt>
-                <dd className="wide mt-1 text-[8.5px] text-white/50 sm:text-[10px]">{c.c}</dd>
+                <dd className="wide-num mt-1 hidden text-[12px] text-white/50 sm:block">{c.c}</dd>
               </div>
             ))}
           </dl>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:justify-end lg:gap-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between xl:justify-end xl:gap-10">
             <p className="max-w-[340px] text-[15px] leading-[1.55] text-white/75">
               Cuéntanos qué quieres traer. Un asesor lo vuelve un encargo claro y lo acompaña de la fábrica a tu puerta.
             </p>
