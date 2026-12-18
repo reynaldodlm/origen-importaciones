@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
-import { EASE, Lines, Photo, useReduce } from "./photo";
+import { EASE, Lines, useReduce } from "./photo";
+import { LivePhoto } from "./live";
 
 const COORDS = [
   { city: "Shenzhen", c: "22.54° N · 114.06° E" },
@@ -64,7 +65,7 @@ export function Cover() {
             animate={{ scale: 1 }}
             transition={{ duration: 3.2, ease: EASE }}
           >
-            <Photo slot="cover" priority sizes="100vw" />
+            <LivePhoto slot="cover" priority sizes="100vw" />
           </motion.div>
         </motion.div>
       </motion.div>

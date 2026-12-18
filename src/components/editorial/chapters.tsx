@@ -5,6 +5,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform, type Motion
 import { useRef, useState } from "react";
 import { EASE, Folio, Lines, Photo, RevealPhoto, useReduce } from "./photo";
 import type { Slot } from "./photos";
+import { LivePhoto } from "./live";
 import { CountUp } from "@/components/motion/count-up";
 import { ScrollWords } from "@/components/motion/text";
 import { ENTRY_KINDS } from "@/lib/brief";
@@ -144,7 +145,7 @@ export function Interlude({ slot, kicker, lines, id }: { slot: Slot; kicker: str
     <section id={id} ref={ref} className="relative h-[110svh] min-h-[620px] bg-paper">
       <motion.div className="absolute inset-0 overflow-hidden bg-navy" style={reduce ? undefined : { clipPath: clip }}>
         <motion.div className="absolute inset-[-14%_0]" style={reduce ? undefined : { y }}>
-          <Photo slot={slot} sizes="100vw" />
+          <LivePhoto slot={slot} sizes="100vw" />
         </motion.div>
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,13,28,0.15),rgba(3,13,28,0.65))]" />
         <div className="grain pointer-events-none absolute inset-0" aria-hidden />
@@ -259,7 +260,7 @@ function Plate({ pl, i, total }: { pl: (typeof PLATES)[number]; i: number; total
     <div ref={ref} className="relative h-[100svh] lg:sticky lg:top-0">
       <motion.article style={reduce ? undefined : { scale }} className="relative h-full origin-top overflow-hidden bg-navy text-white">
         <motion.div className="absolute inset-0" style={reduce ? undefined : { scale: imgS }}>
-          <Photo slot={pl.slot} sizes="100vw" />
+          <LivePhoto slot={pl.slot} sizes="100vw" />
         </motion.div>
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,13,28,0.78),rgba(3,13,28,0.15)_65%)]" />
         <motion.div aria-hidden className="absolute inset-0 bg-black" style={reduce ? { opacity: 0 } : { opacity: dim }} />
@@ -427,7 +428,7 @@ export function Origins() {
                 transition={{ duration: 2.2, ease: EASE }}
               >
                 <div className="absolute inset-0 transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]">
-                  <Photo slot={o.slot} sizes="(min-width:1024px) 60vw, 100vw" />
+                  <LivePhoto slot={o.slot} sizes="(min-width:1024px) 60vw, 100vw" />
                 </div>
               </motion.div>
               <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,13,28,0.55)_0%,rgba(3,13,28,0.05)_35%,rgba(3,13,28,0.15)_55%,rgba(3,13,28,0.85)_100%)]" />

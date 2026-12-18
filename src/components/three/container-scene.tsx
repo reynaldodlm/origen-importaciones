@@ -7,7 +7,7 @@ import * as THREE from "three";
 /** Pacas de ropa con tamaños y tonos variados, acomodadas dentro del contenedor. */
 function Bales() {
   const bales = useMemo(() => {
-    const tones = ["#e9e4da", "#c9cfdb", "#2f3b52", "#c4643f", "#8e99ad", "#f3efe7", "#55627a", "#d8b48a"];
+    const tones = ["#e4ded2", "#2b3f66", "#c9cfdb", "#3d5a8c", "#8e99ad", "#efe9de", "#1f2c47", "#b9a98f"];
     const out: { p: [number, number, number]; s: [number, number, number]; c: string; r: number }[] = [];
     let k = 0;
     for (let x = 0; x < 4; x++)
@@ -45,12 +45,12 @@ function Bales() {
 }
 
 /** Contenedor de 40 pies estilizado: paredes con nervaduras, abierto de un lado para ver la carga. */
-function ShippingContainer() {
+export function ShippingContainer() {
   const L = 2.5;
   const H = 1.12;
   const D = 1.0;
   const ribs = useMemo(() => Array.from({ length: 26 }, (_, i) => -L / 2 + 0.06 + i * ((L - 0.12) / 25)), []);
-  const steel = { color: "#2148c4", roughness: 0.55, metalness: 0.12 } as const;
+  const steel = { color: "#1d3f9e", roughness: 0.42, metalness: 0.22 } as const;
   const frame = { color: "#0d1b3a", roughness: 0.6, metalness: 0.15 } as const;
   return (
     <group>
