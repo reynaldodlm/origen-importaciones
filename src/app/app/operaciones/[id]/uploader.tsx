@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { cx, fmtDate } from "@/components/ui";
+import { Icon } from "@/components/icons";
 import { registerAttachment, signedUrl } from "../../actions";
 
 const ACCEPT = ".jpg,.jpeg,.png,.webp,.pdf,.xlsx,.docx,.csv";
@@ -151,10 +152,10 @@ export function Uploader({ requestId, orgId, writable, files }: { requestId: str
             <li key={f.id}>
               <button
                 onClick={() => open(f.storage_path)}
-                className="flex w-full items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-left shadow-[0_0_0_1px_var(--color-line)] transition hover:shadow-[0_0_0_1px_var(--color-ink-2)]"
+                className="card flex w-full items-center gap-3 !rounded-2xl px-4 py-3 text-left transition hover:-translate-y-0.5"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-canvas text-[18px]">
-                  {f.mime_type.startsWith("image/") ? "🖼️" : f.mime_type === "application/pdf" ? "📄" : "📊"}
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mist">
+                  {f.mime_type.startsWith("image/") ? <Icon.Camera size={18} /> : <Icon.Doc size={18} />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-medium">{f.file_name}</span>

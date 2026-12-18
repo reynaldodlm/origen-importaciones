@@ -2,14 +2,14 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { clientOrgIds, requireClient } from "@/lib/session";
-import { ButtonLink, Eyebrow, StatusPill, relTime } from "@/components/ui";
+import { StatusPill, relTime } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
-import { SplitHeading } from "@/components/motion/text";
-import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Flag, Icon } from "@/components/icons";
-import { StageTrack } from "@/components/stage-track";
+import { Journey } from "@/components/journey";
+import { JOURNEY, journeyAt } from "@/lib/journey";
+import { FilterPills, PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "Operaciones" };
+export const metadata: Metadata = { title: "Rastrear" };
 
 const FILTERS = [
   { id: "todas", label: "Todas" },
@@ -17,93 +17,122 @@ const FILTERS = [
   { id: "en-curso", label: "En curso", statuses: ["enviada", "en_revision", "alcance_definido"] },
 ];
 
+const PLACE: Record<string, string> = { CN: "China", TR: "Turquía" };
+
 export default async function Operaciones({ searchParams }: PageProps<"/app/operaciones">) {
   const sp = await searchParams;
   const s = await requireClient();
   const f = FILTERS.find((x) => x.id === sp.filtro) ?? FILTERS[0];
-  let q = s.supabase
+  const { data } = await s.supabase
     .from("requests")
     .select("id, code, title, status, updated_at, is_textile_kg, origin_country")
     .in("org_id", clientOrgIds(s))
     .order("updated_at", { ascending: false })
     .limit(100);
-  if (f.statuses) q = q.in("status", f.statuses);
-  const { data } = await q;
-  const list = data ?? [];
+  const all = data ?? [];
+  const counts = Object.fromEntries(FILTERS.map((x) => [x.id, x.statuses ? all.filter((r) => x.statuses!.includes(r.status)).length : all.length]));
+  const list = f.statuses ? all.filter((r) => f.statuses!.includes(r.status)) : all;
 
   return (
-    <div className="mx-auto max-w-[1120px] px-4 pt-6 sm:px-8 lg:pt-14">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <Eyebrow>Tu expediente de importaciones</Eyebrow>
-          <SplitHeading text="Operaciones" className="mt-3 text-[40px] font-semibold leading-none tracking-[-0.045em] sm:text-[60px]" />
-        </div>
-        <ButtonLink href="/app/traer" className="hidden sm:inline-flex">
-          Traer algo <Icon.Arrow size={16} className="btn-arrow" />
-        </ButtonLink>
-      </div>
-      <Reveal delay={0.1}>
-        <div className="surface-lux mt-8 inline-flex gap-1 overflow-x-auto rounded-full p-1">
-          {FILTERS.map((x) => (
-            <Link
-              key={x.id}
-              href={x.id === "todas" ? "/app/operaciones" : `/app/operaciones?filtro=${x.id}`}
-              aria-current={f.id === x.id ? "page" : undefined}
-              className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-medium leading-9 transition-all duration-300 ${f.id === x.id ? "bg-ink text-white shadow-[0_8px_18px_-8px_rgba(16,17,20,0.6)]" : "text-ink-2 hover:bg-line-2 hover:text-ink"}`}
-            >
-              {x.label}
-            </Link>
-          ))}
-        </div>
+    <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
+      <PageHeader
+        label="Tus envíos"
+        title="Rastrear"
+        action={
+          <Link href="/app/traer" className="hidden h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-white transition hover:bg-navy sm:inline-flex">
+            Nueva cotización <Icon.Arrow size={16} />
+          </Link>
+        }
+      />
+      <Reveal delay={0.06} className="mt-6">
+        <FilterPills
+          items={FILTERS.map((x) => ({
+            href: x.id === "todas" ? "/app/operaciones" : `/app/operaciones?filtro=${x.id}`,
+            label: x.label,
+            on: f.id === x.id,
+            count: counts[x.id],
+          }))}
+        />
       </Reveal>
 
       {list.length === 0 ? (
-        <Reveal delay={0.15}>
-          <div className="surface-lux mt-8 grid items-center gap-6 overflow-hidden rounded-[2rem] p-6 sm:grid-cols-[220px_1fr] sm:p-8">
-            <div className="relative aspect-square overflow-hidden rounded-[1.5rem] bg-[#e9e9e9]">
-              <Image src="/visuales/v2/11-grua-detalle-960.webp" alt="" fill sizes="220px" className="object-cover" />
+        <Reveal delay={0.1}>
+          <div className="card mt-6 grid items-center gap-6 overflow-hidden p-6 sm:grid-cols-[240px_1fr] sm:p-8">
+            <div className="relative aspect-square overflow-hidden rounded-[22px] bg-mist">
+              <Image src="/visuales/v2/11-grua-detalle-960.webp" alt="" fill sizes="240px" className="object-cover" />
             </div>
             <div>
-              <p className="text-[26px] font-semibold leading-tight tracking-[-0.03em]">Nada por aquí todavía.</p>
-              <p className="mt-2 max-w-[380px] text-[15px] text-ink-2">Cuando envíes una solicitud, la verás avanzar aquí paso a paso, con su evidencia.</p>
-              <ButtonLink href="/app/traer" className="mt-6">
-                Contar qué quiero traer <Icon.Arrow size={16} className="btn-arrow" />
-              </ButtonLink>
-              <p className="mt-4 text-[11px] text-ink-2/70">Imagen ilustrativa.</p>
+              <p className="cond text-[44px]">Nada por aquí</p>
+              <p className="mt-2 max-w-[38ch] text-[15px] text-ink-2">Cuando envíes una solicitud, la verás avanzar aquí etapa por etapa.</p>
+              <Link href="/app/traer" className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-action px-6 text-[14px] font-semibold text-white">
+                Cotizar <Icon.Arrow size={16} />
+              </Link>
+              <p className="mt-4 text-[11px] text-ink-2/70">Imagen ilustrativa</p>
             </div>
           </div>
         </Reveal>
       ) : (
-        <Stagger as="ul" className="mt-8 grid gap-2.5">
-          {list.map((r) => (
-            <StaggerItem as="li" key={r.id}>
-              <Link
-                href={r.status === "borrador" ? `/app/traer?id=${r.id}` : `/app/operaciones/${r.id}`}
-                className="surface-lux group relative flex items-center gap-4 overflow-hidden rounded-[1.5rem] px-5 py-4 transition duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--color-ink-2),0_24px_40px_-28px_rgba(3,13,28,0.55)] sm:px-6 sm:py-5"
-              >
-                <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-canvas text-ink shadow-[0_0_0_1px_var(--color-line)] transition duration-500 group-hover:bg-navy group-hover:text-white">
-                  {r.is_textile_kg ? <Icon.Bale size={22} /> : <Icon.Container size={22} />}
-                  {(r.origin_country === "CN" || r.origin_country === "TR") && (
-                    <span className="absolute -bottom-1 -right-1 rounded-full ring-2 ring-surface">
-                      <Flag c={r.origin_country} size={16} />
+        <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((r, i) => {
+            const draft = r.status === "borrador";
+            const at = journeyAt(r.status);
+            const from = PLACE[r.origin_country ?? ""];
+            return (
+              <li key={r.id}>
+                <Reveal delay={Math.min(i, 8) * 0.04}>
+                  <Link
+                    href={draft ? `/app/traer?id=${r.id}` : `/app/operaciones/${r.id}`}
+                    className="card group block !rounded-[26px] p-5 transition duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 sm:p-6"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{r.code}</span>
+                      <StatusPill status={r.status} />
+                    </div>
+                    <p className="cond-soft mt-5 line-clamp-2 text-[26px] leading-[1.02]">{r.title}</p>
+
+                    <div className="mt-5 flex items-center gap-3 text-[13px]">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        {from ? <Flag c={r.origin_country as "CN" | "TR"} size={16} /> : <span className="size-4 rounded-full bg-mist" />}
+                        {from ?? "Por definir"}
+                      </span>
+                      <span className="relative h-px flex-1 bg-[repeating-linear-gradient(90deg,var(--color-ink-2)_0_4px,transparent_4px_8px)] opacity-40">
+                        {!draft && <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-action" />}
+                      </span>
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <Flag c="MX" size={16} /> México
+                      </span>
+                    </div>
+
+                    {draft ? (
+                      <p className="mt-5 rounded-2xl bg-mist px-4 py-3 text-[13px] text-ink-2">Borrador · {relTime(r.updated_at)}. Tócalo para terminarlo.</p>
+                    ) : (
+                      <div className="mt-5">
+                        <div className="flex items-baseline justify-between text-[12px]">
+                          <span className="font-semibold">{JOURNEY[at]}</span>
+                          <span className="text-ink-2">
+                            {at + 1}/{JOURNEY.length} · {relTime(r.updated_at)}
+                          </span>
+                        </div>
+                        <Journey status={r.status} labels={false} className="mt-2" />
+                      </div>
+                    )}
+                    <span className="mt-5 flex items-center justify-between border-t border-mist pt-4 text-[13px] font-semibold">
+                      {r.is_textile_kg ? (
+                        <span className="flex items-center gap-1.5 text-ink-2"><Icon.Bale size={16} /> Por kilo</span>
+                      ) : (
+                        <span className="flex items-center gap-1.5 text-ink-2"><Icon.Container size={16} /> Mercancía</span>
+                      )}
+                      <span className="flex items-center gap-1 text-action">
+                        {draft ? "Terminar" : r.status === "info_solicitada" ? "Responder" : "Ver detalle"}
+                        <Icon.Arrow size={15} className="transition-transform group-hover:translate-x-1" />
+                      </span>
                     </span>
-                  )}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16px] font-medium tracking-[-0.01em]">{r.title}</p>
-                  <p className="tabular mt-0.5 text-[12px] text-ink-2">
-                    {r.code} · {relTime(r.updated_at)}
-                  </p>
-                </div>
-                <StageTrack status={r.status} className="hidden md:flex" />
-                <StatusPill status={r.status} />
-                <span className="hidden size-8 place-items-center rounded-full text-ink-2 transition duration-500 group-hover:bg-ink group-hover:text-white sm:grid">
-                  <Icon.Arrow size={15} />
-                </span>
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
+                  </Link>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

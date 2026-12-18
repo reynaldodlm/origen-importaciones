@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { canWrite, requireClient } from "@/lib/session";
 import { FIELDS, STATUS_COPY, TEXTILE_TYPES, type Brief, type FieldKey } from "@/lib/brief";
-import { Eyebrow, StatusPill, fmtDate, cx } from "@/components/ui";
+import { StatusPill, fmtDate, cx } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
-import { SplitHeading } from "@/components/motion/text";
 import { Flag, Icon } from "@/components/icons";
-import { JourneyRail } from "@/components/journey-rail";
+import { Journey } from "@/components/journey";
+import { JOURNEY, journeyAt } from "@/lib/journey";
+import { CargoHero } from "@/components/three/cargo-hero";
 import { Tabs } from "@/components/tabs";
 import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
@@ -56,7 +57,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       {team.length > 0 && (
         <section>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[22px] font-semibold tracking-[-0.025em]">{openTeam.length > 0 ? "Tu asesor te pregunta" : "Preguntas de tu asesor"}</h2>
+            <h2 className="cond-soft text-[26px]">{openTeam.length > 0 ? "Tu asesor te pregunta" : "Preguntas de tu asesor"}</h2>
             {openTeam.length > 0 && (
               <span className="flex items-center gap-2 text-[13px] font-medium text-pending-ink">
                 <span className="ping-soft relative size-1.5 rounded-full bg-pending text-pending" />
@@ -69,7 +70,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       )}
 
       {latest && (
-        <section className="navy-lux grain relative overflow-hidden rounded-[1.75rem] p-6 text-white sm:p-8">
+        <section className="navy-lux grain relative overflow-hidden rounded-[28px] p-6 text-white sm:p-8">
           <div className="blueprint-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden />
           <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(0,230,118,0.35),transparent_65%)]" />
           <p className="relative flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-progress">
@@ -83,8 +84,8 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       )}
 
       <section>
-        <h2 className="text-[22px] font-semibold tracking-[-0.025em]">Lo que nos contaste</h2>
-        <div className="surface-lux mt-4 rounded-[1.75rem] p-5 sm:p-7">
+        <h2 className="cond-soft text-[26px]">Lo que nos contaste</h2>
+        <div className="surface-lux mt-4 rounded-[28px] p-5 sm:p-7">
           <p className="whitespace-pre-line text-[17px] leading-relaxed">{brief.producto}</p>
           <div className="hairline my-6" />
           <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -107,7 +108,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       </section>
 
       <section>
-        <Eyebrow>Lo que viene</Eyebrow>
+        <h2 className="cond-soft text-[26px]">Lo que viene</h2>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {["Diagnóstico", "Proveedores", "Muestras", "Cotización", "Pagos", "Envío"].map((t, i) => (
             <li key={t} className="flex items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-3.5 text-[14px] text-ink-2">
@@ -123,7 +124,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   );
 
   const bitacora = (
-    <div className="surface-lux rounded-[1.75rem] p-6 sm:p-7">
+    <div className="surface-lux rounded-[28px] p-6 sm:p-7">
       <ol className="relative grid gap-6 pl-6">
         <span className="absolute bottom-2 left-[5px] top-2 w-px bg-gradient-to-b from-action via-line to-transparent" aria-hidden />
         {(events ?? []).map((e, i) => (
@@ -139,7 +140,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   );
 
   return (
-    <div className="mx-auto max-w-[1120px] px-4 pt-6 sm:px-8 lg:pt-12">
+    <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
       {sp.enviada && (
         <Reveal>
           <div className="mb-6 flex items-center gap-3 rounded-2xl bg-progress/15 px-4 py-3 text-[14px] text-progress-ink">
@@ -154,23 +155,48 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       )}
 
       <Reveal>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="tabular rounded-full px-2.5 py-1 text-[12px] text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]">{r.code}</span>
-          <StatusPill status={r.status} />
-          {r.is_textile_kg && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-line-2 px-2.5 py-1 text-[12px]">
-              <Icon.Bale size={14} /> Ropa por kilo
-            </span>
-          )}
-        </div>
-      </Reveal>
-      <SplitHeading text={r.title} className="mt-4 max-w-[860px] text-[34px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[54px]" />
-      <Reveal delay={0.1}>
-        <p className="mt-4 max-w-[640px] text-[16px] leading-relaxed text-ink-2">{STATUS_COPY[r.status]?.client}</p>
-      </Reveal>
+        <section className="card grid overflow-hidden lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="order-2 p-6 sm:p-9 lg:order-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{r.code}</span>
+              <StatusPill status={r.status} />
+              {r.is_textile_kg && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-review/30 px-2.5 py-1 text-[12px] font-medium text-review-ink">
+                  <Icon.Bale size={14} /> Ropa por kilo
+                </span>
+              )}
+            </div>
+            <h1 className="cond mt-5 text-[44px] sm:text-[68px]">{r.title}</h1>
+            <p className="mt-3 max-w-[50ch] text-[15px] text-ink-2">{STATUS_COPY[r.status]?.client}</p>
 
-      <Reveal delay={0.12} className="mt-9">
-        <JourneyRail status={r.status} />
+            <div className="mt-7 flex items-center gap-3 rounded-2xl bg-mist/70 px-4 py-3.5 text-[14px]">
+              <span className="flex items-center gap-2 font-semibold">
+                {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-white" />}
+                {r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "Por definir"}
+              </span>
+              <span className="relative h-px flex-1 bg-[repeating-linear-gradient(90deg,var(--color-ink-2)_0_4px,transparent_4px_8px)] opacity-40">
+                <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-action" />
+              </span>
+              <span className="flex items-center gap-2 font-semibold">
+                <Flag c="MX" size={20} /> México
+              </span>
+            </div>
+
+            <div className="mt-7">
+              <div className="flex items-baseline justify-between text-[13px]">
+                <span className="font-semibold">{JOURNEY[journeyAt(r.status)]}</span>
+                <span className="text-ink-2">
+                  Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}
+                </span>
+              </div>
+              <Journey status={r.status} className="mt-3" />
+            </div>
+          </div>
+          <div className="relative order-1 min-h-[240px] bg-[radial-gradient(120%_90%_at_60%_40%,#ffffff,#eef0f4)] sm:min-h-[320px] lg:order-2">
+            <CargoHero kind={r.is_textile_kg ? "pacas" : "cajas"} fill={0.35 + 0.1 * journeyAt(r.status)} />
+            <span className="absolute bottom-4 left-4 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-ink-2 backdrop-blur">Vista ilustrativa de la carga</span>
+          </div>
+        </section>
       </Reveal>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_300px]">
@@ -183,10 +209,10 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
           ]}
         />
 
-        <aside className="lg:pt-16">
+        <aside className="lg:pt-[64px]">
           <Reveal delay={0.2}>
-            <div className="surface-lux sticky top-8 rounded-[1.75rem] p-6">
-              <Eyebrow>Ficha</Eyebrow>
+            <div className="card sticky top-24 p-6">
+              <p className="label text-ink-2">Ficha</p>
               <dl className="mt-4 grid gap-4 text-[14px]">
                 <div className="flex items-center justify-between gap-3">
                   <dt className="text-ink-2">Origen</dt>

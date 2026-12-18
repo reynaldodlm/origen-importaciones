@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requireClient, primaryOrg } from "@/lib/session";
-import { Button, Eyebrow } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
-import { SplitHeading } from "@/components/motion/text";
+import { PageHeader } from "@/components/page-header";
 import { Icon } from "@/components/icons";
 import { updateProfile } from "../actions";
 import { signOut } from "@/app/entrar/actions";
@@ -14,21 +14,20 @@ const ROLE = { propietario: "Propietario", autorizador: "Autoriza compras", lect
 export default async function Cuenta() {
   const s = await requireClient();
   const org = primaryOrg(s);
-  const input = "field mt-1.5 h-12 w-full rounded-xl bg-surface px-4 text-[16px] font-normal shadow-[inset_0_0_0_1px_var(--color-line)] outline-none";
+  const input = "field mt-1.5 h-12 w-full rounded-2xl bg-mist/70 px-4 text-[16px] font-normal outline-none focus:bg-white focus:shadow-[inset_0_0_0_2px_var(--color-action)]";
   return (
-    <div className="mx-auto max-w-[820px] px-4 pt-6 sm:px-8 lg:pt-14">
-      <Eyebrow>Tú y tu equipo</Eyebrow>
-      <SplitHeading text="Cuenta" className="mt-3 text-[40px] font-semibold leading-none tracking-[-0.045em] sm:text-[60px]" />
+    <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
+      <PageHeader label="Tú y tu equipo" title="Cuenta" />
+      <div className="mt-6 grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
       <Reveal delay={0.08}>
-        <div className="navy-lux grain relative mt-10 overflow-hidden rounded-[2rem] p-6 text-white sm:p-8">
-          <div className="blueprint-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+        <div className="relative h-full overflow-hidden rounded-[28px] bg-navy p-6 text-white sm:p-8">
           <div className="relative flex items-center gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-[22px] font-semibold">
               {(org?.organizations?.name ?? "?").slice(0, 1).toUpperCase()}
             </span>
             <div className="min-w-0">
               <p className="text-[12px] text-white/55">Organización</p>
-              <p className="truncate text-[22px] font-semibold tracking-[-0.02em]">{org?.organizations?.name ?? "Sin organización"}</p>
+              <p className="cond truncate text-[36px]">{org?.organizations?.name ?? "Sin organización"}</p>
             </div>
           </div>
           {org && (
@@ -39,7 +38,7 @@ export default async function Cuenta() {
         </div>
       </Reveal>
       <Reveal delay={0.14}>
-      <form action={updateProfile} className="surface-lux mt-4 grid gap-5 rounded-[2rem] p-6 sm:p-8">
+      <form action={updateProfile} className="card grid gap-5 p-6 sm:p-8">
         <label className="block text-[13px] font-medium">Nombre<input name="full_name" defaultValue={s.profile?.full_name ?? ""} className={input} /></label>
         <label className="block text-[13px] font-medium">Teléfono<input name="phone" type="tel" defaultValue={s.profile?.phone ?? ""} className={input} /></label>
         <label className="block text-[13px] font-medium">Experiencia importando
@@ -54,7 +53,8 @@ export default async function Cuenta() {
         <Button className="justify-self-start">Guardar</Button>
       </form>
       </Reveal>
-      <form action={signOut} className="mt-6">
+      </div>
+      <form action={signOut} className="mt-6 px-2">
         <Button variant="ghost">Cerrar sesión</Button>
       </form>
     </div>

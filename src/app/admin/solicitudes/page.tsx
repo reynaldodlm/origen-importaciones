@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { BUCKETS, loadQueue } from "@/lib/admin-data";
-import { Eyebrow, StatusPill, relTime, cx } from "@/components/ui";
-import { SplitHeading } from "@/components/motion/text";
+import { StatusPill, relTime, cx } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Icon } from "@/components/icons";
 
@@ -41,11 +41,10 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 lg:pt-10">
-      <Eyebrow>Comercial</Eyebrow>
-      <SplitHeading text="Solicitudes" className="mt-3 text-[36px] font-semibold leading-none tracking-[-0.045em] sm:text-[56px]" />
+    <div className="mx-auto max-w-[1320px] px-3 pt-6 sm:px-6 lg:pt-6">
+      <PageHeader label="Comercial" title="Solicitudes" />
       {cola && (
-        <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-line-2 px-3 py-1 text-[13px]">
+        <p className="mx-2 mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium">
           Mostrando: {cola.label}
           <Link href="/admin/solicitudes" className="grid size-5 place-items-center rounded-full text-ink-2 transition hover:bg-ink hover:text-white" aria-label="Quitar filtro">
             <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -54,19 +53,19 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
       )}
 
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="surface-lux flex gap-1 overflow-x-auto rounded-full p-1">
+        <div className="glass flex gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]">
           {STATUS_FILTERS.map((f) => (
             <Link
               key={f.id || "all"}
               href={href({ estado: f.id, cola: undefined })}
-              className={cx("h-9 shrink-0 rounded-full px-4 text-[13px] font-medium leading-9 transition-all duration-300", !cola && estado === f.id ? "bg-ink text-white shadow-[0_8px_18px_-8px_rgba(16,17,20,0.6)]" : "text-ink-2 hover:bg-line-2 hover:text-ink")}
+              className={cx("h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium leading-10 transition-all duration-300", !cola && estado === f.id ? "bg-ink text-white shadow-[0_8px_18px_-8px_rgba(16,17,20,0.6)]" : "text-ink-2 hover:bg-white hover:text-ink")}
             >
               {f.label}
             </Link>
           ))}
           <Link
             href={href({ mias: mias ? "" : "1" })}
-            className={cx("h-9 shrink-0 rounded-full px-4 text-[13px] font-medium leading-9 transition-all duration-300", mias ? "bg-action text-white shadow-[0_8px_18px_-8px_rgba(0,64,255,0.8)]" : "text-ink-2 hover:bg-line-2 hover:text-ink")}
+            className={cx("h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium leading-10 transition-all duration-300", mias ? "bg-action text-white shadow-[0_8px_18px_-8px_rgba(0,64,255,0.8)]" : "text-ink-2 hover:bg-white hover:text-ink")}
           >
             Solo mías
           </Link>
@@ -75,27 +74,27 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
           <Icon.Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-ink-2" />
           {estado && <input type="hidden" name="estado" value={estado} />}
           {mias && <input type="hidden" name="mias" value="1" />}
-          <input name="q" defaultValue={q} placeholder="Buscar folio, producto o cliente" className="field h-11 w-full rounded-full bg-surface pl-10 pr-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-line)] outline-none lg:w-[320px]" />
+          <input name="q" defaultValue={q} placeholder="Buscar folio, producto o cliente" className="glass h-12 w-full rounded-full pl-10 pr-4 text-[14px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-action)] lg:w-[340px]" />
         </form>
       </div>
 
-      <div className="surface-lux mt-6 overflow-hidden rounded-[1.75rem]">
-        <div className="hidden grid-cols-[110px_1fr_200px_140px_120px] gap-4 border-b border-line bg-canvas/60 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-2 md:grid">
+      <div className="card mt-4 overflow-hidden">
+        <div className="hidden grid-cols-[110px_1fr_200px_140px_120px] gap-4 border-b border-mist px-6 py-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-2 md:grid">
           <span>Folio</span><span>Producto</span><span>Cliente</span><span>Estado</span><span className="text-right">Movimiento</span>
         </div>
         {list.length === 0 ? (
           <div className="grid place-items-center gap-3 px-5 py-14 text-center">
-            <span className="grid size-12 place-items-center rounded-2xl bg-canvas shadow-[0_0_0_1px_var(--color-line)]"><Icon.Search size={22} /></span>
+            <span className="grid size-12 place-items-center rounded-2xl bg-mist"><Icon.Search size={22} /></span>
             <p className="text-[15px] font-medium">No hay solicitudes con este filtro.</p>
             <Link href="/admin/solicitudes" className="text-[13px] font-medium text-action-ink">Ver todas</Link>
           </div>
         ) : (
-          <Stagger as="ul" className="divide-y divide-line">
+          <Stagger as="ul" className="divide-y divide-mist">
             {list.map((r) => (
               <StaggerItem as="li" key={r.id}>
-                <Link href={`/admin/solicitudes/${r.id}`} className="group relative grid gap-1 px-6 py-4 transition-colors duration-300 hover:bg-canvas md:grid-cols-[110px_1fr_200px_140px_120px] md:items-center md:gap-4">
+                <Link href={`/admin/solicitudes/${r.id}`} className="group relative grid gap-1 px-6 py-4 transition-colors duration-300 hover:bg-mist/50 md:grid-cols-[110px_1fr_200px_140px_120px] md:items-center md:gap-4">
                   <span className="absolute inset-y-3 left-0 w-[3px] origin-center scale-y-0 rounded-r-full bg-action transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-y-100" />
-                  <span className="tabular text-[13px] text-ink-2">{r.code}</span>
+                  <span className="w-fit rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{r.code}</span>
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 truncate text-[14px] font-medium">{r.is_textile_kg && <Icon.Bale size={15} className="shrink-0 text-ink-2" />}<span className="truncate">{r.title}</span></span>
                     {(r.open > 0 || r.answered > 0) && (

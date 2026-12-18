@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/session";
 import { FIELDS, TEXTILE_TYPES, type Brief, type FieldKey } from "@/lib/brief";
-import { CertaintyTag, Eyebrow, StatusPill, fmtDate, cx } from "@/components/ui";
+import { CertaintyTag, StatusPill, fmtDate, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
-import { SplitHeading } from "@/components/motion/text";
+import { Journey } from "@/components/journey";
+import { JOURNEY, journeyAt } from "@/lib/journey";
 import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Solicitud" };
@@ -44,24 +45,33 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
   const closed = (pend ?? []).filter((p) => p.status === "resuelto" || p.status === "descartado");
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 lg:pt-10">
+    <div className="mx-auto max-w-[1320px] px-3 pt-6 sm:px-6 lg:pt-6">
       <Link href="/admin/solicitudes" className="group inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition hover:text-ink"><Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Solicitudes</Link>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <span className="tabular rounded-full px-2.5 py-1 text-[12px] text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]">{r.code}</span>
-        <StatusPill status={r.status} />
-        {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-line-2 px-2.5 py-1 text-[12px]"><Icon.Bale size={14} /> Ropa por kilo</span>}
-        {org?.is_demo && <span className="rounded bg-line-2 px-1.5 py-0.5 text-[10px] font-semibold text-ink-2">DEMO</span>}
-      </div>
-      <SplitHeading text={r.title} className="mt-4 max-w-[860px] text-[30px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[46px]" />
-      <p className="mt-3 text-[14px] text-ink-2">
-        {org?.name} · creada por {nameOf(r.created_by)} · enviada {fmtDate(r.submitted_at, true)} · asesor: {r.advisor_id ? nameOf(r.advisor_id) : "sin asignar"}
-      </p>
+      <section className="card mt-3 p-6 sm:p-8">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{r.code}</span>
+          <StatusPill status={r.status} />
+          {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-review/30 px-2.5 py-1 text-[12px] font-medium text-review-ink"><Icon.Bale size={14} /> Ropa por kilo</span>}
+          {org?.is_demo && <span className="rounded-full bg-mist px-2 py-1 text-[10px] font-semibold text-ink-2">DEMO</span>}
+        </div>
+        <h1 className="cond mt-4 max-w-[20ch] text-[44px] sm:text-[64px]">{r.title}</h1>
+        <p className="mt-3 text-[14px] text-ink-2">
+          {org?.name} · creada por {nameOf(r.created_by)} · enviada {fmtDate(r.submitted_at, true)} · asesor: {r.advisor_id ? nameOf(r.advisor_id) : "sin asignar"}
+        </p>
+        <div className="mt-6 max-w-[760px]">
+          <div className="flex items-baseline justify-between text-[13px]">
+            <span className="font-semibold">{JOURNEY[journeyAt(r.status)]}</span>
+            <span className="text-ink-2">Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}</span>
+          </div>
+          <Journey status={r.status} className="mt-3" />
+        </div>
+      </section>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="grid min-w-0 gap-6">
-          <section className="surface-lux rounded-[1.75rem] p-5 sm:p-7">
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_380px]">
+        <div className="grid min-w-0 gap-3">
+          <section className="card p-5 sm:p-7">
             <div className="flex items-center justify-between">
-              <Eyebrow>Lo que pidió el cliente</Eyebrow>
+              <h2 className="cond-soft text-[24px]">Lo que pidió el cliente</h2>
               <CertaintyTag kind="REQUIERE VALIDACIÓN" />
             </div>
             <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed">{brief.producto}</p>
@@ -70,7 +80,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
                 const v = show(brief, f.key);
                 const u = (r.unknown_fields ?? []).includes(f.key);
                 return (
-                  <div key={f.key} className={cx("rounded-xl px-3 py-2.5", u ? "bg-review/20" : "bg-canvas")}>
+                  <div key={f.key} className={cx("rounded-xl px-3 py-2.5", u ? "bg-review/20" : "bg-mist/70")}>
                     <dt className="text-[12px] text-ink-2">{f.label}</dt>
                     <dd className={cx("text-[14px] break-words", v ? "font-medium" : "text-ink-2")}>{v ?? (u ? "No lo sabe" : "Sin dato")}</dd>
                   </div>
@@ -80,8 +90,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
             <p className="mt-3 text-[12px] text-ink-2">País sugerido por el cliente: {r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "sin definir"}</p>
           </section>
 
-          <section>
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Pendientes</h2>
+          <section className="card p-5 sm:p-7">
+            <h2 className="cond-soft text-[24px]">Pendientes</h2>
             {live.length === 0 && closed.length === 0 && <p className="mt-2 text-[14px] text-ink-2">Sin pendientes.</p>}
             <div className="mt-3 grid gap-2">
               {live.map((p) => <PendingAdmin key={p.id} requestId={r.id} item={p} />)}
@@ -91,7 +101,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
                 <summary className="cursor-pointer text-[13px] text-ink-2">{closed.length} cerrados</summary>
                 <ul className="mt-2 grid gap-1.5">
                   {closed.map((p) => (
-                    <li key={p.id} className="rounded-xl bg-surface px-4 py-2.5 text-[13px] shadow-[0_0_0_1px_var(--color-line)]">
+                    <li key={p.id} className="rounded-xl bg-mist/60 px-4 py-2.5 text-[13px]">
                       <span className="mr-1.5 inline-grid size-4 translate-y-[3px] place-items-center rounded-full bg-line-2 text-ink-2">{p.status === "resuelto" ? <Icon.Check size={11} /> : <span className="block h-px w-2 bg-current" />}</span>{p.question}
                       {p.answer && <span className="block text-ink-2">“{p.answer}”</span>}
                     </li>
@@ -101,8 +111,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
             )}
           </section>
 
-          <section>
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Archivos del cliente</h2>
+          <section className="card p-5 sm:p-7">
+            <h2 className="cond-soft text-[24px]">Archivos del cliente</h2>
             {(files ?? []).length === 0 ? (
               <p className="mt-2 text-[14px] text-ink-2">Sin archivos.</p>
             ) : (
@@ -113,11 +123,11 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           </section>
 
           {(versions ?? []).length > 0 && (
-            <section>
-              <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Versiones de alcance</h2>
+            <section className="card p-5 sm:p-7">
+              <h2 className="cond-soft text-[24px]">Versiones de alcance</h2>
               <ul className="mt-3 grid gap-2">
                 {(versions ?? []).map((v) => (
-                  <li key={v.version} className="rounded-[1.25rem] bg-navy p-5 text-white">
+                  <li key={v.version} className="rounded-[22px] bg-navy p-5 text-white">
                     <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-progress">Versión {v.version} · {v.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(v.created_at, true)}</p>
                     <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{v.summary}</p>
                   </li>
@@ -137,8 +147,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
             hasProduct={Boolean(brief.producto)}
             suggestedOrigin={r.origin_country}
           />
-          <section className="surface-lux rounded-[1.75rem] p-5">
-            <Eyebrow>Notas internas</Eyebrow>
+          <section className="card p-5">
+            <h2 className="cond-soft text-[22px]">Notas internas</h2>
             <p className="mt-1 text-[12px] text-ink-2">El cliente no las ve.</p>
             <NoteForm requestId={r.id} />
             <ul className="mt-3 grid gap-2">
@@ -150,8 +160,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
               ))}
             </ul>
           </section>
-          <section className="surface-lux rounded-[1.75rem] p-5">
-            <Eyebrow>Bitácora</Eyebrow>
+          <section className="card p-5">
+            <h2 className="cond-soft text-[22px]">Bitácora</h2>
             <ol className="mt-3 grid gap-3 border-l border-line pl-4">
               {(events ?? []).map((e) => (
                 <li key={e.id} className="relative text-[13px]">

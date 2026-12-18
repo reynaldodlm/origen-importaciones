@@ -147,13 +147,13 @@ export function Wizard({
 
   if (!entry) {
     return (
-      <div className="mx-auto max-w-[1180px] px-4 pt-6 sm:px-8 lg:pt-12">
+      <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative overflow-hidden rounded-[2rem] bg-[#e6e6e6] lg:sticky lg:top-10 lg:h-[calc(100dvh-80px)]"
+            className="relative overflow-hidden rounded-[28px] bg-[#e6e6e6] lg:sticky lg:top-10 lg:h-[calc(100dvh-80px)]"
           >
             <motion.div
               className="relative aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto"
@@ -165,7 +165,7 @@ export function Wizard({
             </motion.div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgba(3,13,28,0.75),transparent)]" />
             <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">Traer algo</p>
+              <p className="label text-white/60">Cotizar</p>
               <p className="mt-2 max-w-[360px] text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[28px]">
                 Desde un termo hasta un contenedor de ropa por kilo.
               </p>
@@ -178,16 +178,16 @@ export function Wizard({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[36px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]"
+              className="cond text-[56px] sm:text-[84px]"
             >
               ¿Cómo quieres
               <br />
-              <span className="text-ink-grad">empezar?</span>
+              <span className="text-action">empezar?</span>
             </motion.h1>
             <p className="mt-4 max-w-[440px] text-[15px] leading-relaxed text-ink-2">
               Elige lo que más se parece a tu caso. Lo que no sepas lo marcas como &ldquo;no lo sé&rdquo; y lo resolvemos contigo.
             </p>
-            <div className="mt-8 border-t border-line">
+            <div className="mt-8 grid gap-2">
               {ENTRY_KINDS.map((k, i) => {
                 const I = Icon[ENTRY_ICON[k.id] ?? "Spark"];
                 return (
@@ -197,11 +197,9 @@ export function Wizard({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.15 + i * 0.07, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                     onClick={() => setEntry(k.id)}
-                    className="group relative flex w-full items-center gap-5 border-b border-line py-5 text-left sm:py-6"
+                    className="card group relative flex w-full items-center gap-4 !rounded-[22px] px-4 py-4 text-left transition duration-500 hover:-translate-y-0.5 sm:gap-5 sm:px-5"
                   >
-                    <span className="absolute inset-y-0 -left-3 right-0 origin-left scale-x-0 rounded-2xl bg-surface shadow-[0_18px_40px_-28px_rgba(3,13,28,0.5)] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
-                    <span className="tabular relative w-7 text-[12px] font-medium text-ink-2/70">0{i + 1}</span>
-                    <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)] transition duration-500 group-hover:-rotate-6 group-hover:bg-navy group-hover:text-white">
+                                                            <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-mist text-ink transition duration-500 group-hover:-rotate-6 group-hover:bg-navy group-hover:text-white">
                       <I size={24} />
                     </span>
                     <span className="relative flex-1">
@@ -224,7 +222,7 @@ export function Wizard({
   const kind = ENTRY_KINDS.find((k) => k.id === entry)!;
 
   return (
-    <div className="mx-auto max-w-[1080px] px-4 pt-6 sm:px-8 lg:pt-10">
+    <div className="mx-auto max-w-[1180px] px-3 pt-6 sm:px-6 lg:pt-10">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-[13px] text-ink-2">
           {(() => {
@@ -240,7 +238,7 @@ export function Wizard({
       <div className="mt-5 grid grid-cols-4 gap-1.5">
         {STEPS.map((s, i) => (
           <button key={s} onClick={() => go(i)} className="text-left" aria-current={i === step ? "step" : undefined}>
-            <span className="relative block h-1.5 overflow-hidden rounded-full bg-line">
+            <span className="relative block h-2 overflow-hidden rounded-full bg-white">
               <motion.span
                 className="absolute inset-y-0 left-0 rounded-full bg-action"
                 initial={false}
@@ -254,7 +252,7 @@ export function Wizard({
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
-        <div className="min-w-0">
+        <div className="card min-w-0 p-5 sm:p-8">
           <AnimatePresence mode="wait" custom={dir} initial={false}>
             <motion.div
               key={step}
@@ -266,7 +264,7 @@ export function Wizard({
             >
               {step === 0 && (
                 <section className="grid gap-6">
-                  <h1 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[36px]">¿Qué quieres traer?</h1>
+                  <h1 className="cond text-[44px] sm:text-[60px]">¿Qué quieres traer?</h1>
                   <label className="block">
                     <span className="sr-only">Producto</span>
                     <textarea
@@ -314,7 +312,7 @@ export function Wizard({
 
               {step === 1 && (
                 <section className="grid gap-6">
-                  <h2 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[36px]">Cuéntanos un poco más</h2>
+                  <h2 className="cond text-[44px] sm:text-[60px]">Cuéntanos un poco más</h2>
                   <ChipField
                     k="uso"
                     value={brief.uso}
@@ -351,7 +349,7 @@ export function Wizard({
 
               {step === 2 && (
                 <section className="grid gap-6">
-                  <h2 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[36px]">Números y fechas</h2>
+                  <h2 className="cond text-[44px] sm:text-[60px]">Números y fechas</h2>
                   <MoneyField
                     value={brief.precio_objetivo}
                     onChange={(v) => set("precio_objetivo", v)}
@@ -390,12 +388,12 @@ export function Wizard({
 
               {step === 3 && (
                 <section className="grid gap-5">
-                  <h2 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[36px]">Así lo entendimos</h2>
-                  <div className="rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)] sm:p-6">
+                  <h2 className="cond text-[44px] sm:text-[60px]">Así lo entendimos</h2>
+                  <div className="rounded-[22px] bg-mist/60 p-5 sm:p-6">
                     <p className="text-[18px] font-semibold">{title || "Aún sin producto"}</p>
                     <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                       {c.answered.filter((k) => k !== "producto").map((k) => (
-                        <div key={k} className="rounded-xl bg-canvas px-3 py-2.5">
+                        <div key={k} className="rounded-xl bg-white px-3 py-2.5">
                           <dt className="text-[12px] text-ink-2">{label(k)}</dt>
                           <dd className="text-[14px] font-medium break-words">{display(brief, k)}</dd>
                         </div>
@@ -445,7 +443,7 @@ export function Wizard({
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-8 rounded-[1.5rem] bg-surface p-5 shadow-[0_0_0_1px_var(--color-line)]">
+          <div className="card sticky top-24 p-6">
             <ClarityRing percent={c.percent} />
             <p className="mt-4 text-[13px] leading-relaxed text-ink-2">
               Claridad del encargo. Sube con cada dato que conoces. “No lo sé” no resta: se vuelve pregunta para tu asesor.
