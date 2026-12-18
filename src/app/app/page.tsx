@@ -1,15 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ENTRY_KINDS, STATUS_COPY } from "@/lib/brief";
 import { clientOrgIds, primaryOrg, requireClient } from "@/lib/session";
-import { ButtonLink, Eyebrow, StatusPill, relTime } from "@/components/ui";
+import { StatusPill, cx, relTime } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
-import { SplitHeading } from "@/components/motion/text";
 import { CountUp } from "@/components/motion/count-up";
-import { Tilt } from "@/components/motion/interactive";
-import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { ENTRY_ICON, Icon } from "@/components/icons";
-import { StageTrack } from "@/components/stage-track";
+import { JOURNEY, Journey, journeyAt } from "@/components/journey";
+import { CargoHero } from "@/components/three/cargo-hero";
 
 type Req = { id: string; code: string; title: string; status: string; updated_at: string; is_textile_kg: boolean };
 
@@ -17,6 +14,8 @@ function greeting() {
   const h = Number(new Intl.DateTimeFormat("es-MX", { hour: "numeric", hour12: false, timeZone: "America/Mexico_City" }).format(new Date()));
   return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
 }
+
+const hrefFor = (r: Req) => (r.status === "borrador" ? `/app/traer?id=${r.id}` : `/app/operaciones/${r.id}`);
 
 export default async function Inicio({ searchParams }: PageProps<"/app">) {
   const sp = await searchParams;
@@ -40,55 +39,39 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
 
   const needsYou = list.filter((r) => r.status === "info_solicitada");
   const drafts = list.filter((r) => r.status === "borrador");
-  const moving = list.filter((r) => ["enviada", "en_revision", "alcance_definido"].includes(r.status));
+  const active = list.filter((r) => r.status !== "borrador");
 
-  // Lo más importante primero: lo que espera al cliente, luego lo que dejó a medias.
-  const focus = needsYou[0] ?? drafts[0] ?? moving[0] ?? null;
+  // Primero lo que espera al cliente, luego lo que avanza, luego lo que dejó a medias.
+  const focus = needsYou[0] ?? active[0] ?? drafts[0] ?? null;
   const focusQs = focus ? (openPend ?? []).filter((p) => p.request_id === focus.id) : [];
-
-  const headline =
-    focus?.status === "info_solicitada"
-      ? "Tu asesor\nte necesita."
-      : focus?.status === "borrador"
-        ? "Tienes algo\na medias."
-        : focus
-          ? "Todo avanza."
-          : "¿Qué quieres\ntraer?";
+  const rest = list.filter((r) => r.id !== focus?.id);
 
   return (
-    <div className="mx-auto max-w-[1120px] px-4 pt-6 sm:px-8 lg:pt-14">
+    <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
       {sp.aviso === "sin-acceso" && (
-        <p className="mb-6 rounded-2xl bg-review/25 px-4 py-3 text-[14px] text-review-ink">
-          Esa sección es solo para el equipo interno.
-        </p>
+        <p className="mb-6 rounded-2xl bg-review/25 px-4 py-3 text-[14px] text-review-ink">Esa sección es solo para el equipo interno.</p>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <Reveal>
-            <p className="flex items-center gap-2 text-[13px] text-ink-2">
-              <span className="size-1.5 rounded-full bg-progress" />
-              {greeting()}
-              {first ? `, ${first}` : ""}
-            </p>
-          </Reveal>
-          <SplitHeading
-            text={headline}
-            accent={focus?.status === "info_solicitada" ? "necesita." : undefined}
-            className="mt-3 text-[40px] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-[60px]"
-          />
-        </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-4 px-2">
+        <Reveal>
+          <p className="text-[14px] text-ink-2">{greeting()}</p>
+          <h1 className="cond mt-1 text-[52px] sm:text-[72px]">{first || "Hola"}</h1>
+        </Reveal>
         {list.length > 0 && (
-          <Reveal delay={0.2}>
-            <dl className="flex gap-2">
+          <Reveal delay={0.08} className="w-full sm:w-auto">
+            <dl className="grid grid-cols-3 gap-2">
               {[
-                { k: "Activas", v: list.length - drafts.length, tone: "text-ink" },
-                { k: "Te esperan", v: needsYou.length, tone: needsYou.length ? "text-pending-ink" : "text-ink" },
-                { k: "Borradores", v: drafts.length, tone: "text-ink" },
+                { k: "En curso", v: active.length, badge: null },
+                { k: "Te esperan", v: needsYou.length, badge: needsYou.length ? "Responde" : null },
+                { k: "Borradores", v: drafts.length, badge: null },
               ].map((m, i) => (
-                <div key={m.k} className="surface-lux min-w-[92px] rounded-2xl px-4 py-3">
-                  <dt className="text-[11px] text-ink-2">{m.k}</dt>
-                  <dd className={`figure mt-0.5 text-[28px] font-semibold leading-none ${m.tone}`}>
-                    <CountUp to={m.v} delay={0.3 + i * 0.1} duration={1.1} />
+                <div key={m.k} className="card min-w-[104px] !rounded-[22px] px-4 py-3 sm:px-5">
+                  <dt className="flex items-center justify-between gap-2 text-[12px] text-ink-2">
+                    {m.k}
+                    {m.badge && <span className="rounded-full bg-pending/15 px-1.5 py-0.5 text-[10px] font-semibold text-pending-ink">{m.badge}</span>}
+                  </dt>
+                  <dd className={cx("cond mt-1 text-[44px]", m.badge && "text-pending-ink")}>
+                    <CountUp to={m.v} delay={0.2 + i * 0.08} duration={0.9} />
                   </dd>
                 </div>
               ))}
@@ -98,133 +81,132 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
       </div>
 
       {focus ? (
-        <Reveal delay={0.12}>
-          <Tilt max={3} className="mt-8 rounded-[2rem]">
-            <Link
-              href={focus.status === "borrador" ? `/app/traer?id=${focus.id}` : `/app/operaciones/${focus.id}`}
-              className="navy-lux grain group relative block overflow-hidden rounded-[2rem] p-6 text-white sm:p-9"
-            >
-              <div className="blueprint-dark pointer-events-none absolute inset-0 opacity-70" aria-hidden />
-              <div className="pointer-events-none absolute -right-24 -top-32 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(0,64,255,0.55),transparent_65%)] transition-transform duration-1000 ease-[var(--ease-out-expo)] group-hover:scale-110" />
-              <span className="figure pointer-events-none absolute -bottom-6 right-6 hidden text-[160px] font-semibold leading-none text-white/[0.05] sm:block">
-                {focus.code.replace(/^\D+-?/, "")}
-              </span>
-              <div className="relative flex flex-wrap items-center gap-2.5">
-                <span className="tabular rounded-full border border-white/12 px-2.5 py-1 text-[12px] text-white/60">{focus.code}</span>
-                <StatusPill status={focus.status} className="!bg-white/10 !text-white" />
+        <Reveal delay={0.1}>
+          <section className="card mt-6 grid overflow-hidden lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="relative order-2 p-6 sm:p-9 lg:order-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{focus.code}</span>
+                <StatusPill status={focus.status} />
                 {focus.is_textile_kg && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px]">
-                    <Icon.Bale size={14} /> Ropa por kilo
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-review/30 px-2.5 py-1 text-[12px] font-medium text-review-ink">
+                    <Icon.Bale size={14} /> Por kilo
                   </span>
                 )}
               </div>
-              <p className="relative mt-5 max-w-[640px] text-[28px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[40px]">{focus.title}</p>
-              <p className="relative mt-3 max-w-[560px] text-[15px] leading-relaxed text-white/65">{STATUS_COPY[focus.status]?.client}</p>
-              {focus.status !== "borrador" && <StageTrack status={focus.status} tone="dark" size="lg" delay={0.4} className="relative mt-7 max-w-[560px]" />}
+              <h2 className="cond mt-5 text-[44px] sm:text-[64px]">{focus.title}</h2>
+              <p className="mt-3 max-w-[46ch] text-[15px] text-ink-2">{STATUS_COPY[focus.status]?.client}</p>
+
+              {focus.status !== "borrador" && (
+                <div className="mt-8">
+                  <div className="flex items-baseline justify-between text-[13px]">
+                    <span className="font-semibold">{JOURNEY[journeyAt(focus.status)]}</span>
+                    <span className="text-ink-2">
+                      Etapa {journeyAt(focus.status) + 1} de {JOURNEY.length}
+                    </span>
+                  </div>
+                  <Journey status={focus.status} className="mt-3" />
+                </div>
+              )}
+
               {focusQs.length > 0 && (
-                <ul className="relative mt-6 grid max-w-[640px] gap-2">
-                  {focusQs.slice(0, 3).map((q, i) => (
-                    <li key={q.id} className="flex gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.06] px-4 py-3 text-[14px] backdrop-blur">
-                      <span className="figure mt-px text-[12px] text-pending">{String(i + 1).padStart(2, "0")}</span>
+                <ul className="mt-6 grid gap-2">
+                  {focusQs.slice(0, 3).map((q) => (
+                    <li key={q.id} className="flex gap-3 rounded-2xl bg-pending/10 px-4 py-3 text-[14px]">
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-pending" />
                       {q.question}
                     </li>
                   ))}
                 </ul>
               )}
-              <span className="relative mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white pl-5 pr-2 text-[14px] font-medium text-navy shadow-[0_12px_30px_-12px_rgba(255,255,255,0.5)]">
-                {focus.status === "info_solicitada" ? "Responder ahora" : focus.status === "borrador" ? "Seguir donde me quedé" : "Ver expediente"}
-                <span className="grid size-8 place-items-center rounded-full bg-navy text-white transition-transform duration-500 group-hover:translate-x-1">
-                  <Icon.Arrow size={16} />
+
+              <Link
+                href={hrefFor(focus)}
+                className={cx(
+                  "group mt-8 inline-flex h-14 items-center gap-3 rounded-full pl-6 pr-2 text-[15px] font-semibold text-white transition active:scale-[0.98]",
+                  focus.status === "info_solicitada" ? "bg-pending hover:bg-pending-ink" : "bg-ink hover:bg-navy",
+                )}
+              >
+                {focus.status === "info_solicitada" ? "Responder ahora" : focus.status === "borrador" ? "Terminar solicitud" : "Ver mi envío"}
+                <span className="grid size-10 place-items-center rounded-full bg-white/15 transition-transform duration-500 group-hover:translate-x-1">
+                  <Icon.Arrow size={18} />
                 </span>
-              </span>
-            </Link>
-          </Tilt>
+              </Link>
+            </div>
+            <div className="relative order-1 min-h-[260px] bg-[radial-gradient(120%_90%_at_60%_40%,#ffffff,#eef0f4)] sm:min-h-[340px] lg:order-2 lg:min-h-[480px]">
+              <CargoHero kind={focus.is_textile_kg ? "pacas" : "cajas"} fill={0.35 + 0.1 * journeyAt(focus.status)} />
+              <span className="absolute bottom-4 left-4 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-ink-2 backdrop-blur">Vista ilustrativa de la carga</span>
+            </div>
+          </section>
         </Reveal>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <Reveal delay={0.1}>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-[#e6e6e6] max-lg:aspect-[16/10]">
-              <Image src="/visuales/v2/12-muestrario-telas-960.webp" alt="" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" priority />
-              <p className="absolute bottom-3 left-4 text-[11px] text-ink/50">Imagen ilustrativa.</p>
-            </div>
-          </Reveal>
-          <div>
-            <Reveal delay={0.15}>
-              <p className="max-w-[460px] text-[16px] leading-relaxed text-ink-2">
-                Elige cómo empezar. No necesitas tener todos los datos: lo que no sepas, lo resolvemos contigo.
-              </p>
-            </Reveal>
-            <Stagger as="ul" onView={false} className="mt-6 border-t border-line">
-              {ENTRY_KINDS.map((k, i) => {
-                const I = Icon[ENTRY_ICON[k.id] ?? "Spark"];
-                return (
-                  <StaggerItem as="li" key={k.id}>
-                    <Link href={`/app/traer?entrada=${k.id}`} className="group relative flex items-center gap-4 border-b border-line py-5">
-                      <span className="figure w-6 text-[12px] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-surface shadow-[0_0_0_1px_var(--color-line)] transition duration-500 group-hover:-rotate-6 group-hover:bg-navy group-hover:text-white">
+        <Reveal delay={0.1}>
+          <section className="card mt-6 grid overflow-hidden lg:grid-cols-2">
+            <div className="p-6 sm:p-10">
+              <h2 className="cond text-[56px] sm:text-[80px]">
+                ¿Qué quieres <span className="text-action">traer?</span>
+              </h2>
+              <ul className="mt-8 grid gap-2">
+                {ENTRY_KINDS.map((k) => {
+                  const I = Icon[ENTRY_ICON[k.id] ?? "Spark"];
+                  return (
+                    <li key={k.id}>
+                      <Link href={`/app/traer?entrada=${k.id}`} className="group flex items-center gap-4 rounded-2xl bg-mist/70 px-4 py-3.5 transition hover:bg-ink hover:text-white">
                         <I size={22} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[17px] font-semibold tracking-[-0.02em] transition-transform duration-500 group-hover:translate-x-1">{k.title}</span>
-                        <span className="block text-[13px] text-ink-2">{k.hint}</span>
-                      </span>
-                      <Icon.Arrow size={18} className="text-ink-2 transition duration-500 group-hover:translate-x-1 group-hover:text-action" />
-                    </Link>
-                  </StaggerItem>
-                );
-              })}
-            </Stagger>
-          </div>
-        </div>
+                        <span className="flex-1 text-[15px] font-semibold">{k.title}</span>
+                        <Icon.Arrow size={16} className="opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" />
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li>
+                  <Link href="/app/traer?kilo=1" className="group flex items-center gap-4 rounded-2xl bg-review/25 px-4 py-3.5 transition hover:bg-ink hover:text-white">
+                    <Icon.Bale size={22} />
+                    <span className="flex-1 text-[15px] font-semibold">Ropa por kilo</span>
+                    <Icon.Arrow size={16} className="opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div className="relative min-h-[280px] bg-[radial-gradient(120%_90%_at_60%_40%,#ffffff,#eef0f4)]">
+              <CargoHero kind="cajas" fill={0.6} />
+              <span className="absolute bottom-4 left-4 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-ink-2 backdrop-blur">Vista ilustrativa</span>
+            </div>
+          </section>
+        </Reveal>
       )}
 
-      {list.length > 0 && (
-        <section className="mt-14">
-          <Reveal>
-            <div className="flex items-end justify-between">
-              <div>
-                <Eyebrow>Tus operaciones</Eyebrow>
-                <p className="mt-1 text-[22px] font-semibold tracking-[-0.025em]">
-                  {list.length} {list.length === 1 ? "solicitud" : "solicitudes"}
-                  {needsYou.length > 0 && <span className="text-pending-ink"> · {needsYou.length} {needsYou.length === 1 ? "te espera" : "te esperan"}</span>}
-                </p>
-              </div>
-              <ButtonLink href="/app/traer" variant="soft">
-                <Icon.Spark size={16} /> Nueva
-              </ButtonLink>
-            </div>
-          </Reveal>
-          <Stagger as="ul" className="surface-lux mt-5 divide-y divide-line overflow-hidden rounded-[1.75rem]">
-            {list.slice(0, 6).map((r) => (
-              <StaggerItem as="li" key={r.id}>
-                <Link
-                  href={r.status === "borrador" ? `/app/traer?id=${r.id}` : `/app/operaciones/${r.id}`}
-                  className="group relative flex items-center gap-4 px-5 py-4 transition-colors duration-300 hover:bg-canvas sm:px-6"
-                >
-                  <span className="absolute inset-y-3 left-0 w-[3px] origin-center scale-y-0 rounded-r-full bg-action transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-y-100" />
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-canvas text-ink shadow-[0_0_0_1px_var(--color-line)]">
-                    {r.is_textile_kg ? <Icon.Bale size={20} /> : <Icon.Container size={20} />}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium">{r.title}</p>
-                    <p className="tabular text-[12px] text-ink-2">
+      {rest.length > 0 && (
+        <section className="mt-10">
+          <div className="flex items-end justify-between px-2">
+            <h2 className="cond-soft text-[28px]">Tus operaciones</h2>
+            <Link href="/app/operaciones" className="text-[14px] font-semibold text-action">
+              Ver todas
+            </Link>
+          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rest.slice(0, 6).map((r, i) => (
+              <li key={r.id}>
+                <Reveal delay={i * 0.04}>
+                  <Link href={hrefFor(r)} className="card group block !rounded-[24px] p-5 transition duration-500 hover:-translate-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="grid size-11 place-items-center rounded-2xl bg-mist">{r.is_textile_kg ? <Icon.Bale size={20} /> : <Icon.Container size={20} />}</span>
+                      <StatusPill status={r.status} />
+                    </div>
+                    <p className="mt-4 truncate text-[17px] font-semibold">{r.title}</p>
+                    <p className="font-mono text-[12px] text-ink-2">
                       {r.code} · {relTime(r.updated_at)}
                     </p>
-                  </div>
-                  <StageTrack status={r.status} className="hidden sm:flex" />
-                  <StatusPill status={r.status} />
-                  <Icon.Arrow size={16} className="hidden text-ink-2 transition duration-500 group-hover:translate-x-0.5 group-hover:text-ink sm:block" />
-                </Link>
-              </StaggerItem>
+                    {r.status !== "borrador" && <Journey status={r.status} labels={false} className="mt-4" />}
+                  </Link>
+                </Reveal>
+              </li>
             ))}
-          </Stagger>
+          </ul>
         </section>
       )}
 
       {!org && (
-        <p className="mt-8 rounded-2xl bg-pending/12 p-4 text-[14px] text-pending-ink">
-          Tu cuenta aún no pertenece a ninguna organización. Escríbenos para activarla.
-        </p>
+        <p className="mt-8 rounded-2xl bg-pending/12 p-4 text-[14px] text-pending-ink">Tu cuenta aún no pertenece a ninguna organización. Escríbenos para activarla.</p>
       )}
     </div>
   );

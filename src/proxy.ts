@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   if (!signedIn && (path.startsWith("/app") || path.startsWith("/admin"))) {
     const to = request.nextUrl.clone();
     to.pathname = "/entrar";
-    to.search = `?siguiente=${encodeURIComponent(path)}`;
+    to.search = `?siguiente=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
   return response;

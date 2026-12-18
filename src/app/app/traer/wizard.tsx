@@ -36,14 +36,26 @@ function label(key: FieldKey) {
   return FIELDS.find((f) => f.key === key)?.label ?? key;
 }
 
-export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: Draft; initialEntry: EntryKind | null }) {
+export function Wizard({
+  orgId,
+  draft,
+  initialEntry,
+  initialTextile = false,
+  initialOrigin = "sin_definir",
+}: {
+  orgId: string;
+  draft: Draft;
+  initialEntry: EntryKind | null;
+  initialTextile?: boolean;
+  initialOrigin?: "CN" | "TR" | "sin_definir";
+}) {
   const router = useRouter();
   const [entry, setEntry] = useState<EntryKind | null>(initialEntry);
   const [id, setId] = useState<string | null>(draft?.id ?? null);
   const [brief, setBrief] = useState<Brief>(draft?.brief ?? {});
   const [unknown, setUnknown] = useState<string[]>(draft?.unknown_fields ?? []);
-  const [textile, setTextile] = useState(draft?.is_textile_kg ?? false);
-  const [origin, setOrigin] = useState<"CN" | "TR" | "sin_definir">(draft?.origin_country ?? "sin_definir");
+  const [textile, setTextile] = useState(draft?.is_textile_kg ?? initialTextile);
+  const [origin, setOrigin] = useState<"CN" | "TR" | "sin_definir">(draft?.origin_country ?? initialOrigin);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [save, setSave] = useState<SaveState>(draft ? "saved" : "idle");

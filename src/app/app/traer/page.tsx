@@ -52,5 +52,15 @@ export default async function TraerPage({ searchParams }: PageProps<"/app/traer"
 
   const entry = typeof sp.entrada === "string" && ENTRY_KINDS.some((k) => k.id === sp.entrada) ? (sp.entrada as EntryKind) : null;
 
-  return <Wizard orgId={org.org_id} draft={draft} initialEntry={draft?.entry_kind ?? entry} />;
+  const kilo = sp.kilo === "1";
+  const origen = sp.origen === "CN" || sp.origen === "TR" ? sp.origen : "sin_definir";
+  return (
+    <Wizard
+      orgId={org.org_id}
+      draft={draft}
+      initialEntry={draft?.entry_kind ?? entry ?? (kilo ? "se_que_quiero" : null)}
+      initialTextile={kilo}
+      initialOrigin={origen}
+    />
+  );
 }
