@@ -22,7 +22,7 @@ export default function Pagos() {
         <Reveal delay={0.08}>
           <div className="surface-lux relative grid h-full items-center gap-6 overflow-hidden rounded-[2rem] p-6 sm:grid-cols-[200px_1fr] sm:p-8">
             <div className="relative aspect-square overflow-hidden rounded-[1.5rem] bg-[#ececec]">
-              <Image src="/visuales/08-vacio-pagos-512.webp" alt="" fill sizes="200px" className="object-cover" />
+              <Image src="/visuales/v2/10-bodega-mexico-960.webp" alt="" fill sizes="200px" className="object-cover" />
             </div>
             <div>
               <p className="text-[26px] font-semibold leading-tight tracking-[-0.03em]">Aún no hay nada que pagar.</p>

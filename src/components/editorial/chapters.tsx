@@ -12,7 +12,7 @@ import { ENTRY_KINDS } from "@/lib/brief";
 /* ——— Sumario ——— */
 const INDEX: { n: string; t: string; href: string; slot: Slot }[] = [
   { n: "I", t: "El encargo", href: "#encargo", slot: "sample" },
-  { n: "II", t: "La ruta", href: "#ruta", slot: "port" },
+  { n: "II", t: "La ruta", href: "#ruta", slot: "crane" },
   { n: "III", t: "Ropa por kilo", href: "#kilo", slot: "bales" },
   { n: "IV", t: "Evidencia en cada paso", href: "#evidencia", slot: "hands" },
   { n: "V", t: "Empezar", href: "#empezar", slot: "warehouse" },
@@ -125,8 +125,8 @@ export function Encargo() {
           </div>
         </div>
         <motion.div style={reduce ? undefined : { y: yB }} className="relative mt-16 lg:ml-[33%] lg:mt-0 lg:w-[58%]">
-          <RevealPhoto slot="factory" sizes="(min-width:1024px) 58vw, 100vw" className="aspect-[16/10] w-full" />
-          <p className="wide mt-3 text-[9px] text-ink-2">Fig. 2 — Taller textil. Imagen ilustrativa.</p>
+          <RevealPhoto slot="swatches" sizes="(min-width:1024px) 58vw, 100vw" className="aspect-[16/10] w-full" />
+          <p className="wide mt-3 text-[9px] text-ink-2">Fig. 2 — Telas, avíos y medidas, decididos antes del pedido. Imagen ilustrativa.</p>
         </motion.div>
       </div>
     </section>
@@ -241,7 +241,7 @@ export function Kilo() {
 
 /* ——— IV. Evidencia: láminas que se apilan ——— */
 const PLATES: { slot: Slot; n: string; k: string; t: React.ReactNode; d: string }[] = [
-  { slot: "port", n: "01", k: "Origen · Shenzhen", t: <>Buscamos y <em>comparamos.</em></>, d: "Fichas, precios y muestras de varios proveedores antes de que pagues el pedido." },
+  { slot: "panorama", n: "01", k: "Origen · Shenzhen", t: <>Buscamos y <em>comparamos.</em></>, d: "Fichas, precios y muestras de varios proveedores antes de que pagues el pedido." },
   { slot: "hands", n: "02", k: "Inspección", t: <>Lo revisamos <em>de cerca.</em></>, d: "Medidas, costuras y empaque contra lo que aprobaste, con fotos en tu expediente." },
   { slot: "container", n: "03", k: "Consolidación y aduana", t: <>Un solo envío, <em>en regla.</em></>, d: "Lo de varios proveedores sale junto, contado y documentado." },
   { slot: "truck", n: "04", k: "Tránsito en México", t: <>Cada tramo <em>a la vista.</em></>, d: "Embarque, cruce y fechas, con quién movió cada paso." },
@@ -378,5 +378,79 @@ export function Colofon() {
         ORIGEN
       </motion.p>
     </footer>
+  );
+}
+
+/* ——— Díptico: dos orígenes ——— */
+const ORIGINS: { slot: Slot; k: string; city: string; coord: string; t: React.ReactNode; d: string }[] = [
+  {
+    slot: "factory",
+    k: "Origen 01",
+    city: "China",
+    coord: "22.54° N · 114.06° E",
+    t: <>Volumen, <em>fábrica y precio.</em></>,
+    d: "Fábricas de muchas categorías, para comparar volumen y precio.",
+  },
+  {
+    slot: "bazaar",
+    k: "Origen 02",
+    city: "Turquía",
+    coord: "41.01° N · 28.98° E",
+    t: <>Oficio, <em>tela y tradición.</em></>,
+    d: "Talleres textiles y de prenda, para ropa, mezclilla y telas.",
+  },
+];
+
+export function Origins() {
+  const reduce = useReduce();
+  const [hot, setHot] = useState<number | null>(null);
+  return (
+    <section aria-label="Dos orígenes" className="relative bg-navy text-white">
+      <div className="flex flex-col lg:h-[100svh] lg:flex-row">
+        {ORIGINS.map((o, i) => {
+          const grow = hot === null ? 1 : hot === i ? 1.45 : 0.75;
+          return (
+            <motion.article
+              key={o.city}
+              onMouseEnter={() => setHot(i)}
+              onMouseLeave={() => setHot(null)}
+              animate={reduce ? undefined : { flexGrow: grow }}
+              transition={{ duration: 1.1, ease: EASE }}
+              className="group @container relative h-[78svh] min-h-[520px] basis-0 overflow-hidden lg:h-auto"
+              style={{ flexGrow: 1 }}
+            >
+              <motion.div
+                className="absolute inset-0"
+                initial={reduce ? false : { scale: 1.18 }}
+                whileInView={{ scale: 1.04 }}
+                viewport={{ once: true, margin: "-15%" }}
+                transition={{ duration: 2.2, ease: EASE }}
+              >
+                <div className="absolute inset-0 transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]">
+                  <Photo slot={o.slot} sizes="(min-width:1024px) 60vw, 100vw" />
+                </div>
+              </motion.div>
+              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,13,28,0.55)_0%,rgba(3,13,28,0.05)_35%,rgba(3,13,28,0.15)_55%,rgba(3,13,28,0.85)_100%)]" />
+              <div className="grain pointer-events-none absolute inset-0" aria-hidden />
+              {i === 0 && <span aria-hidden className="absolute inset-y-0 right-0 z-10 hidden w-px bg-white/25 lg:block" />}
+              <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-8 lg:p-10">
+                <div className="flex items-start justify-between gap-6">
+                  <p className="wide text-[10px] text-white/75">{o.k}</p>
+                  <p className="wide-num text-right text-[10px] text-white/60">{o.coord}</p>
+                </div>
+                <div>
+                  <p className="display whitespace-nowrap text-[clamp(64px,19cqi,240px)] leading-[0.8]">{o.city}</p>
+                  <div className="mt-6 grid max-w-[560px] gap-3 border-t border-white/25 pt-5 sm:grid-cols-[1.2fr_1fr] sm:gap-8">
+                    <p className="display text-[clamp(26px,2.4vw,40px)] leading-[1]">{o.t}</p>
+                    <p className="text-[14px] leading-[1.6] text-white/75">{o.d}</p>
+                  </div>
+                  <p className="wide mt-6 text-[9px] text-white/45">Imagen ilustrativa</p>
+                </div>
+              </div>
+            </motion.article>
+          );
+        })}
+      </div>
+    </section>
   );
 }

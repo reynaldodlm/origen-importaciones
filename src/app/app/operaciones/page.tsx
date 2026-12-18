@@ -61,7 +61,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
         <Reveal delay={0.15}>
           <div className="surface-lux mt-8 grid items-center gap-6 overflow-hidden rounded-[2rem] p-6 sm:grid-cols-[220px_1fr] sm:p-8">
             <div className="relative aspect-square overflow-hidden rounded-[1.5rem] bg-[#e9e9e9]">
-              <Image src="/visuales/07-vacio-operaciones-512.webp" alt="" fill sizes="220px" className="object-cover" />
+              <Image src="/visuales/v2/11-grua-detalle-960.webp" alt="" fill sizes="220px" className="object-cover" />
             </div>
             <div>
               <p className="text-[26px] font-semibold leading-tight tracking-[-0.03em]">Nada por aquí todavía.</p>

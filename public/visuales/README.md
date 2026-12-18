@@ -1,2 +1,2 @@
-Imágenes ilustrativas generadas con Gemini (17 dic 2026). No son fotos de proveedores, lotes, inspecciones ni entregas reales.
-Fuente y prompts: carpeta de visuales del proyecto.
+Fotografía editorial ilustrativa generada con IA (ChatGPT y Gemini, 17 dic 2026), en v2/.
+No son fotos de proveedores, lotes, fábricas, inspecciones ni entregas reales. Sin marcas ni personas identificables.

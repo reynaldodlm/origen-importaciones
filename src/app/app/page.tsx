@@ -144,7 +144,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
         <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal delay={0.1}>
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-[#e6e6e6] max-lg:aspect-[16/10]">
-              <Image src="/visuales/02-materiales-bodegon-960.webp" alt="" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" priority />
+              <Image src="/visuales/v2/12-muestrario-telas-960.webp" alt="" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" priority />
               <p className="absolute bottom-3 left-4 text-[11px] text-ink/50">Imagen ilustrativa.</p>
             </div>
           </Reveal>

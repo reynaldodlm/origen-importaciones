@@ -149,7 +149,7 @@ export function Wizard({ orgId, draft, initialEntry }: { orgId: string; draft: D
               animate={{ scale: 1 }}
               transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
             >
-              <Image src="/visuales/02-materiales-bodegon.webp" alt="" fill priority sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
+              <Image src="/visuales/v2/05-muestra-kraft.webp" alt="" fill priority sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
             </motion.div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgba(3,13,28,0.75),transparent)]" />
             <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
