@@ -15,6 +15,7 @@ function show(b: Brief, k: FieldKey) {
   const v = b[k];
   if (!v) return null;
   if (k === "precio_objetivo" && typeof v === "object") return `${v.monto} ${v.moneda}`;
+  if (k === "uso") return ({ reventa: "Para vender", uso_propio: "Para su negocio", marca_propia: "Con su marca" } as Record<string, string>)[v as string] ?? String(v);
   if (k === "textil_tipo") return TEXTILE_TYPES.find((t) => t.id === v)?.label;
   if (k === "textil_kg") return `${v} kg`;
   return String(v);

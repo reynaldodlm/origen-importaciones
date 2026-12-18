@@ -21,23 +21,23 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
     <div className="app-bg flex min-h-dvh flex-1 gap-4 lg:p-4">
-      <aside className="glass sticky top-4 hidden h-[calc(100dvh-32px)] w-[248px] shrink-0 flex-col overflow-y-auto rounded-[28px] px-3 py-5 [scrollbar-width:none] lg:flex">
+      <aside className="glass sticky top-4 hidden h-[calc(100dvh-32px)] w-[248px] shrink-0 flex-col rounded-[28px] px-3 py-5 lg:flex">
         <div className="flex items-center justify-between px-3">
           <Link href="/admin" aria-label="Centro de comando"><Logo /></Link>
           <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white">EQUIPO</span>
         </div>
-        <nav className="mt-7 grid gap-5">
+        <nav className="mt-5 -mx-1 grid min-h-0 flex-1 content-start gap-3.5 overflow-y-auto px-1 pb-3 [scrollbar-width:none]">
           {SPACES.map((s) => (
             <div key={s.label}>
               <p className="label px-3 text-ink-2/70">{s.label}</p>
-              <div className="mt-1.5 grid gap-0.5">
+              <div className="mt-1 grid gap-0.5">
                 {s.items.map((it) =>
                   "href" in it && it.href ? (
                     <Link
                       key={it.label}
                       href={it.href}
                       className={cx(
-                        "group relative flex h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-medium transition-colors duration-300",
+                        "group relative flex h-10 items-center gap-2.5 rounded-full px-4 text-[14px] font-medium transition-colors duration-300",
                         active(it.href) ? "text-white" : "text-ink-2 hover:bg-white hover:text-ink",
                       )}
                     >
@@ -52,9 +52,9 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
                       <span className="relative">{it.label}</span>
                     </Link>
                   ) : (
-                    <span key={it.label} className="flex h-9 items-center justify-between rounded-full px-4 text-[13.5px] text-ink-2/45">
-                      <span className="flex items-center gap-2.5"><Icon.Lock size={13} />{it.label}</span>
-                      <span className="text-[9.5px] font-semibold tracking-[0.14em]">PRÓXIMO</span>
+                    <span key={it.label} className="flex h-8 items-center justify-between gap-2 rounded-full px-4 text-[13.5px] text-ink-2/45">
+                      <span className="flex min-w-0 items-center gap-2.5"><Icon.Lock size={13} className="shrink-0" /><span className="truncate">{it.label}</span></span>
+                      <span className="shrink-0 text-[9px] font-semibold tracking-[0.12em]">PRÓXIMO</span>
                     </span>
                   ),
                 )}
@@ -62,7 +62,7 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
             </div>
           ))}
         </nav>
-        <div className="mt-auto flex items-center gap-3 rounded-[22px] bg-white px-3 py-3 shadow-[0_10px_24px_-18px_rgba(3,13,28,0.5)]">
+        <div className="mt-2 flex shrink-0 items-center gap-3 rounded-[22px] bg-white px-3 py-3 shadow-[0_10px_24px_-18px_rgba(3,13,28,0.5)]">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[14px] font-semibold text-white">{name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold">{name}</p>
