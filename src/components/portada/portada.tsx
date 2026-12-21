@@ -165,7 +165,7 @@ function Hero() {
       <div className="relative mx-auto max-w-[1360px] px-5 pt-28 sm:px-8 sm:pt-36 lg:pt-44">
         <h1 className="hd text-[44px] leading-[0.98] sm:text-[72px] lg:text-[92px]">
           {lines.map((l, i) => (
-            <span key={l} className="block overflow-hidden pb-[0.06em]">
+            <span key={l} className="-mb-[0.12em] block overflow-hidden pb-[0.14em]">
               <motion.span
                 className="block"
                 initial={{ y: reduce ? 0 : "105%" }}
@@ -213,7 +213,7 @@ function Hero() {
         </motion.div>
       </div>
 
-      <div id="rutas" className="relative mx-auto mt-16 max-w-[1360px] scroll-mt-24 px-3 pb-20 sm:mt-24 sm:px-6 lg:mt-36">
+      <div id="rutas" className="relative mx-auto mt-12 max-w-[1360px] scroll-mt-24 px-3 pb-20 sm:mt-16 sm:px-6 lg:mt-20">
         <Cotizador />
       </div>
     </section>
@@ -242,8 +242,8 @@ function Cotizador() {
       className="relative rounded-[30px] border border-white/[0.08] bg-[#15161A]/85 p-2 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-2xl sm:rounded-[36px] sm:p-3"
     >
       {/* fila superior: modos + formulario */}
-      <div className="grid gap-2 lg:grid-cols-[auto_1fr] lg:items-stretch">
-        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 lg:flex-col lg:justify-between lg:overflow-visible">
+      <div className="grid gap-2">
+        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
           {MODOS.map((m) => (
             <button
               key={m.v}
@@ -251,7 +251,7 @@ function Cotizador() {
               onClick={() => setModo(m.v)}
               aria-pressed={modo === m.v}
               className={cx(
-                "inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition lg:h-[46px] lg:w-[188px] lg:justify-start",
+                "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition",
                 modo === m.v ? "bg-white text-ink" : "bg-white/[0.06] text-white/75 hover:bg-white/10",
               )}
             >
@@ -283,7 +283,7 @@ function Cotizador() {
               <span className="text-[14px] font-medium text-white/45">kg</span>
             </div>
           </Campo>
-          <button type="submit" className="group inline-flex h-[60px] items-center justify-center gap-2 rounded-[20px] bg-action px-8 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:col-span-2 lg:col-span-1 lg:h-auto lg:rounded-[22px]">
+          <button type="submit" className="group inline-flex h-[56px] items-center justify-center gap-2 self-center rounded-[18px] bg-action px-8 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:col-span-2 lg:col-span-1 lg:h-[60px] lg:px-10">
             Cotizar
             <Icono name="flecha" size={18} className="transition-transform group-hover:translate-x-1" />
           </button>
@@ -375,7 +375,7 @@ function Servicios() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.9, ease: EASE }}
-            className="cond text-[52px] leading-[0.88] sm:text-[72px] lg:col-span-5 lg:text-[84px]"
+            className="cond text-[52px] leading-[0.95] sm:text-[72px] lg:col-span-5 lg:text-[84px]"
           >
             Todo lo que tu
             <br />
@@ -423,7 +423,7 @@ function ComoFunciona() {
     <section id="como" className="scroll-mt-16 overflow-hidden bg-white">
       <div className="mx-auto max-w-[1360px] px-5 pt-20 sm:px-8 sm:pt-28">
         <div className="grid items-end gap-6 lg:grid-cols-12">
-          <h2 className="cond text-[64px] leading-[0.85] text-ink sm:text-[96px] lg:col-span-7 lg:text-[128px]">
+          <h2 className="cond text-[64px] leading-[0.95] text-ink sm:text-[96px] lg:col-span-7 lg:text-[128px]">
             Así de
             <br />
             fácil.
@@ -527,7 +527,7 @@ function Rastrear() {
     <section id="rastrear" className="scroll-mt-16 bg-[#FAFAFA]">
       <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
-          <h2 className="cond text-[56px] leading-[0.86] text-ink sm:text-[80px]">
+          <h2 className="cond text-[56px] leading-[0.95] text-ink sm:text-[80px]">
             ¿Dónde va
             <br />
             mi carga?
