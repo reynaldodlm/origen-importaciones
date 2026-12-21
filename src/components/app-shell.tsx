@@ -50,11 +50,11 @@ export function AppShell({
 }) {
   const path = usePathname();
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-[#F4F5F7]">
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0B0C0E]/95 text-white backdrop-blur-xl">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7F8FA]">
+      <header className="sticky top-0 z-30 border-b border-[#E6E8EC] bg-white/95 text-ink backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-5 sm:h-[72px] sm:px-8">
           <Link href="/app" aria-label="Inicio">
-            <Logo tone="white" />
+            <Logo />
           </Link>
           <nav className="hidden items-center gap-1 lg:flex">
             {NAV.filter((n) => !n.primary).map((n) => {
@@ -64,23 +64,23 @@ export function AppShell({
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={cx("relative flex h-10 items-center px-4 text-[14px] font-semibold transition", active ? "text-white" : "text-white/55 hover:text-white")}
+                  className={cx("relative flex h-10 items-center px-4 text-[14px] font-semibold transition", active ? "text-ink" : "text-ink-2 hover:text-ink")}
                 >
                   {n.label}
-                  {active && <motion.span layoutId="nav-line" className="absolute inset-x-4 -bottom-[15px] h-[2px] rounded-full bg-[#3D6BFF]" transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} />}
+                  {active && <motion.span layoutId="nav-line" className="absolute inset-x-4 -bottom-[15px] h-[2px] rounded-full bg-action" transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} />}
                 </Link>
               );
             })}
           </nav>
           <div className="flex items-center gap-2">
             {isStaff && (
-              <Link href="/admin" className="hidden h-10 items-center rounded-full px-4 text-[13px] font-semibold text-white/60 hover:text-white md:inline-flex">
+              <Link href="/admin" className="hidden h-10 items-center rounded-full px-4 text-[13px] font-semibold text-ink-2 hover:text-ink md:inline-flex">
                 Equipo
               </Link>
             )}
-            <span className="hidden max-w-[200px] items-center gap-2 rounded-full bg-white/[0.07] py-1 pl-1 pr-3 md:flex" title={`${orgName}${readOnly ? " · solo lectura" : ""}`}>
-              <span className="grid size-8 place-items-center rounded-full bg-white text-[12px] font-bold text-ink">{initials(userName)}</span>
-              <span className="truncate text-[13px] font-medium text-white/80">{orgName}</span>
+            <span className="hidden max-w-[200px] items-center gap-2 rounded-full bg-[#F1F3F6] py-1 pl-1 pr-3 md:flex" title={`${orgName}${readOnly ? " · solo lectura" : ""}`}>
+              <span className="grid size-8 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">{initials(userName)}</span>
+              <span className="truncate text-[13px] font-medium text-ink">{orgName}</span>
             </span>
             <Link
               href="/app/traer"
@@ -89,7 +89,7 @@ export function AppShell({
               Cotizar
               <Icon d="M5 12h14M13 6l6 6-6 6" className="size-[18px]" />
             </Link>
-            <Link href="/app/cuenta" aria-label="Cuenta" className="grid size-10 place-items-center rounded-full bg-white text-[12px] font-bold text-ink md:hidden">
+            <Link href="/app/cuenta" aria-label="Cuenta" className="grid size-10 place-items-center rounded-full bg-ink text-[12px] font-bold text-white md:hidden">
               {initials(userName)}
             </Link>
           </div>
@@ -99,7 +99,7 @@ export function AppShell({
       <main className="flex-1 pb-32 lg:pb-16">{children}</main>
 
       <nav
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-center rounded-[24px] bg-[#0B0C0E]/95 p-1.5 text-white shadow-[0_20px_40px_-14px_rgba(3,13,28,0.6)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-center rounded-[24px] border border-[#E6E8EC] bg-white/95 p-1.5 text-ink shadow-[0_16px_36px_-16px_rgba(3,13,28,0.35)] backdrop-blur-xl lg:hidden"
         style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))" }}
       >
         {NAV.map((n) => {
@@ -111,10 +111,10 @@ export function AppShell({
               aria-current={active ? "page" : undefined}
               className={cx(
                 "relative flex flex-col items-center gap-1 rounded-[18px] py-2 text-[11px] font-semibold",
-                n.primary ? "bg-action text-white" : active ? "text-white" : "text-white/50",
+                n.primary ? "bg-action text-white" : active ? "text-ink" : "text-ink-2",
               )}
             >
-              {active && !n.primary && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[18px] bg-white/10" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
+              {active && !n.primary && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[18px] bg-[#F1F3F6]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
               <Icon d={n.icon} className="relative size-5" />
               <span className="relative">{n.label}</span>
             </Link>
