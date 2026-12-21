@@ -346,3 +346,23 @@ html.lenis, html.lenis body { height: auto; }
 .travel {
   animation: travel 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
+
+/* ---------- Portada (referencias de Rey) ---------- */
+@keyframes rueda { to { transform: rotate(360deg); } }
+.rueda-gira { animation: rueda 0.9s linear infinite; transform-box: view-box; }
+.en-pausa .rueda-gira { animation-play-state: paused; }
+@keyframes durmientes { from { transform: translateY(0); } to { transform: translateY(44px); } }
+.durmientes { animation: durmientes 0.7s linear infinite; }
+@keyframes faro { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+.faro { animation: faro 2.4s ease-in-out infinite; }
+@keyframes niebla { 0%, 100% { transform: translate3d(-4%, 0, 0); } 50% { transform: translate3d(4%, -2%, 0); } }
+.niebla { animation: niebla 18s ease-in-out infinite; }
+.hd {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 108;
+  font-stretch: 108%;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
