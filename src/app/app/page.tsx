@@ -22,7 +22,7 @@ function enQueVa(r: Req) {
     case "info_solicitada":
       return "Tu asesor te hizo una pregunta.";
     case "alcance_definido":
-      return "Ya sabemos qué buscar. Sigue buscar fábricas.";
+      return "Ya sabemos qué buscar. Lo siguiente es encontrar la fábrica.";
     default:
       return STATUS_COPY[r.status]?.client ?? "";
   }

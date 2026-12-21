@@ -258,6 +258,7 @@ function QueTraemos() {
                   <span className="min-w-0 flex-1">
                     <span className="block text-[17px] font-semibold text-ink">{s.t}</span>
                     <span className="mt-0.5 block text-[15px] text-ink-2">{s.d}</span>
+                    <span className="mt-1 block text-[14px] font-semibold text-ink sm:hidden">{s.precio}</span>
                   </span>
                   <span className="hidden shrink-0 text-[14px] font-semibold text-ink sm:block">{s.precio}</span>
                   <span className="shrink-0 text-ink-2 transition-transform group-hover:translate-x-1">{flecha}</span>
