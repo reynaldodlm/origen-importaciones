@@ -157,13 +157,13 @@ function Hero() {
         </motion.div>
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#0B0C0E_0%,rgba(11,12,14,0.86)_32%,rgba(11,12,14,0.25)_62%,rgba(11,12,14,0.1)_100%)] max-sm:bg-[linear-gradient(180deg,rgba(11,12,14,0.55)_0%,rgba(11,12,14,0.7)_45%,#0B0C0E_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-transparent to-[#0B0C0E]" />
-        <span className="absolute bottom-[38%] right-5 rounded-full bg-black/40 px-2.5 py-1 text-[10px] font-medium tracking-wide text-white/60 backdrop-blur sm:bottom-[30%] sm:right-8">
+        <span className="absolute right-5 top-20 rounded-full bg-black/40 px-2.5 py-1 text-[10px] font-medium tracking-wide text-white/60 backdrop-blur sm:bottom-[30%] sm:right-8 sm:top-auto">
           Imagen ilustrativa
         </span>
       </div>
 
       <div className="relative mx-auto max-w-[1360px] px-5 pt-28 sm:px-8 sm:pt-36 lg:pt-44">
-        <h1 className="hd text-[44px] leading-[0.98] sm:text-[72px] lg:text-[92px]">
+        <h1 className="hd text-[clamp(36px,11vw,44px)] leading-[0.98] sm:text-[72px] lg:text-[92px]">
           {lines.map((l, i) => (
             <span key={l} className="-mb-[0.12em] block overflow-hidden pb-[0.14em]">
               <motion.span
@@ -375,7 +375,7 @@ function Servicios() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.9, ease: EASE }}
-            className="cond text-[52px] leading-[0.95] sm:text-[72px] lg:col-span-5 lg:text-[84px]"
+            className="cond text-[52px] leading-[1] sm:text-[72px] lg:col-span-5 lg:text-[84px]"
           >
             Todo lo que tu
             <br />
@@ -423,7 +423,7 @@ function ComoFunciona() {
     <section id="como" className="scroll-mt-16 overflow-hidden bg-white">
       <div className="mx-auto max-w-[1360px] px-5 pt-20 sm:px-8 sm:pt-28">
         <div className="grid items-end gap-6 lg:grid-cols-12">
-          <h2 className="cond text-[64px] leading-[0.95] text-ink sm:text-[96px] lg:col-span-7 lg:text-[128px]">
+          <h2 className="cond text-[64px] leading-[1] text-ink sm:text-[96px] lg:col-span-7 lg:text-[128px]">
             Así de
             <br />
             fácil.
@@ -527,7 +527,7 @@ function Rastrear() {
     <section id="rastrear" className="scroll-mt-16 bg-[#FAFAFA]">
       <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
-          <h2 className="cond text-[56px] leading-[0.95] text-ink sm:text-[80px]">
+          <h2 className="cond text-[56px] leading-[1] text-ink sm:text-[80px]">
             ¿Dónde va
             <br />
             mi carga?
