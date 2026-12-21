@@ -16,6 +16,7 @@ import {
   type FieldKey,
 } from "@/lib/brief";
 import { createDraft, saveDraft, submitDraft } from "../actions";
+import { Cuerpo, PageHeader } from "@/components/page-header";
 
 type Draft = {
   id: string;
@@ -147,47 +148,15 @@ export function Wizard({
 
   if (!entry) {
     return (
-      <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative overflow-hidden rounded-[28px] bg-[#e6e6e6] lg:sticky lg:top-10 lg:h-[calc(100dvh-80px)]"
-          >
-            <motion.div
-              className="relative aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto"
-              initial={{ scale: 1.12 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Image src="/visuales/v2/05-muestra-kraft.webp" alt="" fill priority sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
-            </motion.div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgba(3,13,28,0.75),transparent)]" />
-            <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-              <p className="label text-white/60">Cotizar</p>
-              <p className="mt-2 max-w-[360px] text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[28px]">
-                Desde un termo hasta un contenedor de ropa por kilo.
-              </p>
-              <p className="mt-3 text-[11px] text-white/50">Imagen ilustrativa.</p>
-            </div>
-          </motion.div>
-
-          <div>
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="cond text-[56px] sm:text-[84px]"
-            >
-              ¿Cómo quieres
-              <br />
-              <span className="text-action">empezar?</span>
-            </motion.h1>
-            <p className="mt-4 max-w-[440px] text-[15px] leading-relaxed text-ink-2">
-              Elige lo que más se parece a tu caso. Lo que no sepas lo marcas como &ldquo;no lo sé&rdquo; y lo resolvemos contigo.
-            </p>
-            <div className="mt-8 grid gap-2">
+      <>
+        <PageHeader label="Cotizar · China y Turquía a México" title="¿Cómo quieres" accent="empezar?">
+          <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-white/65">
+            Elige lo que más se parece a tu caso. Lo que no sepas lo marcas como &ldquo;no lo sé&rdquo; y lo resolvemos contigo.
+          </p>
+        </PageHeader>
+        <Cuerpo>
+          <div className="grid gap-3 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="card grid content-start gap-2 p-3 sm:p-4">
               {ENTRY_KINDS.map((k, i) => {
                 const I = Icon[ENTRY_ICON[k.id] ?? "Spark"];
                 return (
@@ -197,61 +166,70 @@ export function Wizard({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.15 + i * 0.07, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                     onClick={() => setEntry(k.id)}
-                    className="card group relative flex w-full items-center gap-4 !rounded-[22px] px-4 py-4 text-left transition duration-500 hover:-translate-y-0.5 sm:gap-5 sm:px-5"
+                    className="group relative flex w-full items-center gap-4 rounded-[20px] bg-[#F4F5F7] px-4 py-4 text-left transition duration-300 hover:bg-[#0B0C0E] hover:text-white sm:gap-5 sm:px-5 sm:py-5"
                   >
-                                                            <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-mist text-ink transition duration-500 group-hover:-rotate-6 group-hover:bg-navy group-hover:text-white">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-white text-ink transition duration-300 group-hover:bg-action group-hover:text-white">
                       <I size={24} />
                     </span>
-                    <span className="relative flex-1">
-                      <span className="block text-[18px] font-semibold tracking-[-0.015em] transition-colors group-hover:text-action sm:text-[21px]">{k.title}</span>
-                      <span className="block text-[14px] text-ink-2">{k.hint}</span>
+                    <span className="flex-1">
+                      <span className="block text-[18px] font-semibold tracking-[-0.015em] sm:text-[20px]">{k.title}</span>
+                      <span className="block text-[14px] text-ink-2 transition-colors group-hover:text-white/60">{k.hint}</span>
                     </span>
-                    <span className="relative grid size-9 place-items-center rounded-full text-ink-2 transition duration-500 group-hover:bg-action group-hover:text-white">
-                      <Icon.Arrow size={18} className="transition-transform duration-500 group-hover:translate-x-0.5" />
-                    </span>
+                    <Icon.Arrow size={18} className="shrink-0 opacity-40 transition duration-300 group-hover:translate-x-1 group-hover:opacity-100" />
                   </motion.button>
                 );
               })}
             </div>
+            <div className="card relative min-h-[260px] overflow-hidden">
+              <Image src="/visuales/v2/05-muestra-kraft.webp" alt="" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-[linear-gradient(to_top,rgba(11,12,14,0.85),transparent)]" />
+              <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+                <p className="cond text-[30px] leading-[1] sm:text-[38px]">Desde un termo hasta un contenedor de ropa por kilo</p>
+                <p className="mt-3 text-[11px] text-white/55">Imagen ilustrativa</p>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </Cuerpo>
+      </>
     );
   }
 
   const kind = ENTRY_KINDS.find((k) => k.id === entry)!;
 
+  const KindIcon = Icon[ENTRY_ICON[kind.id] ?? "Spark"];
   return (
-    <div className="mx-auto max-w-[1180px] px-3 pt-6 sm:px-6 lg:pt-10">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-[13px] text-ink-2">
-          {(() => {
-            const I = Icon[ENTRY_ICON[kind.id] ?? "Spark"];
-            return <I size={18} />;
-          })()}
-          <span>{kind.title}</span>
+    <>
+      <PageHeader
+        compact
+        label={`Cotizar · ${kind.title}`}
+        title={STEPS[step]}
+        accent={`Paso ${step + 1} de ${STEPS.length}`}
+        right={
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5">
+            <KindIcon size={16} />
+            <SaveBadge state={save} />
+          </span>
+        }
+      >
+        <div className="mt-6 grid max-w-[640px] grid-cols-4 gap-1.5">
+          {STEPS.map((st, i) => (
+            <button key={st} onClick={() => go(i)} className="text-left" aria-current={i === step ? "step" : undefined}>
+              <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/15">
+                <motion.span
+                  className="absolute inset-y-0 left-0 rounded-full bg-[#3D6BFF]"
+                  initial={false}
+                  animate={{ width: i < step ? "100%" : i === step ? "50%" : "0%" }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                />
+              </span>
+              <span className={cx("mt-2 block text-[12px] font-semibold", i === step ? "text-white" : "text-white/45")}>{st}</span>
+            </button>
+          ))}
         </div>
-        <SaveBadge state={save} />
-      </div>
+      </PageHeader>
 
-      {/* Riel de pasos */}
-      <div className="mt-5 grid grid-cols-4 gap-1.5">
-        {STEPS.map((s, i) => (
-          <button key={s} onClick={() => go(i)} className="text-left" aria-current={i === step ? "step" : undefined}>
-            <span className="relative block h-2 overflow-hidden rounded-full bg-white">
-              <motion.span
-                className="absolute inset-y-0 left-0 rounded-full bg-action"
-                initial={false}
-                animate={{ width: i < step ? "100%" : i === step ? "50%" : "0%" }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              />
-            </span>
-            <span className={cx("mt-2 block text-[12px] font-medium", i === step ? "text-ink" : "text-ink-2")}>{s}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
+      <Cuerpo>
+      <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
         <div className="card min-w-0 p-5 sm:p-8">
           <AnimatePresence mode="wait" custom={dir} initial={false}>
             <motion.div
@@ -264,7 +242,7 @@ export function Wizard({
             >
               {step === 0 && (
                 <section className="grid gap-6">
-                  <h1 className="cond text-[44px] sm:text-[60px]">¿Qué quieres traer?</h1>
+                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">¿Qué quieres traer?</h2>
                   <label className="block">
                     <span className="sr-only">Producto</span>
                     <textarea
@@ -312,7 +290,7 @@ export function Wizard({
 
               {step === 1 && (
                 <section className="grid gap-6">
-                  <h2 className="cond text-[44px] sm:text-[60px]">Cuéntanos un poco más</h2>
+                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">Cuéntanos un poco más</h2>
                   <ChipField
                     k="uso"
                     value={brief.uso}
@@ -349,7 +327,7 @@ export function Wizard({
 
               {step === 2 && (
                 <section className="grid gap-6">
-                  <h2 className="cond text-[44px] sm:text-[60px]">Números y fechas</h2>
+                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">Números y fechas</h2>
                   <MoneyField
                     value={brief.precio_objetivo}
                     onChange={(v) => set("precio_objetivo", v)}
@@ -388,7 +366,7 @@ export function Wizard({
 
               {step === 3 && (
                 <section className="grid gap-5">
-                  <h2 className="cond text-[44px] sm:text-[60px]">Así lo entendimos</h2>
+                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">Así lo entendimos</h2>
                   <div className="rounded-[22px] bg-mist/60 p-5 sm:p-6">
                     <p className="text-[18px] font-semibold">{title || "Aún sin producto"}</p>
                     <dl className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -462,7 +440,8 @@ export function Wizard({
           </div>
         </aside>
       </div>
-    </div>
+      </Cuerpo>
+    </>
   );
 }
 

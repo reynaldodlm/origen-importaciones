@@ -6,19 +6,17 @@ export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }
 
+/** Marca provisional: cuadro azul con la ruta y ORIGEN en condensada, igual que en la portada. */
 export function Logo({ tone = "ink", className }: { tone?: "ink" | "white"; className?: string }) {
-  const c = tone === "white" ? "#fff" : "#101114";
   return (
-    <span className={cx("inline-flex items-center gap-2", className)} aria-label="ORIGEN">
-      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-        <circle cx="16" cy="16" r="12.5" fill="none" stroke={c} strokeWidth="2.2" />
-        <path d="M5 21c6-1 10-6 11-14" fill="none" stroke="#0040FF" strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="16" cy="7" r="2.6" fill="#0040FF" />
-        <circle cx="5.5" cy="21" r="2.2" fill={c} />
+    <span className={cx("inline-flex items-center gap-2", tone === "white" ? "text-white" : "text-ink", className)} aria-label="ORIGEN">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
+        <rect x="1" y="1" width="22" height="22" rx="6" fill="#0040FF" />
+        <path d="M6 15.5c3.5 0 6-2.5 6.8-8" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <circle cx="13" cy="7" r="2.2" fill="#fff" />
+        <circle cx="6" cy="15.5" r="1.9" fill="#fff" />
       </svg>
-      <span className="text-[15px] font-semibold tracking-[0.22em]" style={{ color: c }}>
-        ORIGEN
-      </span>
+      <span className="cond text-[22px] leading-none tracking-[0.02em]">ORIGEN</span>
     </span>
   );
 }
@@ -72,15 +70,14 @@ export function CertaintyTag({ kind }: { kind: Certainty }) {
 type BtnProps = { variant?: "primary" | "dark" | "ghost" | "soft"; size?: "md" | "lg" };
 
 const btnBase =
-  "group/btn inline-flex select-none items-center justify-center gap-2 rounded-full font-medium tracking-[-0.005em] transition-[transform,background,box-shadow,color] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.97] active:duration-150 disabled:opacity-50 disabled:pointer-events-none";
+  "group/btn inline-flex select-none items-center justify-center gap-2 rounded-[16px] font-semibold tracking-[-0.005em] transition-[transform,background,box-shadow,color] duration-300 ease-[var(--ease-out-expo)] active:scale-[0.97] active:duration-150 disabled:opacity-50 disabled:pointer-events-none";
 const btnVariant = {
-  primary:
-    "btn-shine bg-[linear-gradient(180deg,#2a5dff,#0040ff_55%,#0036d9)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,30,120,0.4),0_10px_28px_-10px_rgba(0,64,255,0.85)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_1px_2px_rgba(0,30,120,0.4),0_18px_40px_-12px_rgba(0,64,255,0.95)]",
-  dark: "btn-shine bg-[linear-gradient(180deg,#14223d,#030d1c)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_24px_-12px_rgba(3,13,28,0.9)]",
+  primary: "bg-action text-white hover:bg-[#2D5BFF]",
+  dark: "bg-[#0B0C0E] text-white hover:bg-[#1c1e22]",
   ghost: "text-ink hover:bg-line-2",
-  soft: "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-line),0_1px_2px_rgba(3,13,28,0.05)] hover:shadow-[inset_0_0_0_1px_rgba(16,17,20,0.25),0_8px_20px_-12px_rgba(3,13,28,0.3)]",
+  soft: "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_rgba(16,17,20,0.3)]",
 };
-const btnSize = { md: "h-11 px-5 text-[14px]", lg: "h-14 px-7 text-[15px]" };
+const btnSize = { md: "h-12 px-5 text-[14px]", lg: "h-14 px-7 text-[15px]" };
 
 export function buttonClass({ variant = "primary", size = "md" }: BtnProps = {}) {
   return cx(btnBase, btnVariant[variant], btnSize[size]);

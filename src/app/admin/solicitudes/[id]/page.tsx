@@ -8,6 +8,7 @@ import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
 import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
 import { Icon } from "@/components/icons";
+import { Cuerpo, PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Solicitud" };
 
@@ -46,33 +47,34 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
   const closed = (pend ?? []).filter((p) => p.status === "resuelto" || p.status === "descartado");
 
   return (
-    <div className="mx-auto max-w-[1320px] px-3 pt-6 sm:px-6 lg:pt-6">
-      <Link href="/admin/solicitudes" className="group inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition hover:text-ink"><Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Solicitudes</Link>
-      <section className="card mt-3 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{r.code}</span>
-          <StatusPill status={r.status} />
-          {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-review/30 px-2.5 py-1 text-[12px] font-medium text-review-ink"><Icon.Bale size={14} /> Ropa por kilo</span>}
-          {org?.is_demo && <span className="rounded-full bg-mist px-2 py-1 text-[10px] font-semibold text-ink-2">DEMO</span>}
+    <>
+      <PageHeader compact label={`Solicitud ${r.code} · ${org?.name ?? "Cliente"}`} title={r.title}>
+        <Link href="/admin/solicitudes" className="group mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/60 transition hover:text-white">
+          <Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Todas las solicitudes
+        </Link>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} /></span>
+          {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink"><Icon.Bale size={14} /> Ropa por kilo</span>}
+          {org?.is_demo && <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-semibold text-white/70">DEMO</span>}
         </div>
-        <h1 className="cond mt-4 max-w-[20ch] text-[44px] sm:text-[64px]">{r.title}</h1>
-        <p className="mt-3 text-[14px] text-ink-2">
-          {org?.name} · creada por {nameOf(r.created_by)} · enviada {fmtDate(r.submitted_at, true)} · asesor: {r.advisor_id ? nameOf(r.advisor_id) : "sin asignar"}
+        <p className="mt-4 text-[14px] text-white/60">
+          Creada por {nameOf(r.created_by)} · enviada {fmtDate(r.submitted_at, true)} · asesor: {r.advisor_id ? nameOf(r.advisor_id) : "sin asignar"}
         </p>
-        <div className="mt-6 max-w-[760px]">
-          <div className="flex items-baseline justify-between text-[13px]">
-            <span className="font-semibold">{JOURNEY[journeyAt(r.status)]}</span>
-            <span className="text-ink-2">Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}</span>
-          </div>
-          <Journey status={r.status} className="mt-3" />
+      </PageHeader>
+      <Cuerpo>
+      <section className="card p-6 sm:p-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="cond text-[28px] leading-[1] sm:text-[34px]">{JOURNEY[journeyAt(r.status)]}</p>
+          <span className="text-[13px] text-ink-2">Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}</span>
         </div>
+        <Journey status={r.status} className="mt-6" />
       </section>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_380px]">
         <div className="grid min-w-0 gap-3">
           <section className="card p-5 sm:p-7">
             <div className="flex items-center justify-between">
-              <h2 className="cond-soft text-[24px]">Lo que pidió el cliente</h2>
+              <h2 className="cond text-[26px] leading-[1]">Lo que pidió el cliente</h2>
               <CertaintyTag kind="REQUIERE VALIDACIÓN" />
             </div>
             <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed">{brief.producto}</p>
@@ -92,7 +94,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           </section>
 
           <section className="card p-5 sm:p-7">
-            <h2 className="cond-soft text-[24px]">Pendientes</h2>
+            <h2 className="cond text-[26px] leading-[1]">Pendientes</h2>
             {live.length === 0 && closed.length === 0 && <p className="mt-2 text-[14px] text-ink-2">Sin pendientes.</p>}
             <div className="mt-3 grid gap-2">
               {live.map((p) => <PendingAdmin key={p.id} requestId={r.id} item={p} />)}
@@ -113,7 +115,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           </section>
 
           <section className="card p-5 sm:p-7">
-            <h2 className="cond-soft text-[24px]">Archivos del cliente</h2>
+            <h2 className="cond text-[26px] leading-[1]">Archivos del cliente</h2>
             {(files ?? []).length === 0 ? (
               <p className="mt-2 text-[14px] text-ink-2">Sin archivos.</p>
             ) : (
@@ -125,7 +127,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
 
           {(versions ?? []).length > 0 && (
             <section className="card p-5 sm:p-7">
-              <h2 className="cond-soft text-[24px]">Versiones de alcance</h2>
+              <h2 className="cond text-[26px] leading-[1]">Versiones de alcance</h2>
               <ul className="mt-3 grid gap-2">
                 {(versions ?? []).map((v) => (
                   <li key={v.version} className="rounded-[22px] bg-navy p-5 text-white">
@@ -176,6 +178,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           </section>
         </aside>
       </div>
-    </div>
+      </Cuerpo>
+    </>
   );
 }

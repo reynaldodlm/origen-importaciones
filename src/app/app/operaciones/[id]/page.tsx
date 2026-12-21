@@ -7,7 +7,8 @@ import { Reveal } from "@/components/reveal";
 import { Flag, Icon } from "@/components/icons";
 import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
-import { CargoHero } from "@/components/three/cargo-hero";
+import { Cuerpo, PageHeader } from "@/components/page-header";
+import { VistaCamion } from "@/components/vista-camion";
 import { Tabs } from "@/components/tabs";
 import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
@@ -139,67 +140,67 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
     </div>
   );
 
+  const origen = r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "Por definir";
   return (
-    <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
-      {sp.enviada && (
-        <Reveal>
-          <div className="mb-6 flex items-center gap-3 rounded-2xl bg-progress/15 px-4 py-3 text-[14px] text-progress-ink">
-            <span className="grid size-7 place-items-center rounded-full bg-progress text-white">
-              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path className="draw-check" d="m5 12.5 4.2 4.2L19 7" />
-              </svg>
+    <>
+      <PageHeader
+        compact
+        label={`Expediente ${r.code} · ${origen} → México`}
+        title={r.title}
+        right={<VistaCamion dark codigo={`${r.code} · ${r.is_textile_kg ? "POR KILO" : "40HC"}`} tone={r.status === "info_solicitada" ? "naranja" : "azul"} className="aspect-[16/8] w-full rounded-[22px] lg:w-[440px]" />}
+      >
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-white p-0.5">
+            <StatusPill status={r.status} />
+          </span>
+          {r.is_textile_kg && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink">
+              <Icon.Bale size={14} /> Ropa por kilo
             </span>
-            Enviada. Tu asesor la revisa y te avisa aquí si necesita algo.
-          </div>
+          )}
+        </div>
+        <p className="mt-4 max-w-[52ch] text-[15px] text-white/65">{STATUS_COPY[r.status]?.client}</p>
+        <div className="mt-6 flex max-w-[520px] items-center gap-3 text-[14px]">
+          <span className="flex items-center gap-2 font-semibold">
+            {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-white/20" />}
+            {origen}
+          </span>
+          <span className="relative h-px flex-1 bg-[repeating-linear-gradient(90deg,#fff_0_4px,transparent_4px_8px)] opacity-40">
+            <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-[#3D6BFF]" />
+          </span>
+          <span className="flex items-center gap-2 font-semibold">
+            <Flag c="MX" size={20} /> México
+          </span>
+        </div>
+      </PageHeader>
+
+      <Cuerpo>
+        {sp.enviada && (
+          <Reveal>
+            <div className="mb-6 flex items-center gap-3 rounded-2xl bg-progress/15 px-4 py-3 text-[14px] text-progress-ink">
+              <span className="grid size-7 place-items-center rounded-full bg-progress text-white">
+                <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path className="draw-check" d="m5 12.5 4.2 4.2L19 7" />
+                </svg>
+              </span>
+              Enviada. Tu asesor la revisa y te avisa aquí si necesita algo.
+            </div>
+          </Reveal>
+        )}
+
+        <Reveal>
+          <section className="card p-6 sm:p-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="cond text-[28px] leading-[1] sm:text-[34px]">{JOURNEY[journeyAt(r.status)]}</p>
+              <span className="text-[13px] text-ink-2">
+                Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}
+              </span>
+            </div>
+            <Journey status={r.status} className="mt-6" />
+          </section>
         </Reveal>
-      )}
 
-      <Reveal>
-        <section className="card grid overflow-hidden lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="order-2 p-6 sm:p-9 lg:order-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{r.code}</span>
-              <StatusPill status={r.status} />
-              {r.is_textile_kg && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-review/30 px-2.5 py-1 text-[12px] font-medium text-review-ink">
-                  <Icon.Bale size={14} /> Ropa por kilo
-                </span>
-              )}
-            </div>
-            <h1 className="cond mt-5 text-[44px] sm:text-[68px]">{r.title}</h1>
-            <p className="mt-3 max-w-[50ch] text-[15px] text-ink-2">{STATUS_COPY[r.status]?.client}</p>
-
-            <div className="mt-7 flex items-center gap-3 rounded-2xl bg-mist/70 px-4 py-3.5 text-[14px]">
-              <span className="flex items-center gap-2 font-semibold">
-                {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-white" />}
-                {r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "Por definir"}
-              </span>
-              <span className="relative h-px flex-1 bg-[repeating-linear-gradient(90deg,var(--color-ink-2)_0_4px,transparent_4px_8px)] opacity-40">
-                <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-action" />
-              </span>
-              <span className="flex items-center gap-2 font-semibold">
-                <Flag c="MX" size={20} /> México
-              </span>
-            </div>
-
-            <div className="mt-7">
-              <div className="flex items-baseline justify-between text-[13px]">
-                <span className="font-semibold">{JOURNEY[journeyAt(r.status)]}</span>
-                <span className="text-ink-2">
-                  Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}
-                </span>
-              </div>
-              <Journey status={r.status} className="mt-3" />
-            </div>
-          </div>
-          <div className="relative order-1 min-h-[240px] bg-[radial-gradient(120%_90%_at_60%_40%,#ffffff,#eef0f4)] sm:min-h-[320px] lg:order-2">
-            <CargoHero kind={r.is_textile_kg ? "pacas" : "cajas"} fill={0.35 + 0.1 * journeyAt(r.status)} />
-            <span className="absolute bottom-4 left-4 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-ink-2 backdrop-blur">Vista ilustrativa de la carga</span>
-          </div>
-        </section>
-      </Reveal>
-
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_300px]">
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_300px]">
         <Tabs
           className="min-w-0"
           tabs={[
@@ -250,6 +251,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
           </Reveal>
         </aside>
       </div>
-    </div>
+      </Cuerpo>
+    </>
   );
 }

@@ -50,67 +50,73 @@ export function AppShell({
 }) {
   const path = usePathname();
   return (
-    <div className="app-bg flex min-h-dvh flex-1 flex-col">
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-        <div className="glass mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-3 rounded-full pl-5 pr-2 sm:h-16">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F4F5F7]">
+      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0B0C0E]/95 text-white backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-5 sm:h-[72px] sm:px-8">
           <Link href="/app" aria-label="Inicio">
-            <Logo />
+            <Logo tone="white" />
           </Link>
-          <nav className="hidden items-center gap-1 rounded-full bg-mist/80 p-1 lg:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
             {NAV.filter((n) => !n.primary).map((n) => {
               const active = isActive(path, n.href);
               return (
-                <Link key={n.href} href={n.href} className={cx("relative flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition", active ? "text-white" : "text-ink-2 hover:text-ink")}>
-                  {active && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} />}
-                  <Icon d={n.icon} className="relative size-[18px]" />
-                  <span className="relative">{n.label}</span>
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cx("relative flex h-10 items-center px-4 text-[14px] font-semibold transition", active ? "text-white" : "text-white/55 hover:text-white")}
+                >
+                  {n.label}
+                  {active && <motion.span layoutId="nav-line" className="absolute inset-x-4 -bottom-[15px] h-[2px] rounded-full bg-[#3D6BFF]" transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} />}
                 </Link>
               );
             })}
           </nav>
           <div className="flex items-center gap-2">
             {isStaff && (
-              <Link href="/admin" className="hidden h-10 items-center rounded-full px-4 text-[13px] font-medium text-ink-2 hover:bg-mist hover:text-ink md:inline-flex">
+              <Link href="/admin" className="hidden h-10 items-center rounded-full px-4 text-[13px] font-semibold text-white/60 hover:text-white md:inline-flex">
                 Equipo
               </Link>
             )}
-            <span className="hidden max-w-[200px] items-center gap-2 rounded-full bg-mist/80 py-1 pl-1 pr-3 md:flex" title={`${orgName}${readOnly ? " · solo lectura" : ""}`}>
-              <span className="grid size-8 place-items-center rounded-full bg-ink text-[12px] font-semibold text-white">{initials(userName)}</span>
-              <span className="truncate text-[13px] font-medium">{orgName}</span>
+            <span className="hidden max-w-[200px] items-center gap-2 rounded-full bg-white/[0.07] py-1 pl-1 pr-3 md:flex" title={`${orgName}${readOnly ? " · solo lectura" : ""}`}>
+              <span className="grid size-8 place-items-center rounded-full bg-white text-[12px] font-bold text-ink">{initials(userName)}</span>
+              <span className="truncate text-[13px] font-medium text-white/80">{orgName}</span>
             </span>
             <Link
               href="/app/traer"
-              className="hidden h-10 items-center gap-2 rounded-full bg-action px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(0,64,255,0.9)] transition hover:bg-action-ink active:scale-[0.97] sm:inline-flex sm:h-12"
+              className="hidden h-11 items-center gap-2 rounded-full bg-action px-5 text-[14px] font-semibold text-white transition hover:bg-[#2D5BFF] active:scale-[0.97] sm:inline-flex"
             >
-              <Icon d="M12 5v14M5 12h14" className="size-[18px]" />
               Cotizar
+              <Icon d="M5 12h14M13 6l6 6-6 6" className="size-[18px]" />
             </Link>
-            <span className="grid size-10 place-items-center rounded-full bg-ink text-[12px] font-semibold text-white md:hidden">{initials(userName)}</span>
+            <Link href="/app/cuenta" aria-label="Cuenta" className="grid size-10 place-items-center rounded-full bg-white text-[12px] font-bold text-ink md:hidden">
+              {initials(userName)}
+            </Link>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 pb-32 lg:pb-14">{children}</main>
+      <main className="flex-1 pb-32 lg:pb-16">{children}</main>
 
       <nav
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-end rounded-[28px] bg-white/85 p-1.5 shadow-[0_0_0_1px_rgba(16,17,20,0.05),0_20px_40px_-18px_rgba(3,13,28,0.45)] backdrop-blur-2xl lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-center rounded-[24px] bg-[#0B0C0E]/95 p-1.5 text-white shadow-[0_20px_40px_-14px_rgba(3,13,28,0.6)] backdrop-blur-xl lg:hidden"
         style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))" }}
       >
         {NAV.map((n) => {
           const active = isActive(path, n.href);
           return (
-            <Link key={n.href} href={n.href} className="relative flex flex-col items-center gap-0.5 rounded-[22px] py-2 text-[11px] font-semibold">
-              {n.primary ? (
-                <span className="-mt-7 grid size-14 place-items-center rounded-full bg-action text-white shadow-[0_14px_28px_-8px_rgba(0,64,255,0.9)] ring-4 ring-white">
-                  <Icon d={n.icon} />
-                </span>
-              ) : (
-                <>
-                  {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[22px] bg-ink" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
-                  <Icon d={n.icon} className={cx("relative", active ? "text-white" : "text-ink-2")} />
-                </>
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "relative flex flex-col items-center gap-1 rounded-[18px] py-2 text-[11px] font-semibold",
+                n.primary ? "bg-action text-white" : active ? "text-white" : "text-white/50",
               )}
-              <span className={cx("relative", active && !n.primary ? "text-white" : n.primary ? "text-action" : "text-ink-2")}>{n.label}</span>
+            >
+              {active && !n.primary && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[18px] bg-white/10" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
+              <Icon d={n.icon} className="relative size-5" />
+              <span className="relative">{n.label}</span>
             </Link>
           );
         })}

@@ -20,16 +20,16 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
-    <div className="app-bg flex min-h-dvh flex-1 gap-4 lg:p-4">
-      <aside className="glass sticky top-4 hidden h-[calc(100dvh-32px)] w-[248px] shrink-0 flex-col rounded-[28px] px-3 py-5 lg:flex">
+    <div className="flex min-h-dvh flex-1 bg-[#F4F5F7]">
+      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-white/[0.06] bg-[#0B0C0E] px-3 py-5 text-white lg:flex">
         <div className="flex items-center justify-between px-3">
-          <Link href="/admin" aria-label="Centro de comando"><Logo /></Link>
-          <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white">EQUIPO</span>
+          <Link href="/admin" aria-label="Centro de comando"><Logo tone="white" /></Link>
+          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold tracking-wider text-ink">EQUIPO</span>
         </div>
         <nav className="mt-5 -mx-1 grid min-h-0 flex-1 content-start gap-3.5 overflow-y-auto px-1 pb-3 [scrollbar-width:none]">
           {SPACES.map((s) => (
             <div key={s.label}>
-              <p className="label px-3 text-ink-2/70">{s.label}</p>
+              <p className="label px-3 text-white/35">{s.label}</p>
               <div className="mt-1 grid gap-0.5">
                 {s.items.map((it) =>
                   "href" in it && it.href ? (
@@ -37,22 +37,22 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
                       key={it.label}
                       href={it.href}
                       className={cx(
-                        "group relative flex h-10 items-center gap-2.5 rounded-full px-4 text-[14px] font-medium transition-colors duration-300",
-                        active(it.href) ? "text-white" : "text-ink-2 hover:bg-white hover:text-ink",
+                        "group relative flex h-10 items-center gap-2.5 rounded-[14px] px-4 text-[14px] font-semibold transition-colors duration-300",
+                        active(it.href) ? "text-ink" : "text-white/65 hover:bg-white/[0.06] hover:text-white",
                       )}
                     >
                       {active(it.href) && (
                         <motion.span
                           layoutId="admin-rail"
-                          className="absolute inset-0 rounded-full bg-ink shadow-[0_10px_22px_-12px_rgba(16,17,20,0.7)]"
+                          className="absolute inset-0 rounded-[14px] bg-white"
                           transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                         />
                       )}
-                      <span className={cx("relative size-1.5 rounded-full", active(it.href) ? "bg-progress" : "bg-ink-2/40")} />
+                      <span className={cx("relative size-1.5 rounded-full", active(it.href) ? "bg-action" : "bg-white/30")} />
                       <span className="relative">{it.label}</span>
                     </Link>
                   ) : (
-                    <span key={it.label} className="flex h-8 items-center justify-between gap-2 rounded-full px-4 text-[13.5px] text-ink-2/45">
+                    <span key={it.label} className="flex h-8 items-center justify-between gap-2 rounded-full px-4 text-[13.5px] text-white/28">
                       <span className="flex min-w-0 items-center gap-2.5"><Icon.Lock size={13} className="shrink-0" /><span className="truncate">{it.label}</span></span>
                       <span className="shrink-0 text-[9px] font-semibold tracking-[0.12em]">PRÓXIMO</span>
                     </span>
@@ -62,25 +62,25 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
             </div>
           ))}
         </nav>
-        <div className="mt-2 flex shrink-0 items-center gap-3 rounded-[22px] bg-white px-3 py-3 shadow-[0_10px_24px_-18px_rgba(3,13,28,0.5)]">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[14px] font-semibold text-white">{name.slice(0, 1).toUpperCase()}</span>
+        <div className="mt-2 flex shrink-0 items-center gap-3 rounded-[18px] bg-white/[0.06] px-3 py-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[14px] font-bold text-ink">{name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold">{name}</p>
-            <p className="truncate text-[12px] capitalize text-ink-2">{roles.join(", ").replaceAll("_", " ")}</p>
+            <p className="truncate text-[12px] capitalize text-white/50">{roles.join(", ").replaceAll("_", " ")}</p>
           </div>
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 px-3 pt-3 lg:hidden">
-          <div className="glass flex h-14 items-center justify-between rounded-full pl-5 pr-1.5">
-            <Link href="/admin" aria-label="Centro de comando"><Logo /></Link>
-            <nav className="flex gap-1 rounded-full bg-mist/80 p-1 text-[13px] font-medium">
+        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0B0C0E]/95 text-white backdrop-blur-xl lg:hidden">
+          <div className="flex h-16 items-center justify-between px-5 pr-3">
+            <Link href="/admin" aria-label="Centro de comando"><Logo tone="white" /></Link>
+            <nav className="flex gap-1 rounded-full bg-white/[0.07] p-1 text-[13px] font-semibold">
               {[
                 { href: "/admin", label: "Mando", on: path === "/admin" },
                 { href: "/admin/solicitudes", label: "Solicitudes", on: path.startsWith("/admin/solicitudes") },
               ].map((l) => (
-                <Link key={l.href} href={l.href} className={cx("relative rounded-full px-3.5 py-2 transition-colors", l.on ? "text-white" : "text-ink-2")}>
-                  {l.on && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
+                <Link key={l.href} href={l.href} className={cx("relative rounded-full px-3.5 py-2 transition-colors", l.on ? "text-ink" : "text-white/60")}>
+                  {l.on && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-full bg-white" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
                   <span className="relative">{l.label}</span>
                 </Link>
               ))}

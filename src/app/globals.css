@@ -326,7 +326,7 @@ html.lenis, html.lenis body { height: auto; }
 .card {
   background: #fff;
   border-radius: 28px;
-  box-shadow: 0 1px 0 rgba(16, 17, 20, 0.03), 0 18px 40px -28px rgba(3, 13, 28, 0.25);
+  box-shadow: 0 0 0 1px rgba(16, 17, 20, 0.05), 0 24px 48px -30px rgba(3, 13, 28, 0.35);
 }
 .app-bg {
   background:

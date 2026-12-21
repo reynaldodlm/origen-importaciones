@@ -7,7 +7,7 @@ import { CountUp } from "@/components/motion/count-up";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Icon } from "@/components/icons";
 import { Journey } from "@/components/journey";
-import { PageHeader } from "@/components/page-header";
+import { Cuerpo, PageHeader } from "@/components/page-header";
 
 const toneBg = { action: "bg-action", review: "bg-review", pending: "bg-pending", progress: "bg-progress" } as const;
 const toneText = { action: "text-action-ink", review: "text-review-ink", pending: "text-pending-ink", progress: "text-progress-ink" } as const;
@@ -27,10 +27,26 @@ export default async function Mando() {
   const headline = moveToday > 0 ? `${moveToday} ${moveToday === 1 ? "pendiente" : "pendientes"} hoy` : "Todo al día";
 
   return (
-    <div className="mx-auto max-w-[1320px] px-3 pt-6 sm:px-6 lg:pt-6">
-      <PageHeader label={first ? `Hola, ${first} · Centro de comando` : "Centro de comando"} title={headline} />
-
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <>
+      <PageHeader
+        label={first ? `Hola, ${first} · Centro de comando` : "Centro de comando"}
+        title={headline}
+        accent={moveToday > 0 ? "Muévelos" : undefined}
+        right={
+          <dl className="flex gap-4 sm:gap-6">
+            <div className="min-w-[92px] border-l border-white/12 pl-4">
+              <dt className="text-[12px] font-medium text-white/50">Alcances, 7 días</dt>
+              <dd className="cond mt-1 text-[48px] leading-none sm:text-[60px]"><CountUp to={week} delay={0.3} /></dd>
+            </div>
+            <div className="min-w-[92px] border-l border-white/12 pl-4">
+              <dt className="text-[12px] font-medium text-white/50">Activas</dt>
+              <dd className="cond mt-1 text-[48px] leading-none sm:text-[60px]"><CountUp to={active.length} delay={0.4} /></dd>
+            </div>
+          </dl>
+        }
+      />
+      <Cuerpo>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {counts.map((c, i) => {
           const pct = Math.round((c.n / total) * 100);
           return (
@@ -43,7 +59,7 @@ export default async function Mando() {
                   </span>
                   <span className={cx("tabular rounded-full px-2 py-0.5 text-[11px] font-semibold", c.n ? "bg-mist text-ink" : "bg-mist text-ink-2/60")}>{pct}%</span>
                 </p>
-                <p className={cx("cond mt-4 text-[64px] sm:text-[80px]", c.n ? "text-ink" : "text-ink/20")}>
+                <p className={cx("cond mt-4 text-[56px] leading-none sm:text-[72px]", c.n ? "text-ink" : "text-ink/20")}>
                   <CountUp to={c.n} delay={0.2 + i * 0.1} />
                 </p>
                 <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-mist">
@@ -59,11 +75,11 @@ export default async function Mando() {
         })}
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_340px]">
+      <div className="mt-3">
         <Reveal delay={0.12}>
           <section className="card p-5 sm:p-7">
             <div className="flex items-baseline justify-between">
-              <h2 className="cond-soft text-[28px]">Mi cola</h2>
+              <h2 className="cond text-[30px] leading-[1] sm:text-[36px]">Mi cola</h2>
               <Link href="/admin/solicitudes" className="group flex items-center gap-1 text-[13px] font-medium text-action-ink">
                 Todas <Icon.Arrow size={14} className="transition group-hover:translate-x-0.5" />
               </Link>
@@ -78,7 +94,7 @@ export default async function Mando() {
                 {mine.map((r) => (
                   <StaggerItem as="li" key={r.id}>
                     <Link href={`/admin/solicitudes/${r.id}`} className="group flex items-center gap-3 py-3.5">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-mist transition duration-500 group-hover:bg-navy group-hover:text-white">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-mist transition duration-500 group-hover:bg-ink group-hover:text-white">
                         {r.is_textile_kg ? <Icon.Bale size={19} /> : <Icon.Container size={19} />}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -94,24 +110,8 @@ export default async function Mando() {
             )}
           </section>
         </Reveal>
-        <Reveal delay={0.18}>
-          <section className="relative h-full overflow-hidden rounded-[28px] bg-navy p-7 text-white">
-            <div className="pointer-events-none absolute -bottom-24 -right-20 size-72 rounded-full bg-[radial-gradient(circle,rgba(0,230,118,0.28),transparent_65%)]" />
-            <p className="label relative z-10 text-white/55">Últimos 7 días</p>
-            <p className="cond relative z-10 mt-5 text-[110px]">
-              <CountUp to={week} delay={0.4} />
-            </p>
-            <p className="relative z-10 mt-2 text-[15px] text-white/80">{week === 1 ? "alcance definido" : "alcances definidos"}</p>
-            <div className="hairline-dark relative z-10 my-6" />
-            <p className="relative z-10 flex items-baseline justify-between text-[13px] text-white/55">
-              Activas en total
-              <span className="cond text-[32px] text-white">
-                <CountUp to={active.length} delay={0.5} />
-              </span>
-            </p>
-          </section>
-        </Reveal>
       </div>
-    </div>
+      </Cuerpo>
+    </>
   );
 }

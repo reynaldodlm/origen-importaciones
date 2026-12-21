@@ -7,7 +7,7 @@ import { Reveal } from "@/components/reveal";
 import { Flag, Icon } from "@/components/icons";
 import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
-import { FilterPills, PageHeader } from "@/components/page-header";
+import { Cuerpo, FilterPills, PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Rastrear" };
 
@@ -34,30 +34,33 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
   const list = f.statuses ? all.filter((r) => f.statuses!.includes(r.status)) : all;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
+    <>
       <PageHeader
-        label="Tus envíos"
+        label="Tus envíos · de origen a tu puerta"
         title="Rastrear"
-        action={
-          <Link href="/app/traer" className="hidden h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-white transition hover:bg-navy sm:inline-flex">
+        accent={counts["te-esperan"] ? `${counts["te-esperan"]} te esperan` : undefined}
+        right={
+          <Link href="/app/traer" className="hidden h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white transition hover:bg-[#2D5BFF] sm:inline-flex">
             Nueva cotización <Icon.Arrow size={16} />
           </Link>
         }
-      />
-      <Reveal delay={0.06} className="mt-6">
-        <FilterPills
-          items={FILTERS.map((x) => ({
-            href: x.id === "todas" ? "/app/operaciones" : `/app/operaciones?filtro=${x.id}`,
-            label: x.label,
-            on: f.id === x.id,
-            count: counts[x.id],
-          }))}
-        />
-      </Reveal>
+      >
+        <div className="mt-7">
+          <FilterPills
+            items={FILTERS.map((x) => ({
+              href: x.id === "todas" ? "/app/operaciones" : `/app/operaciones?filtro=${x.id}`,
+              label: x.label,
+              on: f.id === x.id,
+              count: counts[x.id],
+            }))}
+          />
+        </div>
+      </PageHeader>
 
+      <Cuerpo>
       {list.length === 0 ? (
         <Reveal delay={0.1}>
-          <div className="card mt-6 grid items-center gap-6 overflow-hidden p-6 sm:grid-cols-[240px_1fr] sm:p-8">
+          <div className="card grid items-center gap-6 overflow-hidden p-6 sm:grid-cols-[240px_1fr] sm:p-8">
             <div className="relative aspect-square overflow-hidden rounded-[22px] bg-mist">
               <Image src="/visuales/v2/11-grua-detalle-960.webp" alt="" fill sizes="240px" className="object-cover" />
             </div>
@@ -72,7 +75,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
           </div>
         </Reveal>
       ) : (
-        <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {list.map((r, i) => {
             const draft = r.status === "borrador";
             const at = journeyAt(r.status);
@@ -134,6 +137,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
           })}
         </ul>
       )}
-    </div>
+      </Cuerpo>
+    </>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireClient, primaryOrg } from "@/lib/session";
 import { Button } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
-import { PageHeader } from "@/components/page-header";
+import { Cuerpo, PageHeader } from "@/components/page-header";
 import { Icon } from "@/components/icons";
 import { updateProfile } from "../actions";
 import { signOut } from "@/app/entrar/actions";
@@ -16,11 +16,12 @@ export default async function Cuenta() {
   const org = primaryOrg(s);
   const input = "field mt-1.5 h-12 w-full rounded-2xl bg-mist/70 px-4 text-[16px] font-normal outline-none focus:bg-white focus:shadow-[inset_0_0_0_2px_var(--color-action)]";
   return (
-    <div className="mx-auto max-w-[1280px] px-3 pt-6 sm:px-6 lg:pt-10">
-      <PageHeader label="Tú y tu equipo" title="Cuenta" />
-      <div className="mt-6 grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
+    <>
+      <PageHeader label="Tú y tu equipo" title="Cuenta" accent={org?.organizations?.name ?? undefined} compact />
+      <Cuerpo>
+      <div className="grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
       <Reveal delay={0.08}>
-        <div className="relative h-full overflow-hidden rounded-[28px] bg-navy p-6 text-white sm:p-8">
+        <div className="relative h-full overflow-hidden rounded-[28px] bg-[#0B0C0E] p-6 text-white sm:p-8">
           <div className="relative flex items-center gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-[22px] font-semibold">
               {(org?.organizations?.name ?? "?").slice(0, 1).toUpperCase()}
@@ -57,6 +58,7 @@ export default async function Cuenta() {
       <form action={signOut} className="mt-6 px-2">
         <Button variant="ghost">Cerrar sesión</Button>
       </form>
-    </div>
+      </Cuerpo>
+    </>
   );
 }

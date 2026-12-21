@@ -31,7 +31,7 @@ export function Field({
         autoComplete={autoComplete}
         required={required}
         defaultValue={defaultValue}
-        className="mt-1.5 h-12 w-full rounded-xl bg-surface px-4 text-[16px] shadow-[inset_0_0_0_1px_var(--color-line)] outline-none field"
+        className="mt-1.5 h-[52px] w-full rounded-[14px] bg-[#F4F5F7] px-4 text-[16px] outline-none transition focus:bg-white focus:shadow-[inset_0_0_0_2px_var(--color-action)] field"
       />
       {hint && <span className="mt-1 block text-[12px] text-ink-2">{hint}</span>}
     </label>
@@ -46,26 +46,26 @@ export function AuthForms({ initialMode, next }: { initialMode: "entrar" | "crea
 
   return (
     <div>
-      <h1 className="text-[32px] font-semibold tracking-[-0.03em]">
-        {mode === "entrar" ? "Qué gusto verte." : "Empecemos."}
+      <h1 className="cond text-[48px] leading-[1] sm:text-[60px]">
+        {mode === "entrar" ? "Qué gusto verte" : "Empecemos"}
       </h1>
       <p className="mt-2 text-[15px] text-ink-2">
         {mode === "entrar" ? "Entra para ver tus operaciones." : "Crea tu cuenta en un minuto."}
       </p>
 
-      <div className="mt-7 grid grid-cols-2 rounded-full bg-line-2 p-1 text-[14px]" role="tablist">
+      <div className="mt-7 grid grid-cols-2 rounded-[16px] bg-[#0B0C0E] p-1 text-[14px]" role="tablist">
         {(["entrar", "crear"] as const).map((m) => (
           <button
             key={m}
             role="tab"
             aria-selected={mode === m}
             onClick={() => setMode(m)}
-            className={cx("relative h-10 rounded-full font-medium transition", mode === m ? "text-ink" : "text-ink-2")}
+            className={cx("relative h-11 rounded-[12px] font-semibold transition", mode === m ? "text-ink" : "text-white/60")}
           >
             {mode === m && (
               <motion.span
                 layoutId="tab"
-                className="absolute inset-0 rounded-full bg-surface shadow-[0_2px_8px_-2px_rgba(3,13,28,0.15)]"
+                className="absolute inset-0 rounded-[12px] bg-white"
                 transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
               />
             )}

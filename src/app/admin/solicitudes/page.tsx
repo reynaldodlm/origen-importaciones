@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { BUCKETS, loadQueue } from "@/lib/admin-data";
 import { StatusPill, relTime, cx } from "@/components/ui";
-import { PageHeader } from "@/components/page-header";
+import { Cuerpo, PageHeader } from "@/components/page-header";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Icon } from "@/components/icons";
 
@@ -41,10 +41,38 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
   };
 
   return (
-    <div className="mx-auto max-w-[1320px] px-3 pt-6 sm:px-6 lg:pt-6">
-      <PageHeader label="Comercial" title="Solicitudes" />
+    <>
+      <PageHeader label="Comercial · todas las solicitudes" title="Solicitudes" accent={`${list.length} en vista`} right={<div className="w-full lg:w-auto">
+        <form className="relative flex gap-2" action="/admin/solicitudes">
+          <Icon.Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-ink-2" />
+          {estado && <input type="hidden" name="estado" value={estado} />}
+          {mias && <input type="hidden" name="mias" value="1" />}
+          <input name="q" defaultValue={q} placeholder="Buscar folio, producto o cliente" className="h-12 w-full rounded-[16px] bg-white pl-10 pr-4 text-[14px] text-ink outline-none focus:shadow-[inset_0_0_0_2px_var(--color-action)] lg:w-[340px]" />
+        </form>
+</div>}>
+        <div className="mt-7">
+        <div className="no-scrollbar -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1">
+          {STATUS_FILTERS.map((f) => (
+            <Link
+              key={f.id || "all"}
+              href={href({ estado: f.id, cola: undefined })}
+              className={cx("h-10 shrink-0 rounded-full px-4 text-[14px] font-semibold leading-10 transition-all duration-300", !cola && estado === f.id ? "bg-white text-ink" : "bg-white/[0.07] text-white/75 hover:bg-white/12")}
+            >
+              {f.label}
+            </Link>
+          ))}
+          <Link
+            href={href({ mias: mias ? "" : "1" })}
+            className={cx("h-10 shrink-0 rounded-full px-4 text-[14px] font-semibold leading-10 transition-all duration-300", mias ? "bg-action text-white" : "bg-white/[0.07] text-white/75 hover:bg-white/12")}
+          >
+            Solo mías
+          </Link>
+        </div>
+        </div>
+      </PageHeader>
+      <Cuerpo>
       {cola && (
-        <p className="mx-2 mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium">
           Mostrando: {cola.label}
           <Link href="/admin/solicitudes" className="grid size-5 place-items-center rounded-full text-ink-2 transition hover:bg-ink hover:text-white" aria-label="Quitar filtro">
             <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -52,33 +80,7 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
         </p>
       )}
 
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="glass flex gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]">
-          {STATUS_FILTERS.map((f) => (
-            <Link
-              key={f.id || "all"}
-              href={href({ estado: f.id, cola: undefined })}
-              className={cx("h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium leading-10 transition-all duration-300", !cola && estado === f.id ? "bg-ink text-white shadow-[0_8px_18px_-8px_rgba(16,17,20,0.6)]" : "text-ink-2 hover:bg-white hover:text-ink")}
-            >
-              {f.label}
-            </Link>
-          ))}
-          <Link
-            href={href({ mias: mias ? "" : "1" })}
-            className={cx("h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium leading-10 transition-all duration-300", mias ? "bg-action text-white shadow-[0_8px_18px_-8px_rgba(0,64,255,0.8)]" : "text-ink-2 hover:bg-white hover:text-ink")}
-          >
-            Solo mías
-          </Link>
-        </div>
-        <form className="relative flex gap-2" action="/admin/solicitudes">
-          <Icon.Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-ink-2" />
-          {estado && <input type="hidden" name="estado" value={estado} />}
-          {mias && <input type="hidden" name="mias" value="1" />}
-          <input name="q" defaultValue={q} placeholder="Buscar folio, producto o cliente" className="glass h-12 w-full rounded-full pl-10 pr-4 text-[14px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-action)] lg:w-[340px]" />
-        </form>
-      </div>
-
-      <div className="card mt-4 overflow-hidden">
+      <div className="card overflow-hidden">
         <div className="hidden grid-cols-[110px_1fr_200px_140px_120px] gap-4 border-b border-mist px-6 py-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-2 md:grid">
           <span>Folio</span><span>Producto</span><span>Cliente</span><span>Estado</span><span className="text-right">Movimiento</span>
         </div>
@@ -117,6 +119,7 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
           </Stagger>
         )}
       </div>
-    </div>
+      </Cuerpo>
+    </>
   );
 }
