@@ -6,6 +6,22 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Logo, cx } from "@/components/ui";
+import { signOut } from "@/app/entrar/actions";
+
+const ROLE_LABEL: Record<string, string> = {
+  direccion: "Dirección",
+  finanzas: "Finanzas",
+  especialista: "Especialista",
+  soporte: "Soporte",
+  admin_tecnico: "Administración técnica",
+  asesor: "Asesor comercial",
+  sourcing: "Búsqueda de proveedores",
+  compras: "Compras",
+  logistica: "Logística",
+  almacen: "Almacén",
+};
+const roleText = (roles: string[]) => roles.map((r) => ROLE_LABEL[r] ?? r.replaceAll("_", " ")).join(", ");
+
 
 const SPACES = [
   { label: "Mando", items: [{ href: "/admin", label: "Centro de comando", live: true }] },
@@ -66,15 +82,20 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[14px] font-bold text-ink">{name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold">{name}</p>
-            <p className="truncate text-[12px] capitalize text-white/50">{roles.join(", ").replaceAll("_", " ")}</p>
+            <p className="truncate text-[12px] text-white/50">{roleText(roles)}</p>
           </div>
+          <form action={signOut} className="ml-auto shrink-0">
+            <button type="submit" aria-label="Cerrar sesión" title="Cerrar sesión" className="grid size-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h11" /></svg>
+            </button>
+          </form>
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0B0C0E]/95 text-white backdrop-blur-xl lg:hidden">
-          <div className="flex h-16 items-center justify-between px-5 pr-3">
+          <div className="flex h-16 items-center gap-2 px-5 pr-3">
             <Link href="/admin" aria-label="Centro de comando"><Logo tone="white" /></Link>
-            <nav className="flex gap-1 rounded-full bg-white/[0.07] p-1 text-[13px] font-semibold">
+            <nav className="ml-auto flex gap-1 rounded-full bg-white/[0.07] p-1 text-[13px] font-semibold">
               {[
                 { href: "/admin", label: "Mando", on: path === "/admin" },
                 { href: "/admin/solicitudes", label: "Solicitudes", on: path.startsWith("/admin/solicitudes") },
@@ -85,6 +106,11 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
                 </Link>
               ))}
             </nav>
+            <form action={signOut}>
+              <button type="submit" aria-label="Cerrar sesión" className="grid size-10 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h11" /></svg>
+              </button>
+            </form>
           </div>
         </header>
         <main className="flex-1 pb-16">{children}</main>

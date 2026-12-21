@@ -25,7 +25,7 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
 
   return (
     <main className="grid min-h-dvh flex-1 bg-[#0B0C0E] lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden p-5 text-white sm:min-h-[360px] sm:p-8 lg:min-h-dvh lg:p-10">
+      <section className="relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden p-5 text-white sm:min-h-[360px] sm:p-8 lg:sticky lg:top-0 lg:h-dvh lg:min-h-0 lg:self-start lg:p-10">
         <Image src="/visuales/v2/01-puerto-shenzhen.webp" alt="" fill priority sizes="(min-width:1024px) 52vw, 100vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(11,12,14,0.95)_8%,rgba(11,12,14,0.35)_55%,rgba(11,12,14,0.55))]" />
         <Link href="/" className="relative">
@@ -33,7 +33,7 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
         </Link>
         <div className="relative">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50">China · Turquía → México</p>
-          <p className="cond mt-3 text-[clamp(44px,9vw,96px)] leading-[1]">
+          <p className="cond mt-3 text-[clamp(44px,7vw,84px)] leading-[1]">
             Lo que no sepas,
             <br />
             <span className="text-[#3D6BFF]">lo resolvemos contigo</span>

@@ -404,7 +404,7 @@ export function Wizard({
             </p>
           )}
 
-          <div className="sticky bottom-24 z-20 mt-8 flex items-center justify-between gap-3 lg:bottom-6">
+          <div className="sticky bottom-24 z-20 -mx-3 mt-8 flex items-center justify-between gap-3 rounded-[22px] bg-white/85 p-3 shadow-[0_0_0_1px_rgba(16,17,20,0.06),0_18px_40px_-24px_rgba(3,13,28,0.45)] backdrop-blur-xl lg:bottom-6">
             <Button variant="soft" onClick={() => (step === 0 ? setEntry(null) : go(step - 1))} disabled={submitting}>
               ← Atrás
             </Button>
