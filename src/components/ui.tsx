@@ -9,14 +9,12 @@ export function cx(...parts: (string | false | null | undefined)[]) {
 /** Marca provisional: cuadro azul con la ruta y ORIGEN en condensada, igual que en la portada. */
 export function Logo({ tone = "ink", className }: { tone?: "ink" | "white"; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2", tone === "white" ? "text-white" : "text-ink", className)} aria-label="ORIGEN">
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-        <rect x="1" y="1" width="22" height="22" rx="6" fill="#0040FF" />
-        <path d="M6 15.5c3.5 0 6-2.5 6.8-8" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <circle cx="13" cy="7" r="2.2" fill="#fff" />
-        <circle cx="6" cy="15.5" r="1.9" fill="#fff" />
+    <span className={cx("inline-flex items-center gap-2", tone === "white" ? "text-white" : "text-ink", className)} aria-label="Origen">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
+        <circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M1.8 11h18.4M11 1.6c-3 2.6-4.4 5.7-4.4 9.4s1.4 6.8 4.4 9.4c3-2.6 4.4-5.7 4.4-9.4S14 4.2 11 1.6z" fill="none" stroke="currentColor" strokeWidth="1.3" />
       </svg>
-      <span className="cond text-[22px] leading-none tracking-[0.02em]">ORIGEN</span>
+      <span className="text-[17px] font-semibold tracking-[-0.02em]">origen</span>
     </span>
   );
 }
@@ -72,8 +70,8 @@ type BtnProps = { variant?: "primary" | "dark" | "ghost" | "soft"; size?: "md" |
 const btnBase =
   "group/btn inline-flex select-none items-center justify-center gap-2 rounded-[16px] font-semibold tracking-[-0.005em] transition-[transform,background,box-shadow,color] duration-300 ease-[var(--ease-out-expo)] active:scale-[0.97] active:duration-150 disabled:opacity-50 disabled:pointer-events-none";
 const btnVariant = {
-  primary: "bg-action text-white hover:bg-[#2D5BFF]",
-  dark: "bg-[#0B0C0E] text-white hover:bg-[#1c1e22]",
+  primary: "bg-action text-white hover:bg-[#C94812]",
+  dark: "bg-ink text-white hover:bg-navy-2",
   ghost: "text-ink hover:bg-line-2",
   soft: "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_rgba(16,17,20,0.3)]",
 };
@@ -99,7 +97,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cx("text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-2", className)}>{children}</p>
+    <p className={cx("text-[11px] font-semibold text-ink-2", className)}>{children}</p>
   );
 }
 

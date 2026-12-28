@@ -21,7 +21,7 @@ export default async function Cuenta() {
       <Cuerpo>
       <div className="grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
       <Reveal delay={0.08}>
-        <div className="relative h-full overflow-hidden rounded-[28px] bg-[#0B0C0E] p-6 text-white sm:p-8">
+        <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8">
           <div className="relative flex items-center gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-[22px] font-semibold">
               {(org?.organizations?.name ?? "?").slice(0, 1).toUpperCase()}

@@ -1,32 +1,33 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/sora";
 
 @theme {
-  --font-sans: "Archivo Variable", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-ui: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-grotesk: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-mist: #eef0f4;
-  --color-mist-2: #e4e7ee;
+  --font-sans: "Sora Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-grotesk: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-mist: #ece8da;
+  --color-mist-2: #e3ddc8;
 
-  --color-paper: #f4f2ee;
+  --color-paper: #f3f1e4;
   --color-surface: #ffffff;
-  --color-canvas: #fafafa;
-  --color-ink: #101114;
-  --color-ink-2: #555d69;
-  --color-line: #e7e8ec;
-  --color-line-2: #f1f2f4;
-  --color-navy: #030d1c;
-  --color-navy-2: #0b1a33;
-  --color-action: #0040ff;
-  --color-action-ink: #0033cc;
-  --color-progress: #00e676;
-  --color-progress-ink: #007a3d;
-  --color-pending: #ff6500;
-  --color-pending-ink: #b34700;
-  --color-review: #ffd000;
-  --color-review-ink: #7a6200;
+  --color-canvas: #f3f1e4;
+  --color-ink: #14201e;
+  --color-ink-2: #56625f;
+  --color-line: #e3ddc8;
+  --color-line-2: #ece8da;
+  --color-navy: #14201e;
+  --color-navy-2: #22312e;
+  --color-action: #e2571b;
+  --color-action-ink: #b8430f;
+  --color-progress: #2f9e6b;
+  --color-progress-ink: #1f6b48;
+  --color-pending: #c9781e;
+  --color-pending-ink: #8a4a0c;
+  --color-review: #e9c25a;
+  --color-review-ink: #6e5512;
 
   --shadow-float: 0 1px 0 rgba(16, 17, 20, 0.04), 0 12px 32px -12px rgba(3, 13, 28, 0.18);
   --shadow-lift: 0 1px 0 rgba(16, 17, 20, 0.04), 0 24px 60px -24px rgba(3, 13, 28, 0.35);
@@ -279,39 +280,29 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- Sistema visual claro (dic 2026) ---------- */
 
-/* Titular condensado en mayúsculas, sin cursivas. */
+/* Titular ligero en Sora, como la portada: sin mayúsculas forzadas ni cursivas. */
 .cond {
   font-family: var(--font-display);
-  font-stretch: 62%;
-  font-weight: 800;
-  text-transform: uppercase;
-  line-height: 0.94;
-  letter-spacing: -0.012em;
-  font-variation-settings: "wdth" 62;
+  font-weight: 250;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
 .cond-soft {
   font-family: var(--font-display);
-  font-stretch: 75%;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  font-variation-settings: "wdth" 75;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 .label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 /* Palabra gigante de fondo, gris tenue. */
 .ghost-word {
   font-family: var(--font-display);
-  font-stretch: 62%;
-  font-variation-settings: "wdth" 62;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 200;
   line-height: 0.8;
-  color: #eef0f4;
+  color: #ece8da;
   letter-spacing: -0.02em;
   user-select: none;
 }
@@ -330,9 +321,9 @@ html.lenis, html.lenis body { height: auto; }
 }
 .app-bg {
   background:
-    radial-gradient(1200px 600px at 85% -10%, rgba(0, 64, 255, 0.07), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(0, 230, 118, 0.05), transparent 60%),
-    #eef0f4;
+    radial-gradient(1200px 600px at 85% -10%, rgba(226, 87, 27, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(167, 209, 200, 0.12), transparent 60%),
+    #f3f1e4;
 }
 .photo-dark {
   filter: saturate(0.8) contrast(1.05) brightness(0.62);

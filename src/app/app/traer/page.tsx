@@ -5,6 +5,7 @@ import { ENTRY_KINDS, type Brief, type EntryKind } from "@/lib/brief";
 import { Icon } from "@/components/icons";
 import { Wizard } from "./wizard";
 import { Cuerpo, PageHeader } from "@/components/page-header";
+import { leerPortada, traeAlgo } from "@/lib/portada";
 
 export const metadata: Metadata = { title: "Traer algo" };
 
@@ -58,14 +59,23 @@ export default async function TraerPage({ searchParams }: PageProps<"/app/traer"
   const entry = typeof sp.entrada === "string" && ENTRY_KINDS.some((k) => k.id === sp.entrada) ? (sp.entrada as EntryKind) : null;
 
   const kilo = sp.kilo === "1";
-  const origen = sp.origen === "CN" || sp.origen === "TR" ? sp.origen : "sin_definir";
+  // Lo que la persona ya contestó en la portada (qué, cuánto, desde dónde, a qué ciudad).
+  const portada = draft ? {} : leerPortada(sp);
+  const dePortada = traeAlgo(portada);
+  const origen = sp.origen === "CN" || sp.origen === "TR" ? sp.origen : (portada.origen ?? "sin_definir");
+  const initialBrief: Brief = {};
+  if (portada.producto) initialBrief.producto = portada.producto;
+  if (portada.cantidad) initialBrief.cantidad = portada.cantidad;
+  if (portada.destino) initialBrief.destino = portada.destino;
   return (
     <Wizard
       orgId={org.org_id}
       draft={draft}
-      initialEntry={draft?.entry_kind ?? entry ?? (kilo ? "se_que_quiero" : null)}
+      initialEntry={draft?.entry_kind ?? entry ?? (kilo || dePortada ? "se_que_quiero" : null)}
       initialTextile={kilo}
       initialOrigin={origen}
+      initialBrief={initialBrief}
+      dePortada={dePortada}
     />
   );
 }

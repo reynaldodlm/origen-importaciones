@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/reveal";
 import { cx } from "@/components/ui";
+import { Mundo } from "@/components/origen/mundo";
 
 /**
- * Banda oscura de arriba, igual que la portada: rótulo en mono, titular condensado
- * (la última línea puede ir en azul) y un espacio a la derecha para cifras o una ilustración.
- * El contenido de la pantalla va en <Cuerpo>, que sube y monta su tarjeta sobre la banda.
+ * Banda de arriba, como la portada: fondo crema, el mundo asomando abajo como el horizonte
+ * bajo el contenedor, titular ligero (la segunda línea en naranja) y un espacio a la derecha.
+ * El contenido de la pantalla va en <Cuerpo>, que sube y se apoya sobre el mundo.
  */
 export function PageHeader({
   label,
@@ -28,22 +29,22 @@ export function PageHeader({
   compact?: boolean;
 }) {
   return (
-    <section className={cx("grain relative isolate overflow-hidden bg-[#0B0C0E] text-white", className)}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_85%_0%,rgba(0,64,255,0.18),transparent_60%)]" aria-hidden />
+    <section className={cx("relative isolate overflow-clip bg-[#F3F1E4] text-ink", className)}>
+      <Mundo forma="horizonte" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
       <div
         className={cx(
-          "relative z-[1] mx-auto grid max-w-[1280px] gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
-          compact ? "pb-20 pt-6 sm:pb-24 sm:pt-8" : "pb-24 pt-8 sm:pb-28 sm:pt-12",
+          "relative z-[1] mx-auto grid max-w-[1280px] gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
+          compact ? "pb-32 pt-6 sm:pb-36 sm:pt-8" : "pb-36 pt-8 sm:pb-40 sm:pt-12",
         )}
       >
         <Reveal className="min-w-0">
-          {label && <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">{label}</p>}
-          <h1 className={cx("cond mt-3 break-words leading-[1]", compact ? "text-[clamp(40px,10vw,76px)]" : "text-[clamp(48px,12vw,104px)]")}>
+          {label && <p className="text-[13px] font-medium text-ink-2">{label}</p>}
+          <h1 className={cx("cond mt-2 break-words", compact ? "text-[clamp(32px,7vw,56px)]" : "text-[clamp(36px,8vw,72px)]")}>
             {title}
             {accent && (
               <>
                 <br />
-                <span className="text-[#3D6BFF]">{accent}</span>
+                <span className="text-action">{accent}</span>
               </>
             )}
           </h1>
@@ -60,7 +61,7 @@ export function PageHeader({
   );
 }
 
-/** Contenido de la pantalla: sube sobre la banda oscura como el cotizador sobre la foto de la portada. */
+/** Contenido de la pantalla: sube y se apoya sobre el mundo, como el contenedor de la portada. */
 export function Cuerpo({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx("relative z-[2] mx-auto -mt-14 max-w-[1280px] px-3 sm:-mt-16 sm:px-6", className)}>{children}</div>;
 }
@@ -69,23 +70,23 @@ export function Cuerpo({ children, className }: { children: ReactNode; className
 export function Titulo({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cx("flex items-end justify-between gap-3 px-2", className)}>
-      <h2 className="cond text-[30px] leading-[1] sm:text-[36px]">{children}</h2>
+      <h2 className="cond text-[26px] sm:text-[32px]">{children}</h2>
       {action}
     </div>
   );
 }
 
-/** Cifra grande para la banda oscura. */
+/** Cifra grande para la banda de arriba. */
 export function Cifra({ k, v, tone }: { k: string; v: ReactNode; tone?: "pending" }) {
   return (
-    <div className="min-w-[92px] border-l border-white/12 pl-4">
-      <dt className="text-[12px] font-medium text-white/50">{k}</dt>
-      <dd className={cx("cond mt-1 text-[48px] leading-none sm:text-[56px]", tone === "pending" ? "text-pending" : "text-white")}>{v}</dd>
+    <div className="min-w-[92px] border-l border-ink/15 pl-4">
+      <dt className="text-[12px] font-medium text-ink-2">{k}</dt>
+      <dd className={cx("cond mt-1 text-[44px] leading-none sm:text-[52px]", tone === "pending" ? "text-action" : "text-ink")}>{v}</dd>
     </div>
   );
 }
 
-/** Filtros como los modos del cotizador de la portada: activo en blanco, el resto en vidrio oscuro. */
+/** Filtros como China y Turquía en la portada: activo en tinta, el resto en vidrio claro. */
 export function FilterPills({ items }: { items: { href: string; label: string; on: boolean; count?: number }[] }) {
   return (
     <nav className="no-scrollbar -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1">
@@ -96,12 +97,12 @@ export function FilterPills({ items }: { items: { href: string; label: string; o
           aria-current={x.on ? "page" : undefined}
           className={cx(
             "flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition",
-            x.on ? "bg-white text-ink" : "bg-white/[0.07] text-white/75 hover:bg-white/12",
+            x.on ? "bg-ink text-white" : "bg-white/70 text-ink-2 hover:bg-white",
           )}
         >
           {x.label}
           {typeof x.count === "number" && (
-            <span className={cx("tabular rounded-full px-1.5 text-[11px]", x.on ? "bg-ink/10" : "bg-white/10")}>{x.count}</span>
+            <span className={cx("tabular rounded-full px-1.5 text-[11px]", x.on ? "bg-white/20" : "bg-ink/10")}>{x.count}</span>
           )}
         </Link>
       ))}

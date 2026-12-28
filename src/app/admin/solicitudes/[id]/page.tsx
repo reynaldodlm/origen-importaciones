@@ -49,15 +49,15 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
   return (
     <>
       <PageHeader compact label={`Solicitud ${r.code} · ${org?.name ?? "Cliente"}`} title={r.title}>
-        <Link href="/admin/solicitudes" className="group mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/60 transition hover:text-white">
+        <Link href="/admin/solicitudes" className="group mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-2 transition hover:text-ink">
           <Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Todas las solicitudes
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} /></span>
           {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink"><Icon.Bale size={14} /> Ropa por kilo</span>}
-          {org?.is_demo && <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-semibold text-white/70">DEMO</span>}
+          {org?.is_demo && <span className="rounded-full bg-ink/10 px-2 py-1 text-[11px] font-semibold text-ink-2">Demo</span>}
         </div>
-        <p className="mt-4 text-[14px] text-white/60">
+        <p className="mt-4 text-[14px] text-ink-2">
           Creada por {nameOf(r.created_by)} · enviada {fmtDate(r.submitted_at, true)} · asesor: {r.advisor_id ? nameOf(r.advisor_id) : "sin asignar"}
         </p>
       </PageHeader>
@@ -131,7 +131,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
               <ul className="mt-3 grid gap-2">
                 {(versions ?? []).map((v) => (
                   <li key={v.version} className="rounded-[22px] bg-navy p-5 text-white">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-progress">Versión {v.version} · {v.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(v.created_at, true)}</p>
+                    <p className="text-[12px] font-semibold text-progress">Versión {v.version} · {v.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(v.created_at, true)}</p>
                     <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{v.summary}</p>
                   </li>
                 ))}

@@ -40,7 +40,7 @@ export default function Pagos() {
               <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
                 Los pagos aparecen cuando apruebas una cotización. Subir un comprobante no confirma el pago: lo confirma finanzas.
               </p>
-              <Link href="/app/operaciones" className="mt-6 inline-flex h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white hover:bg-[#2D5BFF]">
+              <Link href="/app/operaciones" className="mt-6 inline-flex h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white hover:bg-[#C94812]">
                 Ver mis envíos <Icon.Arrow size={16} />
               </Link>
               <p className="mt-4 text-[11px] text-ink-2/70">Imagen ilustrativa</p>
@@ -48,7 +48,7 @@ export default function Pagos() {
           </div>
         </Reveal>
         <Reveal delay={0.16}>
-          <div className="relative h-full overflow-hidden rounded-[28px] bg-[#0B0C0E] p-6 text-white sm:p-8">
+          <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8">
             <p className="label flex items-center gap-2 text-white/55">
               <Icon.Lock size={14} /> Así funciona
             </p>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { demoEnabled, env } from "@/lib/env";
 import { DEMO_PERSONAS } from "@/lib/demo";
 import { destinoSeguro, modoDeEntrada } from "@/lib/destino";
+import { resumenDePortada } from "@/lib/portada";
 import { supabaseServer } from "@/lib/supabase/server";
 import { AuthForms } from "./forms";
 import { Marco } from "./marco";
@@ -15,6 +16,7 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
   const next = destinoSeguro(sp.siguiente);
   const error = typeof sp.error === "string" ? sp.error : undefined;
   const mode = modoDeEntrada(sp.modo, next);
+  const traido = resumenDePortada(next);
 
   if (env.configured) {
     const supabase = await supabaseServer();
@@ -40,6 +42,14 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
         </p>
       )}
 
+      {traido && (
+        <div className="mb-7 rounded-[20px] bg-[#F3F1E4] p-4">
+          <p className="text-[13px] font-medium text-ink-2">Tu solicitud te espera</p>
+          <p className="mt-1 text-[16px] leading-snug">{traido}</p>
+          <p className="mt-1 text-[13px] text-ink-2">Al entrar la encuentras con esto ya puesto.</p>
+        </div>
+      )}
+
       <AuthForms initialMode={mode} next={next} />
 
       {demoEnabled() && (
@@ -53,8 +63,9 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
             {DEMO_PERSONAS.map((p) => (
               <form key={p.id} action={signInDemo}>
                 <input type="hidden" name="persona" value={p.id} />
+                <input type="hidden" name="siguiente" value={next} />
                 <button
-                  className="group flex w-full items-center gap-3 rounded-[18px] bg-[#F4F5F7] px-4 py-3 text-left transition hover:bg-[#0B0C0E] hover:text-white"
+                  className="group flex w-full items-center gap-3 rounded-[18px] bg-[#ECE8DA] px-4 py-3 text-left transition hover:bg-ink hover:text-white"
                 >
                   <span
                     className={`grid size-9 shrink-0 place-items-center rounded-xl text-[13px] font-semibold ${

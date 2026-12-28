@@ -33,7 +33,7 @@ export function RouteVisual() {
         <defs>
           <linearGradient id="arc" x1="0" x2="1">
             <stop offset="0" stopColor="#00E676" />
-            <stop offset="1" stopColor="#0040FF" />
+            <stop offset="1" stopColor="#E2571B" />
           </linearGradient>
           <radialGradient id="glow">
             <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
@@ -82,7 +82,7 @@ export function RouteVisual() {
             style={{ transformOrigin: `${n.x}px ${n.y}px` }}
           >
             <circle cx={n.x} cy={n.y} r={22} fill="url(#glow)" opacity={0.35} />
-            <circle cx={n.x} cy={n.y} r={6} fill={n.id === "mex" ? "#00E676" : "#0040FF"} stroke="#fff" strokeWidth={2} />
+            <circle cx={n.x} cy={n.y} r={6} fill={n.id === "mex" ? "#00E676" : "#E2571B"} stroke="#fff" strokeWidth={2} />
             <text x={n.x + 12} y={n.y - 10} fill="#fff" fontSize="13" fontWeight={600}>
               {n.label}
             </text>

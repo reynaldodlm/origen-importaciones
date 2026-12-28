@@ -36,11 +36,11 @@ export default async function Mando() {
         right={
           <dl className="flex gap-4 sm:gap-6">
             <div className="min-w-[92px] border-l border-white/12 pl-4">
-              <dt className="text-[12px] font-medium text-white/50">Alcances, 7 días</dt>
+              <dt className="text-[12px] font-medium text-ink-2">Alcances, 7 días</dt>
               <dd className="cond mt-1 text-[48px] leading-none sm:text-[60px]"><CountUp to={week} delay={0.3} /></dd>
             </div>
             <div className="min-w-[92px] border-l border-white/12 pl-4">
-              <dt className="text-[12px] font-medium text-white/50">Activas</dt>
+              <dt className="text-[12px] font-medium text-ink-2">Activas</dt>
               <dd className="cond mt-1 text-[48px] leading-none sm:text-[60px]"><CountUp to={active.length} delay={0.4} /></dd>
             </div>
           </dl>

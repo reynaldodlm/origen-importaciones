@@ -56,9 +56,9 @@ export function Journey({
                   done
                     ? cx(ring, color)
                     : cur
-                      ? cx(ring, dark ? "bg-[#0B0C0E]" : "bg-white")
+                      ? cx(ring, dark ? "bg-ink" : "bg-white")
                       : dark
-                        ? "border-white/15 bg-[#0B0C0E]"
+                        ? "border-white/15 bg-ink"
                         : "border-ink/15 bg-white",
                 )}
                 style={{ width: size, height: size }}

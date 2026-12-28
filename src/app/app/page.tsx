@@ -4,7 +4,9 @@ import { clientOrgIds, primaryOrg, requireClient } from "@/lib/session";
 import { cx, relTime } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { Icon } from "@/components/icons";
-import { JOURNEY, hechas, journeyAt } from "@/lib/journey";
+import { Mundo } from "@/components/origen/mundo";
+import { Ruta } from "@/components/origen/ruta";
+import { ContenedorLado } from "@/components/muestras/contenedor-lado";
 
 type Req = { id: string; code: string; title: string; status: string; updated_at: string; is_textile_kg: boolean };
 
@@ -26,18 +28,6 @@ function enQueVa(r: Req) {
     default:
       return STATUS_COPY[r.status]?.client ?? "";
   }
-}
-
-function Progreso({ status }: { status: string }) {
-  const at = journeyAt(status);
-  const listas = hechas(status);
-  return (
-    <div className="flex gap-1" aria-label={`Paso ${at + 1} de ${JOURNEY.length}: ${JOURNEY[at]}`}>
-      {JOURNEY.map((j, i) => (
-        <span key={j} className={cx("h-1.5 flex-1 rounded-full", i < listas ? "bg-progress" : i === at ? "bg-action" : "bg-[#E6E8EC]")} />
-      ))}
-    </div>
-  );
 }
 
 export default async function Inicio({ searchParams }: PageProps<"/app">) {
@@ -67,127 +57,138 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
   const todoQs = todo ? (openPend ?? []).filter((p) => p.request_id === todo.id) : [];
   const pendientes = needsYou.length + drafts.length;
 
+  const frase =
+    list.length === 0
+      ? "Aquí vas a ver tus importaciones. Empieza diciéndonos qué quieres traer."
+      : pendientes === 0
+        ? "Todo va bien. No tienes nada pendiente."
+        : pendientes === 1
+          ? "Tienes 1 cosa pendiente."
+          : `Tienes ${pendientes} cosas pendientes.`;
+  const pregunta = todo?.status === "info_solicitada";
+
   return (
-    <div className="mx-auto max-w-[880px] px-5 pt-8 sm:px-8 sm:pt-12">
-      {sp.aviso === "sin-acceso" && (
-        <p className="mb-6 rounded-2xl bg-review/30 px-4 py-3 text-[14px] font-medium text-ink">Esa sección es solo para el equipo interno.</p>
-      )}
-
-      <Reveal>
-        <p className="text-[15px] text-ink-2">{org?.organizations?.name ?? "Tu cuenta"}</p>
-        <h1 className="mt-1 text-[34px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[44px]">Hola{first ? `, ${first}` : ""}.</h1>
-        <p className="mt-2 text-[17px] text-ink-2">
-          {list.length === 0
-            ? "Aquí vas a ver tus importaciones. Empieza diciéndonos qué quieres traer."
-            : pendientes === 0
-              ? "Todo va bien. No tienes nada pendiente."
-              : pendientes === 1
-                ? "Tienes 1 cosa pendiente."
-                : `Tienes ${pendientes} cosas pendientes.`}
-        </p>
-      </Reveal>
-
-      {/* Lo que espera al cliente, o el primer paso si aún no tiene nada. */}
-      {todo ? (
-        <Reveal delay={0.08}>
-          <section
-            className={cx(
-              "mt-8 rounded-[24px] border p-6 sm:p-8",
-              todo.status === "info_solicitada" ? "border-pending/30 bg-[#FFF6F0]" : "border-[#E6E8EC] bg-white",
-            )}
-          >
-            <p className={cx("text-[14px] font-semibold", todo.status === "info_solicitada" ? "text-pending-ink" : "text-ink-2")}>
-              {todo.status === "info_solicitada" ? "Tu asesor necesita una respuesta" : "Tienes una solicitud sin enviar"}
+    <>
+      {/* Arriba, como la portada: el mundo asoma como horizonte bajo el saludo. */}
+      <section className="relative isolate overflow-clip">
+        <Mundo forma="horizonte" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
+        <div className="mx-auto max-w-[880px] px-5 pb-40 pt-8 sm:px-8 sm:pb-44 sm:pt-12">
+          {sp.aviso === "sin-acceso" && (
+            <p className="mb-6 rounded-2xl bg-review/30 px-4 py-3 text-[14px] font-medium text-ink">Esa sección es solo para el equipo interno.</p>
+          )}
+          <Reveal>
+            <p className="text-[14px] font-medium text-ink-2">{org?.organizations?.name ?? "Tu cuenta"}</p>
+            <h1 className="cond mt-1 text-[clamp(44px,11vw,76px)]">Hola{first ? `, ${first}` : ""}.</h1>
+            <p className="mt-3 flex items-center gap-2 text-[17px] text-ink">
+              {pendientes > 0 && <span className="size-2 shrink-0 rounded-full bg-action" aria-hidden />}
+              {frase}
             </p>
-            <h2 className="mt-2 text-[24px] font-bold leading-tight sm:text-[28px]">{todo.title}</h2>
-            {todoQs.length > 0 ? (
-              <ul className="mt-4 grid gap-2">
-                {todoQs.slice(0, 2).map((q) => (
-                  <li key={q.id} className="rounded-2xl bg-white px-4 py-3 text-[16px] leading-snug">
-                    “{q.question}”
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-[16px] text-ink-2">{enQueVa(todo)}</p>
-            )}
-            <Link
-              href={hrefFor(todo)}
-              className={cx(
-                "mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-6 text-[16px] font-semibold text-white transition active:scale-[0.98] sm:w-auto",
-                todo.status === "info_solicitada" ? "bg-pending hover:bg-pending-ink" : "bg-action hover:bg-[#2D5BFF]",
+          </Reveal>
+        </div>
+      </section>
+
+      <div className="relative z-[1] mx-auto -mt-28 max-w-[880px] px-3 sm:-mt-32 sm:px-6">
+        {/* Lo que espera al cliente, o el primer paso si aún no tiene nada. Un solo botón principal. */}
+        {todo ? (
+          <Reveal delay={0.08}>
+            <section className="rounded-[28px] bg-white p-6 shadow-[0_30px_60px_-34px_rgba(20,32,30,0.45)] sm:p-8">
+              <p className={cx("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold", pregunta ? "bg-action/10 text-action-ink" : "bg-[#ECE8DA] text-ink-2")}>
+                {pregunta ? "Tu asesor necesita una respuesta" : "Tienes una solicitud sin enviar"}
+              </p>
+              <h2 className="cond-soft mt-3 text-[26px] leading-tight sm:text-[32px]">{todo.title}</h2>
+              {todoQs.length > 0 ? (
+                <ul className="mt-4 grid gap-2">
+                  {todoQs.slice(0, 2).map((q) => (
+                    <li key={q.id} className="rounded-2xl bg-[#F3F1E4] px-4 py-3 text-[16px] leading-snug">
+                      “{q.question}”
+                    </li>
+                  ))}
+                  {todoQs.length > 2 && <li className="px-1 text-[14px] text-ink-2">y {todoQs.length - 2} más</li>}
+                </ul>
+              ) : (
+                <p className="mt-2 text-[16px] text-ink-2">{enQueVa(todo)}</p>
               )}
-            >
-              {todo.status === "info_solicitada" ? "Responder" : "Terminar y enviar"}
-              <Icon.Arrow size={18} />
-            </Link>
-          </section>
-        </Reveal>
-      ) : list.length === 0 ? (
-        <Reveal delay={0.08}>
-          <section className="mt-8 rounded-[24px] border border-[#E6E8EC] bg-white p-6 sm:p-8">
-            <h2 className="text-[24px] font-bold leading-tight sm:text-[28px]">¿Qué quieres traer?</h2>
-            <p className="mt-2 text-[16px] text-ink-2">Cuéntanos con tus palabras. Te toma unos minutos y un asesor te responde.</p>
+              <Link
+                href={hrefFor(todo)}
+                className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:w-auto"
+              >
+                {pregunta ? "Responder" : "Terminar y enviar"}
+                <Icon.Arrow size={18} />
+              </Link>
+            </section>
+          </Reveal>
+        ) : list.length === 0 ? (
+          <Reveal delay={0.08}>
+            <section className="overflow-hidden rounded-[28px] bg-white shadow-[0_30px_60px_-34px_rgba(20,32,30,0.45)]">
+              <div className="bg-[linear-gradient(to_bottom,#F3F1E4,#fff)] px-6 pt-8 sm:px-10">
+                <div className="mx-auto max-w-[520px] translate-y-2">
+                  <ContenedorLado abierto={false} cajas={0} />
+                </div>
+              </div>
+              <div className="p-6 sm:p-10 sm:pt-8">
+                <h2 className="cond-soft text-[28px] leading-tight sm:text-[36px]">¿Qué quieres traer?</h2>
+                <p className="mt-2 max-w-[46ch] text-[16px] text-ink-2">Cuéntanos con tus palabras. Lo que no sepas, lo resolvemos contigo.</p>
+                <Link
+                  href="/app/traer"
+                  className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:w-auto"
+                >
+                  Cotizar mi importación
+                  <Icon.Arrow size={18} />
+                </Link>
+                <p className="mt-4 text-[12px] text-ink-2">Ilustración</p>
+              </div>
+            </section>
+          </Reveal>
+        ) : null}
+
+        {list.length > 0 && (
+          <section className={cx(todo ? "mt-12" : "mt-0")}>
+            <div className={cx("flex items-baseline justify-between gap-3 px-2", !todo && "rounded-t-[28px] pt-2")}>
+              <h2 className="cond-soft text-[22px]">Tus importaciones</h2>
+              <Link href="/app/operaciones" className="inline-flex h-11 items-center text-[15px] font-semibold text-action-ink">
+                Ver todas
+              </Link>
+            </div>
+            <ul className="mt-2 grid gap-3">
+              {list.slice(0, 6).map((r, i) => (
+                <li key={r.id}>
+                  <Reveal delay={i * 0.04}>
+                    <Link
+                      href={hrefFor(r)}
+                      className="group flex items-center gap-4 rounded-[22px] bg-white p-4 shadow-[0_0_0_1px_#E3DDC8] transition hover:shadow-[0_0_0_1px_#E2571B66,0_18px_40px_-28px_rgba(20,32,30,0.5)] sm:p-5"
+                    >
+                      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#ECE8DA] text-ink">
+                        {r.is_textile_kg ? <Icon.Bale size={22} /> : <Icon.Container size={22} />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[17px] font-semibold">{r.title}</span>
+                        <span className={cx("block text-[14px]", r.status === "info_solicitada" ? "font-medium text-action-ink" : "text-ink-2")}>{enQueVa(r)}</span>
+                        {r.status !== "borrador" && (
+                          <span className="mt-3 block max-w-[380px]">
+                            <Ruta status={r.status} />
+                          </span>
+                        )}
+                      </span>
+                      <span className="hidden shrink-0 text-right text-[13px] text-ink-2 sm:block">{relTime(r.updated_at)}</span>
+                      <Icon.Arrow size={18} className="shrink-0 text-ink-2 transition group-hover:translate-x-1 group-hover:text-action" />
+                    </Link>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
             <Link
               href="/app/traer"
-              className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-6 text-[16px] font-semibold text-white transition hover:bg-[#2D5BFF] active:scale-[0.98] sm:w-auto"
+              className="mt-4 flex h-14 items-center justify-center gap-2 rounded-[22px] border border-dashed border-[#CFC7AE] text-[16px] font-semibold text-action-ink transition hover:border-action hover:bg-white"
             >
-              Cotizar mi importación
-              <Icon.Arrow size={18} />
+              + Cotizar otra importación
             </Link>
           </section>
-        </Reveal>
-      ) : null}
+        )}
 
-      {list.length > 0 && (
-        <section className="mt-12">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[20px] font-bold">Tus importaciones</h2>
-            <Link href="/app/operaciones" className="text-[15px] font-semibold text-action">
-              Ver todas
-            </Link>
-          </div>
-          <ul className="mt-4 grid gap-3">
-            {list.slice(0, 6).map((r, i) => (
-              <li key={r.id}>
-                <Reveal delay={i * 0.04}>
-                  <Link
-                    href={hrefFor(r)}
-                    className="group flex items-center gap-4 rounded-[20px] border border-[#E6E8EC] bg-white p-4 transition hover:border-action/40 sm:p-5"
-                  >
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#F1F3F6] text-ink">
-                      {r.is_textile_kg ? <Icon.Bale size={22} /> : <Icon.Container size={22} />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[17px] font-semibold">{r.title}</span>
-                      <span className={cx("block text-[14px]", r.status === "info_solicitada" ? "font-medium text-pending-ink" : "text-ink-2")}>
-                        {enQueVa(r)}
-                      </span>
-                      {r.status !== "borrador" && (
-                        <span className="mt-3 block max-w-[360px]">
-                          <Progreso status={r.status} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="hidden shrink-0 text-right text-[13px] text-ink-2 sm:block">{relTime(r.updated_at)}</span>
-                    <Icon.Arrow size={18} className="shrink-0 text-ink-2 transition group-hover:translate-x-1 group-hover:text-action" />
-                  </Link>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/app/traer"
-            className="mt-4 flex h-14 items-center justify-center gap-2 rounded-[20px] border border-dashed border-[#CDD2DA] text-[16px] font-semibold text-action transition hover:border-action hover:bg-action/5"
-          >
-            Cotizar otra importación
-          </Link>
-        </section>
-      )}
-
-      {!org && (
-        <p className="mt-8 rounded-2xl bg-pending/12 p-4 text-[14px] text-pending-ink">Tu cuenta aún no pertenece a ninguna organización. Escríbenos para activarla.</p>
-      )}
-    </div>
+        {!org && (
+          <p className="mt-8 rounded-2xl bg-pending/12 p-4 text-[14px] text-pending-ink">Tu cuenta aún no pertenece a ninguna organización. Escríbenos para activarla.</p>
+        )}
+      </div>
+    </>
   );
 }

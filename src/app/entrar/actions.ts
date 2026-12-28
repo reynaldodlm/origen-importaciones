@@ -99,7 +99,7 @@ export async function signInDemo(form: FormData) {
     password: process.env.DEMO_PASSWORD!,
   });
   if (error) redirect("/entrar?error=demo");
-  redirect(persona.area === "admin" ? "/admin" : "/app");
+  redirect(persona.area === "admin" ? "/admin" : destinoSeguro(form.get("siguiente")));
 }
 
 export async function signOut() {

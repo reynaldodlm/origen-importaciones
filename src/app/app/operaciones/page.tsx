@@ -40,7 +40,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
         title="Rastrear"
         accent={counts["te-esperan"] ? `${counts["te-esperan"]} te esperan` : undefined}
         right={
-          <Link href="/app/traer" className="hidden h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white transition hover:bg-[#2D5BFF] sm:inline-flex">
+          <Link href="/app/traer" className="hidden h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white transition hover:bg-[#C94812] sm:inline-flex">
             Nueva cotización <Icon.Arrow size={16} />
           </Link>
         }

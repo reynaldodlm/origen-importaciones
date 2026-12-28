@@ -11,7 +11,7 @@ function Base({ size = 24, accent: _accent, children, ...rest }: P & { children:
     </svg>
   );
 }
-const A = "#0040FF";
+const A = "#E2571B";
 
 export const Icon = {
   Target: (p: P) => (

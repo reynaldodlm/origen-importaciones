@@ -8,7 +8,7 @@ import { Logo, cx } from "@/components/ui";
 
 const NAV = [
   { href: "/app", label: "Inicio", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { href: "/app/operaciones", label: "Rastrear", icon: "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
+  { href: "/app/operaciones", label: "Pedidos", icon: "M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9" },
   { href: "/app/traer", label: "Cotizar", icon: "M12 5v14M5 12h14", primary: true },
   { href: "/app/pagos", label: "Pagos", icon: "M3 7h18v10H3zM3 11h18" },
   { href: "/app/cuenta", label: "Cuenta", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0" },
@@ -50,8 +50,8 @@ export function AppShell({
 }) {
   const path = usePathname();
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7F8FA]">
-      <header className="sticky top-0 z-30 border-b border-[#E6E8EC] bg-white/95 text-ink backdrop-blur-xl">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F3F1E4]">
+      <header className="sticky top-0 z-30 border-b border-[#E3DDC8]/70 bg-[#F3F1E4]/85 text-ink backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-5 sm:h-[72px] sm:px-8">
           <Link href="/app" aria-label="Inicio">
             <Logo />
@@ -78,13 +78,13 @@ export function AppShell({
                 Equipo
               </Link>
             )}
-            <span className="hidden max-w-[200px] items-center gap-2 rounded-full bg-[#F1F3F6] py-1 pl-1 pr-3 md:flex" title={`${orgName}${readOnly ? " · solo lectura" : ""}`}>
+            <span className="hidden max-w-[200px] items-center gap-2 rounded-full bg-[#ECE8DA] py-1 pl-1 pr-3 md:flex" title={`${orgName}${readOnly ? " · solo lectura" : ""}`}>
               <span className="grid size-8 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">{initials(userName)}</span>
               <span className="truncate text-[13px] font-medium text-ink">{orgName}</span>
             </span>
             <Link
               href="/app/traer"
-              className="hidden h-11 items-center gap-2 rounded-full bg-action px-5 text-[14px] font-semibold text-white transition hover:bg-[#2D5BFF] active:scale-[0.97] sm:inline-flex"
+              className="hidden h-11 items-center gap-2 rounded-full bg-action px-5 text-[14px] font-semibold text-white transition hover:bg-[#C94812] active:scale-[0.97] sm:inline-flex"
             >
               Cotizar
               <Icon d="M5 12h14M13 6l6 6-6 6" className="size-[18px]" />
@@ -99,7 +99,7 @@ export function AppShell({
       <main className="flex-1 pb-32 lg:pb-16">{children}</main>
 
       <nav
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-center rounded-[24px] border border-[#E6E8EC] bg-white/95 p-1.5 text-ink shadow-[0_16px_36px_-16px_rgba(3,13,28,0.35)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-center rounded-[24px] border border-[#E3DDC8] bg-white/95 p-1.5 text-ink shadow-[0_16px_36px_-16px_rgba(3,13,28,0.35)] backdrop-blur-xl lg:hidden"
         style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))" }}
       >
         {NAV.map((n) => {
@@ -114,7 +114,7 @@ export function AppShell({
                 n.primary ? "bg-action text-white" : active ? "text-ink" : "text-ink-2",
               )}
             >
-              {active && !n.primary && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[18px] bg-[#F1F3F6]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
+              {active && !n.primary && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[18px] bg-[#ECE8DA]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
               <Icon d={n.icon} className="relative size-5" />
               <span className="relative">{n.label}</span>
             </Link>

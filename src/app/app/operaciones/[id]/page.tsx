@@ -74,7 +74,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
         <section className="navy-lux grain relative overflow-hidden rounded-[28px] p-6 text-white sm:p-8">
           <div className="blueprint-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden />
           <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(0,230,118,0.35),transparent_65%)]" />
-          <p className="relative flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-progress">
+          <p className="relative flex items-center gap-2 text-[11px] font-semibold text-progress">
             <Icon.Check size={14} /> Alcance definido · versión {latest.version}
           </p>
           <p className="relative mt-4 whitespace-pre-line text-[17px] leading-relaxed">{latest.summary}</p>
@@ -95,7 +95,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
               const q = yours.find((y) => y.field_key === f.key);
               return (
                 <div key={f.key} className="min-w-0">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-2">{f.label}</dt>
+                  <dt className="text-[11px] font-semibold text-ink-2">{f.label}</dt>
                   <dd className={cx("mt-1 break-words text-[15px]", v ? "font-medium" : "text-ink-2")}>
                     {v ?? (q ? (q.status === "abierto" ? (
                       <span className="inline-flex items-center gap-1.5 text-review-ink"><span className="size-1.5 rounded-full bg-review" /> Lo vemos con tu asesor</span>
@@ -159,14 +159,14 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
             </span>
           )}
         </div>
-        <p className="mt-4 max-w-[52ch] text-[15px] text-white/65">{STATUS_COPY[r.status]?.client}</p>
+        <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{STATUS_COPY[r.status]?.client}</p>
         <div className="mt-6 flex max-w-[520px] items-center gap-3 text-[14px]">
           <span className="flex items-center gap-2 font-semibold">
             {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-white/20" />}
             {origen}
           </span>
           <span className="relative h-px flex-1 bg-[repeating-linear-gradient(90deg,#fff_0_4px,transparent_4px_8px)] opacity-40">
-            <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-[#3D6BFF]" />
+            <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-[#F38A50]" />
           </span>
           <span className="flex items-center gap-2 font-semibold">
             <Flag c="MX" size={20} /> México

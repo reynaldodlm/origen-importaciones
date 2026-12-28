@@ -44,17 +44,21 @@ export function Wizard({
   initialEntry,
   initialTextile = false,
   initialOrigin = "sin_definir",
+  initialBrief,
+  dePortada = false,
 }: {
   orgId: string;
   draft: Draft;
   initialEntry: EntryKind | null;
   initialTextile?: boolean;
   initialOrigin?: "CN" | "TR" | "sin_definir";
+  initialBrief?: Brief;
+  dePortada?: boolean;
 }) {
   const router = useRouter();
   const [entry, setEntry] = useState<EntryKind | null>(initialEntry);
   const [id, setId] = useState<string | null>(draft?.id ?? null);
-  const [brief, setBrief] = useState<Brief>(draft?.brief ?? {});
+  const [brief, setBrief] = useState<Brief>(draft?.brief ?? initialBrief ?? {});
   const [unknown, setUnknown] = useState<string[]>(draft?.unknown_fields ?? []);
   const [textile, setTextile] = useState(draft?.is_textile_kg ?? initialTextile);
   const [origin, setOrigin] = useState<"CN" | "TR" | "sin_definir">(draft?.origin_country ?? initialOrigin);
@@ -150,7 +154,7 @@ export function Wizard({
     return (
       <>
         <PageHeader label="Cotizar · China y Turquía a México" title="¿Cómo quieres" accent="empezar?">
-          <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-white/65">
+          <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-ink-2">
             Elige lo que más se parece a tu caso. Lo que no sepas lo marcas como &ldquo;no lo sé&rdquo; y lo resolvemos contigo.
           </p>
         </PageHeader>
@@ -166,7 +170,7 @@ export function Wizard({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.15 + i * 0.07, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                     onClick={() => setEntry(k.id)}
-                    className="group relative flex w-full items-center gap-4 rounded-[20px] bg-[#F4F5F7] px-4 py-4 text-left transition duration-300 hover:bg-[#0B0C0E] hover:text-white sm:gap-5 sm:px-5 sm:py-5"
+                    className="group relative flex w-full items-center gap-4 rounded-[20px] bg-[#ECE8DA] px-4 py-4 text-left transition duration-300 hover:bg-ink hover:text-white sm:gap-5 sm:px-5 sm:py-5"
                   >
                     <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-white text-ink transition duration-300 group-hover:bg-action group-hover:text-white">
                       <I size={24} />
@@ -214,15 +218,15 @@ export function Wizard({
         <div className="mt-6 grid max-w-[640px] grid-cols-4 gap-1.5">
           {STEPS.map((st, i) => (
             <button key={st} onClick={() => go(i)} className="text-left" aria-current={i === step ? "step" : undefined}>
-              <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/15">
+              <span className="relative block h-[3px] overflow-hidden rounded-full bg-ink/12">
                 <motion.span
-                  className="absolute inset-y-0 left-0 rounded-full bg-[#3D6BFF]"
+                  className="absolute inset-y-0 left-0 rounded-full bg-action"
                   initial={false}
                   animate={{ width: i < step ? "100%" : i === step ? "50%" : "0%" }}
                   transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 />
               </span>
-              <span className={cx("mt-2 block text-[12px] font-semibold", i === step ? "text-white" : "text-white/45")}>{st}</span>
+              <span className={cx("mt-2 block text-[12px] font-semibold", i === step ? "text-ink" : "text-ink-2")}>{st}</span>
             </button>
           ))}
         </div>
@@ -243,6 +247,16 @@ export function Wizard({
               {step === 0 && (
                 <section className="grid gap-6">
                   <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">¿Qué quieres traer?</h2>
+                  {dePortada && step === 0 && (
+                    <p className="flex items-start gap-3 rounded-2xl bg-[#F3F1E4] px-4 py-3 text-[15px] leading-snug text-ink">
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-action" aria-hidden />
+                      <span>
+                        Ya pusimos lo que contestaste en la portada
+                        {origin !== "sin_definir" ? `, desde ${origin === "CN" ? "China" : "Turquía"}` : ""}
+                        {brief.destino ? ` hasta ${brief.destino}` : ""}. Cámbialo si quieres y sigue.
+                      </span>
+                    </p>
+                  )}
                   <label className="block">
                     <span className="sr-only">Producto</span>
                     <textarea
@@ -308,7 +322,7 @@ export function Wizard({
                   <TextField k="normas" value={brief.normas} onChange={(v) => set("normas", v)} unknown={unknown.includes("normas")} onUnknown={() => toggleUnknown("normas")} placeholder="Si sabes de alguna norma o etiqueta que deba cumplir" />
                   {textile && (
                     <div className="grid gap-6 rounded-[1.5rem] bg-navy p-5 text-white sm:p-6">
-                      <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-white/60"><Icon.Bale size={16} /> Lote por kilo</p>
+                      <p className="flex items-center gap-2 text-[13px] font-semibold text-white/60"><Icon.Bale size={16} /> Lote por kilo</p>
                       <ChipField
                         dark
                         k="textil_tipo"
@@ -624,7 +638,7 @@ function ClarityRing({ percent }: { percent: number }) {
         />
         <defs>
           <linearGradient id="cg" x1="0" x2="1">
-            <stop offset="0" stopColor="#0040FF" />
+            <stop offset="0" stopColor="#E2571B" />
             <stop offset="1" stopColor="#00E676" />
           </linearGradient>
         </defs>

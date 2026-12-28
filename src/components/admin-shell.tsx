@@ -36,7 +36,7 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
-    <div className="flex min-h-dvh flex-1 bg-[#F4F5F7]">
+    <div className="flex min-h-dvh flex-1 bg-[#ECE8DA]">
       <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-white/[0.06] bg-[#0B0C0E] px-3 py-5 text-white lg:flex">
         <div className="flex items-center justify-between px-3">
           <Link href="/admin" aria-label="Centro de comando"><Logo tone="white" /></Link>
