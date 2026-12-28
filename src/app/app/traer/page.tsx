@@ -61,7 +61,7 @@ export default async function TraerPage({ searchParams }: PageProps<"/app/traer"
   const kilo = sp.kilo === "1";
   // Lo que la persona ya contestó en la portada (qué, cuánto, desde dónde, a qué ciudad).
   const portada = draft ? {} : leerPortada(sp);
-  const dePortada = traeAlgo(portada);
+  const dePortada = traeAlgo(portada) || (Boolean(draft) && sp.portada === "1");
   const origen = sp.origen === "CN" || sp.origen === "TR" ? sp.origen : (portada.origen ?? "sin_definir");
   const initialBrief: Brief = {};
   if (portada.producto) initialBrief.producto = portada.producto;

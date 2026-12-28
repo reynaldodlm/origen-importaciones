@@ -94,7 +94,7 @@ export function Wizard({
         creating.current = false;
         if (r.ok && r.data) {
           setId(r.data);
-          window.history.replaceState(null, "", `/app/traer?id=${r.data}`);
+          window.history.replaceState(null, "", `/app/traer?id=${r.data}${dePortada ? "&portada=1" : ""}`);
         } else {
           setSave("error");
           setError(r.ok ? null : r.error);
