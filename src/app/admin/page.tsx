@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
-import { BUCKETS, loadQueue, cutoff } from "@/lib/admin-data";
+import { loadQueue, cutoff } from "@/lib/admin-data";
+import { BUCKETS, tocaAlEquipo } from "@/lib/colas";
 import { StatusPill, relTime, cx } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { CountUp } from "@/components/motion/count-up";
@@ -23,7 +24,7 @@ export default async function Mando() {
   const mine = active.filter((r) => r.advisor_id === s.uid && r.status !== "alcance_definido").slice(0, 8);
   const first = (s.profile?.full_name ?? "").split(" ")[0];
 
-  const moveToday = counts[0].n + counts[1].n;
+  const moveToday = active.filter(tocaAlEquipo).length;
   const headline = moveToday > 0 ? `${moveToday} ${moveToday === 1 ? "pendiente" : "pendientes"} hoy` : "Todo al día";
 
   return (
@@ -31,7 +32,7 @@ export default async function Mando() {
       <PageHeader
         label={first ? `Hola, ${first} · Centro de comando` : "Centro de comando"}
         title={headline}
-        accent={moveToday > 0 ? "Muévelos" : undefined}
+        accent={moveToday > 1 ? "Muévelos" : moveToday === 1 ? "Muévelo" : undefined}
         right={
           <dl className="flex gap-4 sm:gap-6">
             <div className="min-w-[92px] border-l border-white/12 pl-4">

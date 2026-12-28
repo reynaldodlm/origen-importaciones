@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
-import { BUCKETS, loadQueue } from "@/lib/admin-data";
+import { loadQueue } from "@/lib/admin-data";
+import { BUCKETS } from "@/lib/colas";
 import { StatusPill, relTime, cx } from "@/components/ui";
 import { Cuerpo, PageHeader } from "@/components/page-header";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";

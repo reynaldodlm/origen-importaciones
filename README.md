@@ -38,10 +38,35 @@ La app no usa la llave `service_role` en ningún lado.
 ## Pruebas
 
 ```bash
-npm test                 # reglas del brief (vitest)
+npm test                 # reglas del brief, colas de Mando, destino al entrar, mensajes y números (vitest)
 npm run build            # compila y revisa tipos
 ```
 
 `supabase/tests/permisos.sql` corre 31 pruebas de permisos suplantando usuarios demo
 (cliente A contra cliente B, lector, asesor, dirección, visitante sin sesión, archivos privados)
-y deshace todo al final. Se regenera con `python3 supabase/tests/generar_permisos.py supabase/tests/permisos.sql`.
+y deshace todo al final. Cada rechazo debe fallar por su propio motivo, no por cualquier error.
+Se regenera con `python3 supabase/tests/generar_permisos.py supabase/tests/permisos.sql`.
+
+Para correrlas sin tocar la base real, con un PostgreSQL local y desechable:
+
+```bash
+PGHOST=/ruta/al/socket PGUSER=postgres supabase/tests/local/correr.sh
+```
+
+`supabase/tests/visibilidad.sql` prueba quién ve cada solicitud y que avance cuando el cliente contesta.
+Sirve en local y en la base real: termina siempre con un error a propósito ("RESULTADOS …"), así no guarda nada.
+
+`supabase/reversas/` deshace una migración ya aplicada. Se corre a mano y solo si hace falta.
+
+## Propuestas sin aplicar
+
+`supabase/propuestas/` guarda cambios de base escritos y probados en local que **no están aplicados**.
+Están fuera de `supabase/migrations` a propósito. Al aprobarse, se mueven ahí con su fecha.
+
+Van en orden de nombre, y cada una supone la anterior:
+
+1. `20261228_auditoria.sql`: cancelar y reabrir, respuestas a "no lo sé", reasignar y validar archivos. Lo de quién ve cada solicitud y la solicitud atorada ya se aplicó aparte, en `20261228223418_solicitud_y_visibilidad.sql`.
+2. `20261229_cotizar_sin_cuenta.sql`: cotizar sin cuenta, en una tabla aparte.
+3. `20261230_despues_del_alcance.sql`: proveedores, cotización, pago, avance y avisos.
+
+Al aplicarlas se mueven a `supabase/migrations/`.

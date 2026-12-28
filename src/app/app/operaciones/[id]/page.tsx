@@ -111,10 +111,10 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       <section>
         <h2 className="cond-soft text-[26px]">Lo que viene</h2>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {["Diagnóstico", "Proveedores", "Muestras", "Cotización", "Pagos", "Envío"].map((t, i) => (
+          {JOURNEY.slice(journeyAt(r.status) + 1).map((t) => (
             <li key={t} className="flex items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-3.5 text-[14px] text-ink-2">
               <Icon.Lock size={18} className="shrink-0" />
-              <span className="figure text-[11px] opacity-60">0{i + 2}</span>
+              <span className="figure text-[11px] opacity-60">0{JOURNEY.indexOf(t) + 1}</span>
               {t}
             </li>
           ))}

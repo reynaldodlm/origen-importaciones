@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Button, cx } from "@/components/ui";
-import { signIn, signUp, type AuthState } from "./actions";
+import { pedirEnlace, guardarContrasena, signIn, signUp, type AuthState } from "./actions";
 
 export function Field({
   label,
@@ -90,9 +91,13 @@ export function AuthForms({ initialMode, next }: { initialMode: "entrar" | "crea
               <Button size="lg" disabled={loginPending} className="mt-2 w-full">
                 {loginPending ? "Entrando…" : "Entrar"}
               </Button>
+              <Link href="/entrar/recuperar" className="justify-self-center py-2 text-[14px] font-medium text-ink-2 underline underline-offset-4 hover:text-ink">
+                Olvidé mi contraseña
+              </Link>
             </form>
           ) : (
             <form action={signupAction} className="mt-6 grid gap-4">
+              <input type="hidden" name="siguiente" value={next} />
               <Field label="Tu nombre" name="full_name" autoComplete="name" required />
               <Field
                 label="Empresa (opcional)"
@@ -117,6 +122,14 @@ export function AuthForms({ initialMode, next }: { initialMode: "entrar" | "crea
         </motion.div>
       </AnimatePresence>
 
+      <Aviso state={state} />
+    </div>
+  );
+}
+
+function Aviso({ state }: { state: AuthState }) {
+  return (
+    <>
       {state?.error && (
         <p role="alert" className="mt-4 rounded-xl bg-pending/12 px-4 py-3 text-[14px] text-pending-ink">
           {state.error}
@@ -127,6 +140,43 @@ export function AuthForms({ initialMode, next }: { initialMode: "entrar" | "crea
           {state.info}
         </p>
       )}
+    </>
+  );
+}
+
+export function PedirEnlace() {
+  const [state, action, pending] = useActionState<AuthState, FormData>(pedirEnlace, undefined);
+  return (
+    <div>
+      <h1 className="cond text-[48px] leading-[1] sm:text-[60px]">Recupera tu acceso</h1>
+      <p className="mt-2 text-[15px] text-ink-2">Te mandamos un enlace para elegir otra contraseña.</p>
+      <form action={action} className="mt-6 grid gap-4">
+        <Field label="Correo" name="email" type="email" autoComplete="email" required />
+        <Button size="lg" disabled={pending} className="mt-2 w-full">
+          {pending ? "Enviando…" : "Enviar enlace"}
+        </Button>
+        <Link href="/entrar?modo=entrar" className="justify-self-center py-2 text-[14px] font-medium text-ink-2 underline underline-offset-4 hover:text-ink">
+          Volver a entrar
+        </Link>
+      </form>
+      <Aviso state={state} />
+    </div>
+  );
+}
+
+export function NuevaContrasena() {
+  const [state, action, pending] = useActionState<AuthState, FormData>(guardarContrasena, undefined);
+  return (
+    <div>
+      <h1 className="cond text-[48px] leading-[1] sm:text-[60px]">Contraseña nueva</h1>
+      <p className="mt-2 text-[15px] text-ink-2">Al guardarla se cierra tu sesión en los demás dispositivos.</p>
+      <form action={action} className="mt-6 grid gap-4">
+        <Field label="Contraseña nueva" name="password" type="password" autoComplete="new-password" required hint="Al menos 10 caracteres." />
+        <Button size="lg" disabled={pending} className="mt-2 w-full">
+          {pending ? "Guardando…" : "Guardar y entrar"}
+        </Button>
+      </form>
+      <Aviso state={state} />
     </div>
   );
 }

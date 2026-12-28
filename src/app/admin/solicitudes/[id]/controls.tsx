@@ -42,7 +42,7 @@ export function AdminActions({
       <section className="rounded-[28px] bg-progress/15 p-6">
         <p className="text-[15px] font-semibold text-progress-ink">{status === "alcance_definido" ? "Alcance definido" : "Sin acciones"}</p>
         <p className="mt-1 text-[13px] text-ink-2">
-          {status === "alcance_definido" ? "Lo siguiente es el diagnóstico (recorrido 2)." : "Esta solicitud no admite cambios en este estado."}
+          {status === "alcance_definido" ? "Lo siguiente es buscar proveedores." : "Esta solicitud no admite cambios en este estado."}
         </p>
       </section>
     );

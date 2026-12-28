@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { JOURNEY, journeyAt } from "@/lib/journey";
+import { JOURNEY, hechas, journeyAt } from "@/lib/journey";
 import { cx } from "@/components/ui";
 
 /**
@@ -21,6 +21,7 @@ export function Journey({
 }) {
   const reduce = useReducedMotion();
   const at = journeyAt(status);
+  const listas = hechas(status);
   const waiting = status === "info_solicitada";
   const dark = tone === "dark";
   const pct = (at / (JOURNEY.length - 1)) * 100;
@@ -41,8 +42,8 @@ export function Journey({
       </div>
       <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${JOURNEY.length}, minmax(0, 1fr))` }}>
         {JOURNEY.map((s, i) => {
-          const done = i < at;
-          const cur = i === at;
+          const done = i < listas;
+          const cur = i === at && !done;
           return (
             <li
               key={s}

@@ -4,7 +4,7 @@ import { clientOrgIds, primaryOrg, requireClient } from "@/lib/session";
 import { cx, relTime } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { Icon } from "@/components/icons";
-import { JOURNEY, journeyAt } from "@/lib/journey";
+import { JOURNEY, hechas, journeyAt } from "@/lib/journey";
 
 type Req = { id: string; code: string; title: string; status: string; updated_at: string; is_textile_kg: boolean };
 
@@ -30,10 +30,11 @@ function enQueVa(r: Req) {
 
 function Progreso({ status }: { status: string }) {
   const at = journeyAt(status);
+  const listas = hechas(status);
   return (
     <div className="flex gap-1" aria-label={`Paso ${at + 1} de ${JOURNEY.length}: ${JOURNEY[at]}`}>
       {JOURNEY.map((j, i) => (
-        <span key={j} className={cx("h-1.5 flex-1 rounded-full", i < at ? "bg-progress" : i === at ? "bg-action" : "bg-[#E6E8EC]")} />
+        <span key={j} className={cx("h-1.5 flex-1 rounded-full", i < listas ? "bg-progress" : i === at ? "bg-action" : "bg-[#E6E8EC]")} />
       ))}
     </div>
   );
