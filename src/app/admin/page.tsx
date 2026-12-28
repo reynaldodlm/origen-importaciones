@@ -32,7 +32,7 @@ export default async function Mando() {
       <PageHeader
         label={first ? `Hola, ${first} · Centro de comando` : "Centro de comando"}
         title={headline}
-        accent={moveToday > 0 ? "Muévelos" : undefined}
+        accent={moveToday > 1 ? "Muévelos" : moveToday === 1 ? "Muévelo" : undefined}
         right={
           <dl className="flex gap-4 sm:gap-6">
             <div className="min-w-[92px] border-l border-white/12 pl-4">
