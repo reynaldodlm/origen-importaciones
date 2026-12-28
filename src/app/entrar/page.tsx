@@ -5,6 +5,7 @@ import { Logo } from "@/components/ui";
 import Image from "next/image";
 import { demoEnabled, env } from "@/lib/env";
 import { DEMO_PERSONAS } from "@/lib/demo";
+import { destinoSeguro } from "@/lib/destino";
 import { supabaseServer } from "@/lib/supabase/server";
 import { AuthForms } from "./forms";
 import { signInDemo } from "./actions";
@@ -14,13 +15,13 @@ export const metadata: Metadata = { title: "Entrar" };
 export default async function EntrarPage({ searchParams }: PageProps<"/entrar">) {
   const sp = await searchParams;
   const mode = sp.modo === "crear" ? "crear" : "entrar";
-  const next = typeof sp.siguiente === "string" ? sp.siguiente : "/app";
+  const next = destinoSeguro(sp.siguiente);
   const error = typeof sp.error === "string" ? sp.error : undefined;
 
   if (env.configured) {
     const supabase = await supabaseServer();
     const { data } = await supabase.auth.getClaims();
-    if (data?.claims?.sub) redirect(next.startsWith("/admin") ? "/admin" : "/app");
+    if (data?.claims?.sub) redirect(next);
   }
 
   return (

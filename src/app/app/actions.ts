@@ -4,13 +4,14 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { briefSchema, questionsFor, FIELDS } from "@/lib/brief";
+import { mensajeDeError } from "@/lib/errores";
 
 export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
 
 const fieldKeys = FIELDS.map((f) => f.key) as [string, ...string[]];
 
 function fail(e: { message?: string } | null | undefined): { ok: false; error: string } {
-  return { ok: false, error: e?.message || "Algo salió mal. Intenta de nuevo." };
+  return { ok: false, error: mensajeDeError(e) };
 }
 
 const createSchema = z.object({

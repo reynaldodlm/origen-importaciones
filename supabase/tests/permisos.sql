@@ -44,7 +44,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente A no puede crear solicitudes en la organización de B','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente A no puede crear solicitudes en la organización de B','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente A no puede crear solicitudes en la organización de B','ok',sqlerrm ~ 'No perteneces','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000002'::uuid);
@@ -52,7 +52,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Usuario lector no puede crear solicitudes','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Usuario lector no puede crear solicitudes','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Usuario lector no puede crear solicitudes','ok',sqlerrm ~ 'solo lectura','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000001'::uuid);
@@ -71,7 +71,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Lector no puede responder pendientes','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Lector no puede responder pendientes','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Lector no puede responder pendientes','ok',sqlerrm ~ 'solo lectura','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000003'::uuid);
@@ -89,7 +89,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente B no puede editar la solicitud de A','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente B no puede editar la solicitud de A','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente B no puede editar la solicitud de A','ok',sqlerrm ~ 'No perteneces','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000003'::uuid);
@@ -97,7 +97,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente B no puede subir archivos a la solicitud de A','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente B no puede subir archivos a la solicitud de A','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente B no puede subir archivos a la solicitud de A','ok',sqlerrm ~ 'No perteneces|Solo el equipo','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000002'::uuid);
@@ -115,7 +115,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente no puede insertar directo en la tabla de solicitudes','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente no puede insertar directo en la tabla de solicitudes','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente no puede insertar directo en la tabla de solicitudes','ok',sqlerrm ~ 'permission denied for table requests','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000001'::uuid);
@@ -123,7 +123,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente no puede cambiar el estado directo en la tabla','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente no puede cambiar el estado directo en la tabla','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente no puede cambiar el estado directo en la tabla','ok',sqlerrm ~ 'permission denied for table requests','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000001'::uuid);
@@ -131,7 +131,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente no puede darse un rol interno insertando en staff_roles','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente no puede darse un rol interno insertando en staff_roles','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente no puede darse un rol interno insertando en staff_roles','ok',sqlerrm ~ 'permission denied for table staff_roles','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000001'::uuid);
@@ -139,7 +139,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente no puede darse un rol interno por función','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente no puede darse un rol interno por función','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente no puede darse un rol interno por función','ok',sqlerrm ~ 'Solo el equipo interno','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000001'::uuid);
@@ -147,7 +147,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente no puede tomar solicitudes como asesor','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente no puede tomar solicitudes como asesor','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente no puede tomar solicitudes como asesor','ok',sqlerrm ~ 'Solo el equipo interno','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000001'::uuid);
@@ -181,11 +181,11 @@ begin
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000004'::uuid);
-    perform public.define_scope(reqA, 'CN', 'Alcance');
+    perform public.define_scope(reqA, 'CN', 'Alcance de prueba');
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Asesor no puede cerrar el alcance con pendientes abiertos','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Asesor no puede cerrar el alcance con pendientes abiertos','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Asesor no puede cerrar el alcance con pendientes abiertos','ok',sqlerrm ~ 'pendientes sin cerrar','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000004'::uuid);
@@ -224,7 +224,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente ya no puede editar después del alcance','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente ya no puede editar después del alcance','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente ya no puede editar después del alcance','ok',sqlerrm ~ 'ya está en revisión','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_admin();
@@ -232,7 +232,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','La versión de alcance es inmutable (ni el dueño de la base la cambia)','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','La versión de alcance es inmutable (ni el dueño de la base la cambia)','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','La versión de alcance es inmutable (ni el dueño de la base la cambia)','ok',sqlerrm ~ 'no se modifican','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000004'::uuid);
@@ -240,7 +240,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Asesor no puede dar roles internos','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Asesor no puede dar roles internos','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Asesor no puede dar roles internos','ok',sqlerrm ~ 'Tu rol no permite','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000005'::uuid);
@@ -248,7 +248,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Dirección no puede cambiarse sus propios roles','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Dirección no puede cambiarse sus propios roles','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Dirección no puede cambiarse sus propios roles','ok',sqlerrm ~ 'sus propios roles','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_user('d0000000-0000-4000-8000-000000000005'::uuid);
@@ -266,7 +266,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Visitante sin sesión no puede leer solicitudes','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Visitante sin sesión no puede leer solicitudes','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Visitante sin sesión no puede leer solicitudes','ok',sqlerrm ~ 'permission denied for table requests','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_anon();
@@ -274,14 +274,14 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Visitante sin sesión no puede crear solicitudes','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Visitante sin sesión no puede crear solicitudes','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Visitante sin sesión no puede crear solicitudes','ok',sqlerrm ~ 'permission denied for function create_request','detalle',sqlerrm);
   end;
   begin
     perform pg_temp.as_admin();
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
     values ('00000000-0000-0000-0000-000000000000', fake, 'authenticated', 'authenticated', 'intruso@ejemplo.test', '', '{"provider":"email"}',
             '{"full_name":"Intruso","is_demo":true,"role":"direccion","staff":["direccion"]}', now(), now());
-    ok_ := (public.is_staff(fake) = false and (select is_demo from public.profiles where id = fake) = false and (select role::text from public.memberships where user_id = fake) = 'propietario');
+    ok_ := (not exists (select 1 from public.staff_roles where user_id = fake) and (select is_demo from public.profiles where id = fake) = false and (select role::text from public.memberships where user_id = fake) = 'propietario');
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Registro con metadatos falsos no da rol interno ni marca demo','ok',coalesce(ok_,false),'detalle','');
   exception when others then
@@ -306,7 +306,7 @@ begin
     perform pg_temp.as_admin();
     r := r || jsonb_build_object('prueba','Cliente B no puede subir a la carpeta de A','ok',false,'detalle','se permitió y no debía');
   exception when others then
-    r := r || jsonb_build_object('prueba','Cliente B no puede subir a la carpeta de A','ok',true,'detalle',sqlerrm);
+    r := r || jsonb_build_object('prueba','Cliente B no puede subir a la carpeta de A','ok',sqlerrm ~ 'row-level security','detalle',sqlerrm);
   end;
     raise exception 'deshacer';
   exception when others then

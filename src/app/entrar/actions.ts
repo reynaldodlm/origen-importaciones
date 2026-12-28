@@ -6,13 +6,9 @@ import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { demoEnabled } from "@/lib/env";
 import { DEMO_PERSONAS } from "@/lib/demo";
+import { destinoSeguro } from "@/lib/destino";
 
 export type AuthState = { error?: string; info?: string } | undefined;
-
-function safeNext(v: FormDataEntryValue | null) {
-  const s = typeof v === "string" ? v : "";
-  return s.startsWith("/app") || s.startsWith("/admin") ? s : "/app";
-}
 
 const loginSchema = z.object({
   email: z.email("Escribe un correo válido."),
@@ -25,12 +21,12 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "Correo o contraseña incorrectos." };
-  redirect(safeNext(form.get("siguiente")));
+  redirect(destinoSeguro(form.get("siguiente")));
 }
 
 const signUpSchema = z.object({
   full_name: z.string().trim().min(2, "Escribe tu nombre.").max(120),
-  org_name: z.string().trim().max(160).optional(),
+  org_name: z.string().trim().min(2, "Escribe el nombre completo de tu empresa o déjalo vacío.").max(160).optional(),
   email: z.email("Escribe un correo válido."),
   password: z.string().min(10, "Usa al menos 10 caracteres.").max(72),
 });
@@ -38,11 +34,12 @@ const signUpSchema = z.object({
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = signUpSchema.safeParse({
     full_name: form.get("full_name"),
-    org_name: form.get("org_name") || undefined,
+    org_name: String(form.get("org_name") ?? "").trim() || undefined,
     email: form.get("email"),
     password: form.get("password"),
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const siguiente = destinoSeguro(form.get("siguiente"));
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const supabase = await supabaseServer();
@@ -50,12 +47,12 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?siguiente=/app`,
+      emailRedirectTo: `${origin}/auth/callback?siguiente=${encodeURIComponent(siguiente)}`,
       data: { full_name: parsed.data.full_name, org_name: parsed.data.org_name },
     },
   });
   if (error) return { error: "No pudimos crear tu cuenta. Revisa el correo o intenta con otra contraseña." };
-  if (data.session) redirect("/app");
+  if (data.session) redirect(siguiente);
   return { info: "Te mandamos un correo para confirmar tu cuenta. Ábrelo desde este dispositivo." };
 }
 

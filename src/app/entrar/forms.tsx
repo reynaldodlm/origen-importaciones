@@ -93,6 +93,7 @@ export function AuthForms({ initialMode, next }: { initialMode: "entrar" | "crea
             </form>
           ) : (
             <form action={signupAction} className="mt-6 grid gap-4">
+              <input type="hidden" name="siguiente" value={next} />
               <Field label="Tu nombre" name="full_name" autoComplete="name" required />
               <Field
                 label="Empresa (opcional)"

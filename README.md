@@ -38,10 +38,22 @@ La app no usa la llave `service_role` en ningún lado.
 ## Pruebas
 
 ```bash
-npm test                 # reglas del brief (vitest)
+npm test                 # reglas del brief, colas de Mando, destino al entrar, mensajes y números (vitest)
 npm run build            # compila y revisa tipos
 ```
 
 `supabase/tests/permisos.sql` corre 31 pruebas de permisos suplantando usuarios demo
 (cliente A contra cliente B, lector, asesor, dirección, visitante sin sesión, archivos privados)
-y deshace todo al final. Se regenera con `python3 supabase/tests/generar_permisos.py supabase/tests/permisos.sql`.
+y deshace todo al final. Cada rechazo debe fallar por su propio motivo, no por cualquier error.
+Se regenera con `python3 supabase/tests/generar_permisos.py supabase/tests/permisos.sql`.
+
+Para correrlas sin tocar la base real, con un PostgreSQL local y desechable:
+
+```bash
+PGHOST=/ruta/al/socket PGUSER=postgres supabase/tests/local/correr.sh
+```
+
+## Propuestas sin aplicar
+
+`supabase/propuestas/` guarda cambios de base escritos y probados en local que **no están aplicados**.
+Están fuera de `supabase/migrations` a propósito. Al aprobarse, se mueven ahí con su fecha.

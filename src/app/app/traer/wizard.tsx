@@ -15,6 +15,7 @@ import {
   type EntryKind,
   type FieldKey,
 } from "@/lib/brief";
+import { decimal, limpiarBrief, tituloDe } from "@/lib/limpiar";
 import { createDraft, saveDraft, submitDraft } from "../actions";
 import { Cuerpo, PageHeader } from "@/components/page-header";
 
@@ -65,17 +66,14 @@ export function Wizard({
   const creating = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const title = useMemo(() => {
-    const p = (brief.producto ?? "").trim().split("\n")[0];
-    return p.length > 60 ? `${p.slice(0, 57)}…` : p;
-  }, [brief.producto]);
+  const title = useMemo(() => tituloDe(brief.producto), [brief.producto]);
 
   const c = clarity(brief, unknown, textile);
 
   const payload = () => ({
     id: id!,
     title: title || "Solicitud sin nombre",
-    brief: clean(brief),
+    brief: limpiarBrief(brief),
     unknown: unknown as never[],
     origin,
     textile,
@@ -135,6 +133,8 @@ export function Wizard({
 
   function submit() {
     if (!id) return;
+    // El envío ya guarda lo último: un autoguardado pendiente llegaría tarde y mostraría un error falso.
+    if (timer.current) clearTimeout(timer.current);
     setError(null);
     startSubmit(async () => {
       const r = await submitDraft(payload());
@@ -318,7 +318,7 @@ export function Wizard({
                         unknown={unknown.includes("textil_tipo")}
                         onUnknown={() => toggleUnknown("textil_tipo")}
                       />
-                      <TextField dark k="textil_kg" inputMode="decimal" value={brief.textil_kg} onChange={(v) => set("textil_kg", v.replace(/[^\d.]/g, ""))} unknown={unknown.includes("textil_kg")} onUnknown={() => toggleUnknown("textil_kg")} placeholder="Kilos por envío, ej. 1200" suffix="kg" />
+                      <TextField dark k="textil_kg" inputMode="decimal" value={brief.textil_kg} onChange={(v) => set("textil_kg", decimal(v, 7, 3))} unknown={unknown.includes("textil_kg")} onUnknown={() => toggleUnknown("textil_kg")} placeholder="Kilos por envío, ej. 1200" suffix="kg" />
                       <TextField dark k="textil_calidad" value={brief.textil_calidad} onChange={(v) => set("textil_calidad", v)} unknown={unknown.includes("textil_calidad")} onUnknown={() => toggleUnknown("textil_calidad")} placeholder="Grado, temporada, mezcla de tallas…" />
                     </div>
                   )}
@@ -443,17 +443,6 @@ export function Wizard({
       </Cuerpo>
     </>
   );
-}
-
-function clean(b: Brief): Brief {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(b)) {
-    if (v === undefined || v === null) continue;
-    if (typeof v === "string" && v.trim() === "") continue;
-    if (typeof v === "object" && !(v as { monto?: string }).monto) continue;
-    out[k] = typeof v === "string" ? v.trim() : v;
-  }
-  return out as Brief;
 }
 
 function display(b: Brief, k: FieldKey): string {
@@ -594,10 +583,7 @@ function MoneyField({
               inputMode="decimal"
               value={value?.monto ?? ""}
               onChange={(e) => {
-                const m = e.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1");
-                const [a, d] = m.split(".");
-                const monto = d !== undefined ? `${a}.${d.slice(0, 2)}` : a;
-                onChange(monto ? { monto, moneda } : undefined);
+                onChange({ monto: decimal(e.target.value, 9, 2), moneda });
               }}
               placeholder={perKg ? "Por kilo" : "Por pieza"}
               className="h-12 w-full rounded-xl bg-surface pl-8 pr-4 text-[16px] tabular shadow-[inset_0_0_0_1px_var(--color-line)] outline-none field"
@@ -608,7 +594,7 @@ function MoneyField({
               <button
                 key={m}
                 type="button"
-                onClick={() => value?.monto && onChange({ monto: value.monto, moneda: m })}
+                onClick={() => onChange({ monto: value?.monto ?? "", moneda: m })}
                 aria-pressed={moneda === m}
                 className={cx("rounded-lg px-3 text-[13px] font-semibold", moneda === m ? "bg-surface shadow" : "text-ink-2")}
               >
