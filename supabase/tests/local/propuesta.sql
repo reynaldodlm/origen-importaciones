@@ -1,36 +1,5 @@
 -- Pruebas de supabase/propuestas/20261228_auditoria.sql. Solo en una base local de pruebas.
-\set ON_ERROR_STOP 1
-create temp table t(n serial, prueba text, ok boolean, detalle text);
-grant all on t to public; grant all on sequence t_n_seq to public;
-create function pg_temp.como(u uuid) returns void language plpgsql as $f$ begin
-  perform set_config('role', case when u is null then 'none' else 'authenticated' end, true);
-  perform set_config('request.jwt.claims', case when u is null then '' else json_build_object('sub', u)::text end, true); end $f$;
--- Corre sql como la persona u. Si motivo es nulo tiene que funcionar; si no, tiene que fallar por ese motivo.
-create function pg_temp.prueba(nombre text, u uuid, sql text, motivo text default null, comprobar text default 'true')
-returns void language plpgsql as $f$
-declare ok_ boolean;
-begin
-  begin
-    perform pg_temp.como(u);
-    execute sql;
-    perform pg_temp.como(null);
-    if motivo is null then execute 'select ' || comprobar into ok_; insert into t(prueba, ok, detalle) values (nombre, coalesce(ok_, false), '');
-    else insert into t(prueba, ok, detalle) values (nombre, false, 'se permitió y no debía'); end if;
-  exception when others then
-    perform pg_temp.como(null);
-    insert into t(prueba, ok, detalle) values (nombre, motivo is not null and sqlerrm ~ motivo, sqlerrm);
-  end;
-end $f$;
--- Lo que ve una persona: resultado de una consulta de conteo.
-create function pg_temp.ve(nombre text, u uuid, consulta text, esperado bigint) returns void language plpgsql as $f$
-declare n bigint;
-begin
-  perform pg_temp.como(u); execute consulta into n; perform pg_temp.como(null);
-  insert into t(prueba, ok, detalle) values (nombre, n = esperado, 'vio ' || n || ', esperado ' || esperado);
-exception when others then
-  perform pg_temp.como(null);
-  insert into t(prueba, ok, detalle) values (nombre, false, sqlerrm);
-end $f$;
+\ir ayudas.sql
 
 begin;
 do $$
@@ -127,9 +96,4 @@ begin
     format('select public.submit_request(%L, ''[{"field":"cantidad","question":"Definir cantidad."},{"field":"inventado","question":"Relleno falso."}]'')', termos), null,
     format('(select count(*) = 1 from public.pending_items where request_id = %L)', termos));
 end $$;
-\pset format unaligned
-\pset fieldsep ' | '
-select case when ok then 'bien' else 'FALLA' end as r, prueba, detalle from t order by n;
-select count(*) filter (where ok) || ' de ' || count(*) || ' pruebas bien' from t;
-do $$ begin if exists (select 1 from t where not ok) then raise exception 'Hay pruebas que fallan.'; end if; end $$;
-rollback;
+\ir resultado.sql

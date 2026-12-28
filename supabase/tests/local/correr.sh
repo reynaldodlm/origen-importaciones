@@ -21,5 +21,5 @@ for f in supabase/tests/local/00_base_supabase.sql supabase/migrations/*.sql \
          supabase/seed/demo_usuarios.sql supabase/seed/demo_solicitudes.sql; do correr -f "$f"; done
 echo "== Esquema actual"; permisos
 for f in supabase/propuestas/*.sql; do correr -f "$f"; done
-echo "== Con la propuesta de la auditoría"; permisos
-correr -f supabase/tests/local/propuesta.sql
+echo "== Con las propuestas"; permisos
+for p in propuesta cotizar despues; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done

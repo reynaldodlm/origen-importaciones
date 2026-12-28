@@ -57,3 +57,11 @@ PGHOST=/ruta/al/socket PGUSER=postgres supabase/tests/local/correr.sh
 
 `supabase/propuestas/` guarda cambios de base escritos y probados en local que **no están aplicados**.
 Están fuera de `supabase/migrations` a propósito. Al aprobarse, se mueven ahí con su fecha.
+
+Van en orden de nombre, y cada una supone la anterior:
+
+1. `20261228_auditoria.sql`: quién ve cada solicitud, pendientes, cancelar y reabrir.
+2. `20261229_cotizar_sin_cuenta.sql`: cotizar sin cuenta, en una tabla aparte.
+3. `20261230_despues_del_alcance.sql`: proveedores, cotización, pago, avance y avisos.
+
+Al aplicarlas se mueven a `supabase/migrations/`.
