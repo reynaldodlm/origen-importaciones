@@ -19,7 +19,7 @@ export default async function Cuenta() {
     <>
       <PageHeader label="Tú y tu equipo" title="Cuenta" accent={org?.organizations?.name ?? undefined} compact />
       <Cuerpo>
-      <div className="grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <Reveal delay={0.08}>
         <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8">
           <div className="relative flex items-center gap-4">
@@ -28,7 +28,7 @@ export default async function Cuenta() {
             </span>
             <div className="min-w-0">
               <p className="text-[12px] text-white/55">Organización</p>
-              <p className="cond truncate text-[36px]">{org?.organizations?.name ?? "Sin organización"}</p>
+              <p className="cond break-words text-[28px] leading-tight sm:text-[36px]">{org?.organizations?.name ?? "Sin organización"}</p>
             </div>
           </div>
           {org && (

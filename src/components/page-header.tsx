@@ -34,7 +34,7 @@ export function PageHeader({
       <div
         className={cx(
           "relative z-[1] mx-auto grid max-w-[1280px] gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
-          compact ? "pb-32 pt-6 sm:pb-36 sm:pt-8" : "pb-36 pt-8 sm:pb-40 sm:pt-12",
+          compact ? "pb-[220px] pt-6 sm:pt-8 lg:pb-[270px]" : "pb-[236px] pt-8 sm:pt-12 lg:pb-[290px]",
         )}
       >
         <Reveal className="min-w-0">

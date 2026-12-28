@@ -66,13 +66,15 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
           ? "Tienes 1 cosa pendiente."
           : `Tienes ${pendientes} cosas pendientes.`;
   const pregunta = todo?.status === "info_solicitada";
+  // La de la tarjeta de arriba no se repite en la lista.
+  const resto = list.filter((r) => r.id !== todo?.id);
 
   return (
     <>
       {/* Arriba, como la portada: el mundo asoma como horizonte bajo el saludo. */}
       <section className="relative isolate overflow-clip">
         <Mundo forma="horizonte" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
-        <div className="mx-auto max-w-[880px] px-5 pb-40 pt-8 sm:px-8 sm:pb-44 sm:pt-12">
+        <div className="mx-auto max-w-[880px] px-5 pb-[236px] pt-8 sm:px-8 sm:pt-12 lg:pb-[290px]">
           {sp.aviso === "sin-acceso" && (
             <p className="mb-6 rounded-2xl bg-review/30 px-4 py-3 text-[14px] font-medium text-ink">Esa sección es solo para el equipo interno.</p>
           )}
@@ -87,7 +89,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
         </div>
       </section>
 
-      <div className="relative z-[1] mx-auto -mt-28 max-w-[880px] px-3 sm:-mt-32 sm:px-6">
+      <div className="relative z-[1] mx-auto -mt-14 max-w-[880px] px-3 sm:-mt-16 sm:px-6">
         {/* Lo que espera al cliente, o el primer paso si aún no tiene nada. Un solo botón principal. */}
         {todo ? (
           <Reveal delay={0.08}>
@@ -141,7 +143,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
           </Reveal>
         ) : null}
 
-        {list.length > 0 && (
+        {resto.length > 0 && (
           <section className={cx(todo ? "mt-12" : "mt-0")}>
             <div className={cx("flex items-baseline justify-between gap-3 px-2", !todo && "rounded-t-[28px] pt-2")}>
               <h2 className="cond-soft text-[22px]">Tus importaciones</h2>
@@ -150,7 +152,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
               </Link>
             </div>
             <ul className="mt-2 grid gap-3">
-              {list.slice(0, 6).map((r, i) => (
+              {resto.slice(0, 6).map((r, i) => (
                 <li key={r.id}>
                   <Reveal delay={i * 0.04}>
                     <Link

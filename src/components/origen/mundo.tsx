@@ -34,12 +34,17 @@ const FORMAS: Record<"entrar" | "horizonte", Geometria> = {
   // Pantallas de acceso: el globo sale por abajo del panel.
   entrar: (w, h) => {
     const r = Math.min(Math.max(w * 0.62, 260), h * 0.95, 620);
-    return w >= 1024 ? { cx: w * 0.58, cy: h * 0.98, r } : (() => { const rm = Math.min(w * 0.85, 360); return { cx: w * 0.7, cy: h + rm * 0.45, r: rm }; })();
+    return w >= 1024 ? { cx: w * 0.58, cy: h * 0.98, r } : (() => { const rm = Math.min(w * 0.9, 380); return { cx: w * 0.62, cy: h - 128 + rm, r: rm }; })();
   },
-  // Inicio de la app: una franja de mundo, como el horizonte bajo el contenedor.
+  // Pantallas de la app: el mundo asoma como una cúpula bajo el saludo, con los continentes a la vista.
+  // Se ven V px de alto; la página deja ese espacio libre (pb) y la tarjeta solo cubre el borde de abajo.
   horizonte: (w, h) => {
-    const r = Math.max(w * 1.7, 1100);
-    return { cx: w * 0.5, cy: h - 128 + r, r };
+    if (w >= 1024) {
+      const r = Math.min(Math.max(w * 0.4, 480), 640);
+      return { cx: w * 0.7, cy: h - Math.min(h * 0.62, 280) + r, r };
+    }
+    const r = Math.min(Math.max(w * 0.95, 330), 520);
+    return { cx: w * 0.6, cy: h - Math.min(h * 0.62, 220) + r, r };
   },
 };
 
@@ -49,10 +54,10 @@ export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: {
       className={className}
       paleta={PALETA_ORIGEN}
       geometria={FORMAS[forma]}
-      centro={forma === "entrar" ? [-100, 14] : [-60, -40]}
-      giro={forma === "entrar" ? 4 : 2}
+      centro={forma === "entrar" ? [-100, -30] : [-92, -28]}
+      giro={forma === "entrar" ? 4 : 1.5}
       rutas={RUTAS_TENUES}
-      puntos={forma === "entrar" ? PUNTOS : []}
+      puntos={PUNTOS}
       fuente={SORA}
       etiquetaAria="Ilustración del mundo con rutas de ejemplo de China y Turquía a México"
     />

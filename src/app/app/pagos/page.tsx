@@ -29,7 +29,7 @@ export default function Pagos() {
         }
       />
       <Cuerpo>
-      <div className="grid gap-3 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <Reveal delay={0.1}>
           <div className="card grid h-full items-center gap-6 overflow-hidden p-6 sm:grid-cols-[220px_1fr] sm:p-8">
             <div className="relative aspect-square overflow-hidden rounded-[22px] bg-mist">

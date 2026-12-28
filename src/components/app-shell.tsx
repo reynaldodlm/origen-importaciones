@@ -49,6 +49,8 @@ export function AppShell({
   readOnly: boolean;
 }) {
   const path = usePathname();
+  // En Cotizar solo quedan Atrás y Seguir abajo; el menú volvería a tapar el contenido.
+  const enFlujo = path.startsWith("/app/traer");
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-[#F3F1E4]">
       <header className="sticky top-0 z-30 border-b border-[#E3DDC8]/70 bg-[#F3F1E4]/85 text-ink backdrop-blur-xl">
@@ -96,10 +98,13 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="flex-1 pb-32 lg:pb-16">{children}</main>
+      <main className={cx("flex-1 lg:pb-16", enFlujo ? "pb-6" : "pb-32")}>{children}</main>
 
       <nav
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-center rounded-[24px] border border-[#E3DDC8] bg-white/95 p-1.5 text-ink shadow-[0_16px_36px_-16px_rgba(3,13,28,0.35)] backdrop-blur-xl lg:hidden"
+        className={cx(
+          "fixed inset-x-3 bottom-3 z-40 grid-cols-5 items-center rounded-[24px] border border-[#E3DDC8] bg-white/95 p-1.5 text-ink shadow-[0_16px_36px_-16px_rgba(3,13,28,0.35)] backdrop-blur-xl lg:hidden",
+          enFlujo ? "hidden" : "grid",
+        )}
         style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))" }}
       >
         {NAV.map((n) => {
