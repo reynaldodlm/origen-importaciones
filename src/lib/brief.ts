@@ -152,6 +152,6 @@ export const STATUS_COPY: Record<string, { label: string; tone: "navy" | "action
   enviada: { label: "Enviada", tone: "action", client: "Ya la recibimos. Un asesor la toma en breve." },
   en_revision: { label: "En revisión", tone: "review", client: "Tu asesor está entendiendo lo que necesitas." },
   info_solicitada: { label: "Te necesitamos", tone: "pending", client: "Tu asesor tiene preguntas. Respóndelas para avanzar." },
-  alcance_definido: { label: "Alcance definido", tone: "progress", client: "Ya sabemos qué buscar. Lo siguiente es el diagnóstico." },
+  alcance_definido: { label: "Alcance definido", tone: "progress", client: "Ya sabemos qué buscar. Lo siguiente es encontrar la fábrica." },
   cancelada: { label: "Cancelada", tone: "muted", client: "Esta solicitud se canceló." },
 };

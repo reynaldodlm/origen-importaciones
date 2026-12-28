@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
-import { destinoSeguro } from "@/lib/destino";
+import { destinoDeEnlace } from "@/lib/destino";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const dest = destinoSeguro(request.nextUrl.searchParams.get("siguiente"));
+  const dest = destinoDeEnlace(request.nextUrl.searchParams.get("siguiente"));
   if (code) {
     const supabase = await supabaseServer();
     const { error } = await supabase.auth.exchangeCodeForSession(code);

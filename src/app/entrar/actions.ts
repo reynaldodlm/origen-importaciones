@@ -6,7 +6,8 @@ import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { demoEnabled } from "@/lib/env";
 import { DEMO_PERSONAS } from "@/lib/demo";
-import { destinoSeguro } from "@/lib/destino";
+import { destinoSeguro, RUTA_NUEVA_CONTRASENA } from "@/lib/destino";
+import { mensajeDeContrasena } from "@/lib/errores";
 
 export type AuthState = { error?: string; info?: string } | undefined;
 
@@ -24,11 +25,19 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   redirect(destinoSeguro(form.get("siguiente")));
 }
 
+/** Dirección a la que regresa un enlace de correo. Supabase solo acepta las que estén en su lista de permitidas. */
+async function enlaceDeVuelta(siguiente: string) {
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/auth/callback?siguiente=${encodeURIComponent(siguiente)}`;
+}
+
+const contrasenaNueva = z.string().min(10, "Usa al menos 10 caracteres.").max(72, "Usa máximo 72 caracteres.");
+
 const signUpSchema = z.object({
   full_name: z.string().trim().min(2, "Escribe tu nombre.").max(120),
   org_name: z.string().trim().min(2, "Escribe el nombre completo de tu empresa o déjalo vacío.").max(160).optional(),
   email: z.email("Escribe un correo válido."),
-  password: z.string().min(10, "Usa al menos 10 caracteres.").max(72),
+  password: contrasenaNueva,
 });
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
@@ -40,20 +49,44 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const siguiente = destinoSeguro(form.get("siguiente"));
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?siguiente=${encodeURIComponent(siguiente)}`,
+      emailRedirectTo: await enlaceDeVuelta(siguiente),
       data: { full_name: parsed.data.full_name, org_name: parsed.data.org_name },
     },
   });
   if (error) return { error: "No pudimos crear tu cuenta. Revisa el correo o intenta con otra contraseña." };
   if (data.session) redirect(siguiente);
   return { info: "Te mandamos un correo para confirmar tu cuenta. Ábrelo desde este dispositivo." };
+}
+
+/** Contesta siempre lo mismo: nadie puede averiguar por aquí si un correo tiene cuenta. */
+export async function pedirEnlace(_: AuthState, form: FormData): Promise<AuthState> {
+  const correo = z.email("Escribe un correo válido.").safeParse(String(form.get("email") ?? "").trim());
+  if (!correo.success) return { error: correo.error.issues[0].message };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.resetPasswordForEmail(correo.data, { redirectTo: await enlaceDeVuelta(RUTA_NUEVA_CONTRASENA) });
+  if (error) console.error("recuperar contraseña:", error.code ?? error.status);
+  return {
+    info: "Si ese correo tiene cuenta, ya va un enlace en camino. Ábrelo en este mismo dispositivo. Si no llega en unos minutos, revisa el correo no deseado.",
+  };
+}
+
+export async function guardarContrasena(_: AuthState, form: FormData): Promise<AuthState> {
+  const clave = contrasenaNueva.safeParse(form.get("password"));
+  if (!clave.success) return { error: clave.error.issues[0].message };
+  const supabase = await supabaseServer();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) redirect("/entrar?error=enlace");
+  const correo = data.user.email;
+  if (DEMO_PERSONAS.some((p) => p.email === correo)) return { error: "Las cuentas de demostración no cambian de contraseña." };
+  const { error } = await supabase.auth.updateUser({ password: clave.data });
+  if (error) return { error: mensajeDeContrasena(error.code) };
+  await supabase.auth.signOut({ scope: "others" });
+  redirect("/app");
 }
 
 export async function signInDemo(form: FormData) {

@@ -1,8 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BUCKETS, tocaAlEquipo, type ColaReq } from "../src/lib/colas";
-import { destinoSeguro } from "../src/lib/destino";
-import { mensajeDeError } from "../src/lib/errores";
+import { destinoDeEnlace, destinoSeguro, modoDeEntrada, RUTA_NUEVA_CONTRASENA } from "../src/lib/destino";
+import { mensajeDeContrasena, mensajeDeError } from "../src/lib/errores";
+import { hechas, JOURNEY, journeyAt } from "../src/lib/journey";
 import { decimal, limpiarBrief, tituloDe } from "../src/lib/limpiar";
 
 const colas = (r: ColaReq) => BUCKETS.filter((b) => b.test(r)).map((b) => b.id);
@@ -106,5 +107,57 @@ describe("título de la solicitud", () => {
     expect(tituloDe(undefined)).toBe("");
     expect(tituloDe("Termos\nde acero")).toBe("Termos");
     expect(tituloDe("a".repeat(200)).length).toBeLessThan(141);
+  });
+});
+
+describe("entrar y recuperar el acceso", () => {
+  it("quien llega por Cotizar ve primero Crear cuenta, y quien vuelve a su borrador, Entrar", () => {
+    expect(modoDeEntrada(undefined, "/app/traer")).toBe("crear");
+    expect(modoDeEntrada(undefined, "/app/traer?origen=CN")).toBe("crear");
+    expect(modoDeEntrada(undefined, "/app/traer?id=9")).toBe("entrar");
+    expect(modoDeEntrada(undefined, "/app/traer?origen=CN&id=9")).toBe("entrar");
+    expect(modoDeEntrada(undefined, "/app")).toBe("entrar");
+    expect(modoDeEntrada("entrar", "/app/traer")).toBe("entrar");
+    expect(modoDeEntrada("crear", "/app")).toBe("crear");
+    expect(modoDeEntrada("otro", "/app")).toBe("entrar");
+  });
+
+  it("un enlace de correo solo lleva a la contraseña nueva o a un destino propio", () => {
+    expect(destinoDeEnlace(RUTA_NUEVA_CONTRASENA)).toBe(RUTA_NUEVA_CONTRASENA);
+    expect(destinoDeEnlace("/app/traer?origen=TR")).toBe("/app/traer?origen=TR");
+    for (const malo of ["//otro.com", "https://otro.com", "/entrar", RUTA_NUEVA_CONTRASENA + "/../../x", null]) expect(destinoDeEnlace(malo)).toBe("/app");
+    // Entrar con contraseña nunca manda a esa pantalla.
+    expect(destinoSeguro(RUTA_NUEVA_CONTRASENA)).toBe("/app");
+  });
+
+  it("explica en español por qué no se guardó la contraseña", () => {
+    expect(mensajeDeContrasena("same_password").includes("distinta")).toBe(true);
+    expect(mensajeDeContrasena("weak_password").includes("adivinar")).toBe(true);
+    expect(mensajeDeContrasena(undefined).includes("enlace nuevo")).toBe(true);
+  });
+});
+
+describe("etapas", () => {
+  it("es la lista acordada", () => {
+    expect([...JOURNEY]).toEqual(["Solicitud", "Alcance", "Proveedores", "Cotización", "Pago", "En fábrica", "En camino", "Aduana", "Entregada"]);
+  });
+
+  it("nunca se adelanta al estado real", () => {
+    for (const s of ["borrador", "enviada", "en_revision", "info_solicitada", "cancelada", "inventado"]) {
+      expect(JOURNEY[journeyAt(s)]).toBe("Solicitud");
+      expect(hechas(s)).toBe(0);
+    }
+    expect(JOURNEY[journeyAt("alcance_definido")]).toBe("Alcance");
+    expect(hechas("alcance_definido")).toBe(2);
+  });
+
+  it("ninguna pantalla de la app ni del equipo escribe su propia lista", () => {
+    const raiz = new URL("../src/app/", import.meta.url);
+    for (const area of ["app/", "admin/"])
+      for (const f of readdirSync(new URL(area, raiz), { recursive: true }) as string[]) {
+        if (!f.endsWith(".tsx")) continue;
+        const codigo = readFileSync(new URL(area + f, raiz), "utf8");
+        expect(/\[\s*"[^"]+",\s*"(Alcance|Proveedores|Muestras|Cotización)",/.test(codigo)).toBe(false);
+      }
   });
 });

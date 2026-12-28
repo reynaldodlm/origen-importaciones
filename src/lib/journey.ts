@@ -1,17 +1,15 @@
-/** El recorrido completo de una importación. Hoy solo existen los tres primeros tramos (R1). */
-export const JOURNEY = ["Solicitud", "Con tu asesor", "Alcance", "Proveedores", "Muestras", "Cotización", "Envío"] as const;
+/**
+ * La única lista de etapas de una importación. Cualquier pantalla que las muestre la toma de aquí.
+ * Las muestras son un paso opcional dentro de "Proveedores". Hoy solo existen las dos primeras.
+ */
+export const JOURNEY = ["Solicitud", "Alcance", "Proveedores", "Cotización", "Pago", "En fábrica", "En camino", "Aduana", "Entregada"] as const;
 
-/** Etapa actual (índice en JOURNEY) según el estado real de la solicitud. */
+/** Etapas ya terminadas según el estado real. Mientras el asesor revisa o pregunta, sigue siendo "Solicitud". */
+export function hechas(status: string) {
+  return status === "alcance_definido" ? 2 : 0;
+}
+
+/** Etapa que se muestra (índice en JOURNEY): la última que de verdad empezó, nunca la que sigue. */
 export function journeyAt(status: string) {
-  switch (status) {
-    case "enviada":
-      return 1;
-    case "en_revision":
-    case "info_solicitada":
-      return 2;
-    case "alcance_definido":
-      return 3;
-    default:
-      return 0;
-  }
+  return Math.max(0, hechas(status) - 1);
 }

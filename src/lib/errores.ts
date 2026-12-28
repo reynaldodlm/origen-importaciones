@@ -10,3 +10,10 @@ export function mensajeDeError(e: { message?: string } | null | undefined): stri
   const m = e?.message?.trim();
   return !m || TECNICO.test(m) ? GENERICO : m;
 }
+
+/** Por qué no se guardó la contraseña nueva, según el código que da Supabase Auth. */
+export function mensajeDeContrasena(codigo: string | undefined): string {
+  if (codigo === "same_password") return "Es la misma contraseña de antes. Escribe una distinta.";
+  if (codigo === "weak_password") return "Esa contraseña es fácil de adivinar. Usa otra más larga.";
+  return "No pudimos guardarla. Pide un enlace nuevo e intenta otra vez.";
+}
