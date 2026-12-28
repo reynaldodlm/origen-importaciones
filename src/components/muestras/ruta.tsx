@@ -19,15 +19,15 @@ const COLOR: Record<Origen, string> = { china: "#E2462F", turquia: "#0040FF" };
 
 // Encuadres del mapa: completo en computadora, una ruta a la vez en celular.
 const VISTA = {
-  completo: "40 170 1480 480",
-  china: "70 150 780 640",
+  completo: "40 120 1480 600",
+  china: "80 150 790 640",
   turquia: "720 150 780 640",
 };
 
 function useAncho() {
   const [chico, setChico] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
+    const mq = window.matchMedia("(max-width: 1023px)");
     const f = () => setChico(mq.matches);
     f();
     mq.addEventListener("change", f);
@@ -192,7 +192,7 @@ export function PortadaRuta({ mapa }: { mapa: Mapa }) {
             viewBox={vista}
             animate={{ viewBox: vista }}
             transition={{ duration: reduce ? 0 : 1.2, ease: [0.4, 0, 0.2, 1] }}
-            preserveAspectRatio="xMidYMid slice"
+            preserveAspectRatio={chico ? "xMidYMid meet" : "xMidYMid slice"}
             className="absolute inset-0 block h-full w-full"
             role="img"
             aria-label="Mapa de ejemplo con dos rutas por mar: de China a Manzanillo y de Turquía a Veracruz"

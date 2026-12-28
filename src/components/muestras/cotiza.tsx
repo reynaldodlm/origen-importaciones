@@ -258,7 +258,7 @@ export function PortadaCotiza() {
             </AnimatePresence>
             <p className="mt-3 border-t border-[#E6E8EC] pt-3 text-[13px] text-[#555D69]">Tu asesor la confirma con el precio real.</p>
           </div>
-          <div className="rounded-2xl bg-[#030D1C] p-5">
+          <div className="rounded-2xl border border-white/15 bg-[#030D1C] p-5">
             <p className="text-[13px] text-white/70">¿No sabes quién lo fabrica?</p>
             <p className="mt-1 text-[15px] font-semibold">Búsqueda de proveedor</p>
             <p className="mt-1 text-[24px] font-semibold tracking-[-0.02em]" style={MONO}>
