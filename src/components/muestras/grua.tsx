@@ -166,12 +166,14 @@ export function Grua({ carroX, ganchoY, colgado }: Props) {
   );
 }
 
-/** Tráiler con contenedor, para cruzar la pantalla al enviar. */
-export function Trailer({ color }: { color: string }) {
+/** Tráiler, con o sin contenedor. La caja va en y = PISO - 86. */
+export const TRAILER_CAJA_Y = PISO - 30 - CONT.h - 8;
+
+export function Trailer({ color, cargado = true }: { color: string; cargado?: boolean }) {
   return (
     <g>
       <ellipse cx={150} cy={PISO + 6} rx={200} ry={10} fill="url(#g-sombra)" />
-      <ContenedorChico x={0} y={PISO - 30 - CONT.h - 8} color={color} />
+      {cargado && <ContenedorChico x={0} y={PISO - 30 - CONT.h - 8} color={color} />}
       <rect x={-6} y={PISO - 38} width={226} height={10} fill="#2B2F36" />
       <path d={`M226 ${PISO - 28} v-52 q0 -10 10 -12 l40 -6 q10 0 16 10 l14 26 v34 z`} fill={MARINO} />
       <path d={`M246 ${PISO - 84} l36 -5 q6 0 9 6 l10 20 h-55 z`} fill="#9FC7D3" />
