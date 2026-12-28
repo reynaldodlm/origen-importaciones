@@ -33,8 +33,9 @@ const PUNTOS = [
 const FORMAS: Record<"entrar" | "horizonte" | "franja", Geometria> = {
   // Pantallas de acceso: el globo sale por abajo del panel.
   entrar: (w, h) => {
-    const r = Math.min(Math.max(w * 0.62, 260), h * 0.95, 620);
-    return w >= 1024 ? { cx: w * 0.58, cy: h * 0.98, r } : (() => { const rm = Math.min(w * 0.9, 380); return { cx: w * 0.62, cy: h - 128 + rm, r: rm }; })();
+    const r = Math.min(Math.max(w * 0.75, 260), h * 0.62, 680);
+    // El lienzo mide la mitad izquierda en computadora: se distingue por lo alto, no por lo ancho.
+    return h >= 560 ? { cx: w * 0.6, cy: h + r * 0.24, r } : (() => { const rm = Math.min(w * 0.9, 380); return { cx: w * 0.62, cy: h - 128 + rm, r: rm }; })();
   },
   // Pantallas de la app: el mundo asoma como una cúpula bajo el saludo, con los continentes a la vista.
   // Se ven V px de alto; la página deja ese espacio libre (pb) y la tarjeta solo cubre el borde de abajo.
