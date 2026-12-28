@@ -36,7 +36,7 @@ export default function Pagos() {
               <Image src="/visuales/v2/10-bodega-mexico-960.webp" alt="" fill sizes="220px" className="object-cover" />
             </div>
             <div>
-              <p className="cond text-[44px]">Nada que pagar</p>
+              <p className="cond text-[36px] leading-tight sm:text-[44px]">Aún no hay pagos</p>
               <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
                 Los pagos aparecen cuando apruebas una cotización. Subir un comprobante no confirma el pago: lo confirma finanzas.
               </p>

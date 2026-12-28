@@ -123,7 +123,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
                       {r.is_textile_kg ? (
                         <span className="flex items-center gap-1.5 text-ink-2"><Icon.Bale size={16} /> Ropa por kilo</span>
                       ) : (
-                        <span className="text-ink-2">{draft ? "Sin enviar" : `Etapa ${at + 1} de ${JOURNEY.length}`}</span>
+                        <span aria-hidden />
                       )}
                       <span className="flex items-center gap-1 text-action">
                         {draft ? "Terminar" : r.status === "info_solicitada" ? "Responder" : "Ver detalle"}
