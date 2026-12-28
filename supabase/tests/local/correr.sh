@@ -20,6 +20,9 @@ permisos() {
 for f in supabase/tests/local/00_base_supabase.sql supabase/migrations/*.sql \
          supabase/seed/demo_usuarios.sql supabase/seed/demo_solicitudes.sql; do correr -f "$f"; done
 echo "== Esquema actual"; permisos
+salida=$(psql -d "$base" -q -f supabase/tests/visibilidad.sql 2>&1 || true)
+echo "$salida" | grep -o "RESULTADOS.*"
+[[ "$salida" == *"TODO BIEN"* ]]
 for f in supabase/propuestas/*.sql; do correr -f "$f"; done
 echo "== Con las propuestas"; permisos
 for p in propuesta cotizar despues; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done

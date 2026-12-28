@@ -1,4 +1,5 @@
 -- PROPUESTA DE LA AUDITORÍA DEL 28 DIC 2026. NO ESTÁ APLICADA EN NINGUNA BASE.
+-- Los puntos 1 y 2 ya se aplicaron aparte en 20261228223418_solicitud_y_visibilidad.sql; esta se aplica encima.
 -- Vive fuera de supabase/migrations a propósito, para que ningún despliegue la aplique solo.
 -- Cuando se apruebe: moverla a supabase/migrations con su fecha y aplicarla.
 -- Se prueba en un PostgreSQL vacío con supabase/tests/local/correr.sh.
