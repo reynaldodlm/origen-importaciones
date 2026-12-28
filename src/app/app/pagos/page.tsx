@@ -17,9 +17,9 @@ export default function Pagos() {
   return (
     <>
       <PageHeader
-        label="Tu dinero · cada peso con su comprobante"
+        label="Cada pago con su comprobante"
         title="Pagos"
-        accent="Claros"
+        accent="Nada pendiente"
         right={
           <dl className="flex gap-4 sm:gap-6">
             <Cifra k="Por pagar" v="0" />
@@ -40,25 +40,25 @@ export default function Pagos() {
               <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
                 Los pagos aparecen cuando apruebas una cotización. Subir un comprobante no confirma el pago: lo confirma finanzas.
               </p>
-              <Link href="/app/operaciones" className="mt-6 inline-flex h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white hover:bg-[#C94812]">
-                Ver mis envíos <Icon.Arrow size={16} />
+              <Link href="/app/operaciones" className="mt-6 inline-flex h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white hover:bg-action-ink">
+                Ver mis pedidos <Icon.Arrow size={16} />
               </Link>
               <p className="mt-4 text-[11px] text-ink-2/70">Imagen ilustrativa</p>
             </div>
           </div>
         </Reveal>
         <Reveal delay={0.16}>
-          <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8">
-            <p className="label flex items-center gap-2 text-white/55">
+          <div className="card h-full p-6 sm:p-8">
+            <p className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
               <Icon.Lock size={14} /> Así funciona
             </p>
             <ol className="mt-6 grid gap-5">
               {STEPS.map((s, i) => (
                 <li key={s.t} className="grid grid-cols-[44px_1fr] items-start gap-3">
-                  <span className="cond grid size-11 place-items-center rounded-2xl bg-white/10 text-[22px]">{i + 1}</span>
+                  <span className="cond grid size-11 place-items-center rounded-2xl bg-mist text-[22px]">{i + 1}</span>
                   <div>
                     <p className="text-[16px] font-semibold">{s.t}</p>
-                    <p className="mt-0.5 text-[14px] text-white/60">{s.d}</p>
+                    <p className="mt-0.5 text-[14px] text-ink-2">{s.d}</p>
                   </div>
                 </li>
               ))}

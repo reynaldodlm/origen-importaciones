@@ -9,7 +9,7 @@ import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
 import { Cuerpo, FilterPills, PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "Rastrear" };
+export const metadata: Metadata = { title: "Pedidos" };
 
 const FILTERS = [
   { id: "todas", label: "Todas" },
@@ -36,11 +36,11 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
   return (
     <>
       <PageHeader
-        label="Tus envíos · de origen a tu puerta"
-        title="Rastrear"
+        label="Lo que cotizaste y lo que viene en camino"
+        title="Pedidos"
         accent={counts["te-esperan"] ? `${counts["te-esperan"]} te esperan` : undefined}
         right={
-          <Link href="/app/traer" className="hidden h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white transition hover:bg-[#C94812] sm:inline-flex">
+          <Link href="/app/traer" className="hidden h-12 items-center gap-2 rounded-[16px] bg-action px-6 text-[14px] font-semibold text-white transition hover:bg-action-ink sm:inline-flex">
             Nueva cotización <Icon.Arrow size={16} />
           </Link>
         }
@@ -88,7 +88,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
                     className="card group block !rounded-[26px] p-5 transition duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 sm:p-6"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12px] text-ink-2">{r.code}</span>
+                      <span className="tabular rounded-full bg-mist px-2.5 py-1 text-[12px] font-medium text-ink-2">{r.code}</span>
                       <StatusPill status={r.status} />
                     </div>
                     <p className="cond-soft mt-5 line-clamp-2 text-[26px] leading-[1.02]">{r.title}</p>
@@ -121,9 +121,9 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
                     )}
                     <span className="mt-5 flex items-center justify-between border-t border-mist pt-4 text-[13px] font-semibold">
                       {r.is_textile_kg ? (
-                        <span className="flex items-center gap-1.5 text-ink-2"><Icon.Bale size={16} /> Por kilo</span>
+                        <span className="flex items-center gap-1.5 text-ink-2"><Icon.Bale size={16} /> Ropa por kilo</span>
                       ) : (
-                        <span className="flex items-center gap-1.5 text-ink-2"><Icon.Container size={16} /> Mercancía</span>
+                        <span className="text-ink-2">{draft ? "Sin enviar" : `Etapa ${at + 1} de ${JOURNEY.length}`}</span>
                       )}
                       <span className="flex items-center gap-1 text-action">
                         {draft ? "Terminar" : r.status === "info_solicitada" ? "Responder" : "Ver detalle"}

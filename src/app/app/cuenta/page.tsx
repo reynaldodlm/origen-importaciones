@@ -10,6 +10,11 @@ import { signOut } from "@/app/entrar/actions";
 export const metadata: Metadata = { title: "Cuenta" };
 
 const ROLE = { propietario: "Propietario", autorizador: "Autoriza compras", lector: "Solo lectura" } as const;
+const PUEDE = {
+  propietario: "Puedes ver y enviar todo lo de tu empresa.",
+  autorizador: "Puedes enviar solicitudes y responder a tu asesor.",
+  lector: "Puedes ver todo, pero no enviar ni responder.",
+} as const;
 
 export default async function Cuenta() {
   const s = await requireClient();
@@ -17,24 +22,27 @@ export default async function Cuenta() {
   const input = "field mt-1.5 h-12 w-full rounded-2xl bg-mist/70 px-4 text-[16px] font-normal outline-none focus:bg-white focus:shadow-[inset_0_0_0_2px_var(--color-action)]";
   return (
     <>
-      <PageHeader label="Tú y tu equipo" title="Cuenta" accent={org?.organizations?.name ?? undefined} compact />
+      <PageHeader label="Tus datos y tu empresa" title="Tu cuenta" compact />
       <Cuerpo>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
       <Reveal delay={0.08}>
-        <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8">
-          <div className="relative flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-[22px] font-semibold">
-              {(org?.organizations?.name ?? "?").slice(0, 1).toUpperCase()}
+        <div className="card p-6 sm:p-8">
+          <div className="flex items-center gap-4">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-action text-[22px] font-semibold text-white">
+              {(org?.organizations?.name ?? "?").replace(/^Demo · /, "").slice(0, 1).toUpperCase()}
             </span>
             <div className="min-w-0">
-              <p className="text-[12px] text-white/55">Organización</p>
-              <p className="cond break-words text-[28px] leading-tight sm:text-[36px]">{org?.organizations?.name ?? "Sin organización"}</p>
+              <p className="text-[12px] text-ink-2">Tu empresa</p>
+              <p className="cond break-words text-[26px] leading-tight sm:text-[32px]">{org?.organizations?.name ?? "Sin empresa"}</p>
             </div>
           </div>
           {org && (
-            <p className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[13px]">
-              <Icon.Lock size={14} /> Tu acceso: {ROLE[org.role]}
-            </p>
+            <div className="mt-6 rounded-2xl bg-mist px-4 py-3.5">
+              <p className="flex items-center gap-2 text-[14px] font-semibold">
+                <Icon.Lock size={14} /> {ROLE[org.role]}
+              </p>
+              <p className="mt-1 text-[14px] text-ink-2">{PUEDE[org.role]}</p>
+            </div>
           )}
         </div>
       </Reveal>

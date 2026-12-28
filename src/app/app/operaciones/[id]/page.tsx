@@ -8,7 +8,6 @@ import { Flag, Icon } from "@/components/icons";
 import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
 import { Cuerpo, PageHeader } from "@/components/page-header";
-import { VistaCamion } from "@/components/vista-camion";
 import { Tabs } from "@/components/tabs";
 import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
@@ -56,7 +55,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   const resumen = (
     <div className="grid gap-10">
       {team.length > 0 && (
-        <section>
+        <section id="preguntas" className="scroll-mt-28">
           <div className="flex items-baseline justify-between">
             <h2 className="cond-soft text-[26px]">{openTeam.length > 0 ? "Tu asesor te pregunta" : "Preguntas de tu asesor"}</h2>
             {openTeam.length > 0 && (
@@ -71,14 +70,13 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       )}
 
       {latest && (
-        <section className="navy-lux grain relative overflow-hidden rounded-[28px] p-6 text-white sm:p-8">
-          <div className="blueprint-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-          <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(0,230,118,0.35),transparent_65%)]" />
-          <p className="relative flex items-center gap-2 text-[11px] font-semibold text-progress">
-            <Icon.Check size={14} /> Alcance definido · versión {latest.version}
+        <section className="card relative overflow-hidden p-6 sm:p-8">
+          <p className="flex items-center gap-2 text-[12px] font-semibold text-progress-ink">
+            <span className="grid size-6 place-items-center rounded-full bg-progress text-white"><Icon.Check size={13} /></span>
+            Alcance definido · versión {latest.version}
           </p>
-          <p className="relative mt-4 whitespace-pre-line text-[17px] leading-relaxed">{latest.summary}</p>
-          <p className="relative mt-5 flex flex-wrap items-center gap-2 text-[13px] text-white/55">
+          <p className="mt-4 whitespace-pre-line text-[17px] leading-relaxed">{latest.summary}</p>
+          <p className="mt-5 flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
             <Flag c={latest.origin_country ?? ""} size={16} /> Búsqueda en {latest.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(latest.created_at)}. Esta versión ya no cambia; si algo se ajusta, se crea una nueva.
           </p>
         </section>
@@ -130,7 +128,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
         <span className="absolute bottom-2 left-[5px] top-2 w-px bg-gradient-to-b from-action via-line to-transparent" aria-hidden />
         {(events ?? []).map((e, i) => (
           <li key={e.id} className="relative">
-            <span className={cx("absolute -left-6 top-1.5 size-[11px] rounded-full border-2 border-surface", i === 0 ? "bg-action shadow-[0_0_0_4px_rgba(0,64,255,0.15)]" : "bg-ink-2/40")} />
+            <span className={cx("absolute -left-6 top-1.5 size-[11px] rounded-full border-2 border-surface", i === 0 ? "bg-action shadow-[0_0_0_4px_rgba(226,87,27,0.15)]" : "bg-ink-2/40")} />
             <p className="text-[15px]">{e.message}</p>
             <p className="tabular mt-0.5 text-[12px] text-ink-2">{fmtDate(e.created_at, true)}</p>
           </li>
@@ -147,7 +145,6 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
         compact
         label={`Expediente ${r.code} · ${origen} → México`}
         title={r.title}
-        right={<VistaCamion dark codigo={`${r.code} · ${r.is_textile_kg ? "POR KILO" : "40HC"}`} tone={r.status === "info_solicitada" ? "naranja" : "azul"} className="aspect-[16/8] w-full rounded-[22px] lg:w-[440px]" />}
       >
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-white p-0.5">
@@ -162,11 +159,11 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
         <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{STATUS_COPY[r.status]?.client}</p>
         <div className="mt-6 flex max-w-[520px] items-center gap-3 text-[14px]">
           <span className="flex items-center gap-2 font-semibold">
-            {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-white/20" />}
+            {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-mist" />}
             {origen}
           </span>
-          <span className="relative h-px flex-1 bg-[repeating-linear-gradient(90deg,#fff_0_4px,transparent_4px_8px)] opacity-40">
-            <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-[#F38A50]" />
+          <span className="relative h-px flex-1 bg-[repeating-linear-gradient(90deg,var(--color-ink-2)_0_4px,transparent_4px_8px)] opacity-50">
+            <span className="travel absolute -top-[2px] size-[5px] rounded-full bg-action" />
           </span>
           <span className="flex items-center gap-2 font-semibold">
             <Flag c="MX" size={20} /> México
@@ -197,6 +194,11 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
               </span>
             </div>
             <Journey status={r.status} className="mt-6" />
+            {openTeam.length > 0 && writable && (
+              <a href="#preguntas" className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:w-auto">
+                Responder a tu asesor <Icon.Arrow size={16} />
+              </a>
+            )}
           </section>
         </Reveal>
 
