@@ -34,7 +34,7 @@ const FORMAS: Record<"entrar" | "horizonte", Geometria> = {
   // Pantallas de acceso: el globo sale por abajo del panel.
   entrar: (w, h) => {
     const r = Math.min(Math.max(w * 0.62, 260), h * 0.95, 620);
-    return w >= 1024 ? { cx: w * 0.58, cy: h * 0.98, r } : { cx: w * 0.6, cy: h + r * 0.38, r: Math.min(w * 0.8, 420) };
+    return w >= 1024 ? { cx: w * 0.58, cy: h * 0.98, r } : (() => { const rm = Math.min(w * 0.85, 360); return { cx: w * 0.7, cy: h + rm * 0.45, r: rm }; })();
   },
   // Inicio de la app: una franja de mundo, como el horizonte bajo el contenedor.
   horizonte: (w, h) => {
