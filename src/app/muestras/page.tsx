@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const OPCIONES = [
-  { href: "/muestras/1", n: "1", t: "El contenedor", d: "Un tráiler enorme al frente. Al elegir un servicio cambia lo que va dentro." },
-  { href: "/muestras/2", n: "2", t: "La ruta", d: "Un mapa claro con los barcos saliendo de China y de Turquía hacia México." },
-  { href: "/muestras/3", n: "3", t: "Cotiza aquí", d: "La cotización empieza en la primera pantalla y la carga se llena a la vista." },
+  { href: "/muestras/1", n: "1", t: "Tu contenedor", d: "Un contenedor enorme llega y lo llenas contestando tres preguntas. Al bajar, el mundo gira hasta México." },
+  { href: "/muestras/2", n: "2", t: "El mundo", d: "El globo de día y a color. Eliges China o Turquía, gira y se dibuja la ruta con el barco." },
+  { href: "/muestras/3", n: "3", t: "Arma tu carga", d: "Una grúa de puerto baja un contenedor por cada respuesta y el tráiler se lleva tu carga." },
 ];
 
 export default function Muestras() {

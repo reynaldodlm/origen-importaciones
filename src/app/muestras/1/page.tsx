@@ -1,6 +1,4 @@
-import { PortadaContenedor } from "@/components/muestras/contenedor";
-
-export const metadata = { title: "Opción 1 · El contenedor" };
+import { PortadaContenedor } from "@/components/muestras/tu-contenedor";
 
 export default function Muestra1() {
   return <PortadaContenedor />;

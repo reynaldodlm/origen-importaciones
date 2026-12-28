@@ -1,7 +1,5 @@
-import { PortadaCotiza } from "@/components/muestras/cotiza";
-
-export const metadata = { title: "Opción 3 · Cotiza aquí" };
+import { PortadaCarga } from "@/components/muestras/arma-tu-carga";
 
 export default function Muestra3() {
-  return <PortadaCotiza />;
+  return <PortadaCarga />;
 }

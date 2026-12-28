@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/anybody/wdth.css";
+import "@fontsource-variable/instrument-sans/wdth.css";
+import "@fontsource-variable/sora";
+import "@fontsource-variable/big-shoulders-display";
 import { Selector } from "@/components/muestras/selector";
 
 export const metadata: Metadata = { title: "Tres portadas para elegir" };

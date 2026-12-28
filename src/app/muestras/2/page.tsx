@@ -1,8 +1,5 @@
-import { PortadaRuta } from "@/components/muestras/ruta";
-import { mapaPortada } from "@/lib/mapa";
-
-export const metadata = { title: "Opción 2 · La ruta" };
+import { PortadaMundo } from "@/components/muestras/mundo";
 
 export default function Muestra2() {
-  return <PortadaRuta mapa={mapaPortada()} />;
+  return <PortadaMundo />;
 }
