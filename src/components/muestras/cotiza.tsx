@@ -20,8 +20,8 @@ const IDEAS = ["Playeras", "Termos", "Sillas", "Juguetes", "Ropa por kilo"];
 const CUANTO: { id: Cuanto; t: string; d: string; cajas: number }[] = [
   { id: "muestra", t: "Unas muestras", d: "Para probar antes", cajas: 1 },
   { id: "tarimas", t: "Unas tarimas", d: "Pedido chico", cajas: 6 },
-  { id: "medio", t: "Medio contenedor", d: "Pedido mediano", cajas: 14 },
-  { id: "completo", t: "Un contenedor", d: "Pedido grande", cajas: 28 },
+  { id: "medio", t: "Medio contenedor", d: "Pedido mediano", cajas: 15 },
+  { id: "completo", t: "Un contenedor", d: "Pedido grande", cajas: 30 },
 ];
 
 const SUGERENCIA: Record<Cuanto, { t: string; d: string }> = {
@@ -31,61 +31,60 @@ const SUGERENCIA: Record<Cuanto, { t: string; d: string }> = {
   completo: { t: "Contenedor completo", d: "Todo el espacio es para ti." },
 };
 
-/** Tráiler en línea blanca con 28 lugares que se llenan de cajas. */
+/** Tráiler en línea blanca con 30 lugares que se llenan de cajas. */
 function TrailerCarga({ cajas, kilo }: { cajas: number; kilo: boolean }) {
-  const COLS = 14;
-  const FILAS = 2;
-  const W = 40;
-  const H = 40;
-  const X0 = 46;
-  const Y0 = 92;
+  const COLS = 10;
+  const FILAS = 3;
+  const W = 52;
+  const X0 = 28;
+  const Y0 = 30;
   const lugares = Array.from({ length: COLS * FILAS }, (_, i) => i);
+  const pos = (i: number) => ({ x: X0 + (i % COLS) * W, y: Y0 + (FILAS - 1 - Math.floor(i / COLS)) * W });
+  const PACAS = ["#FF6500", "#FFD000", "#00E676", "#FFFFFF"];
   return (
-    <svg viewBox="0 0 760 260" className="h-auto w-full" role="img" aria-label="Ilustración: tráiler que se llena según la cantidad elegida">
-      {/* caja del remolque */}
-      <rect x="36" y="82" width={COLS * W + 20} height={FILAS * H + 20} rx="6" fill="none" stroke="#fff" strokeWidth="3" />
+    <svg viewBox="0 0 700 262" className="h-auto w-full" role="img" aria-label="Ilustración: tráiler que se llena según la cantidad elegida">
+      <rect x="18" y="20" width={COLS * W + 16} height={FILAS * W + 16} rx="8" fill="#fff" fillOpacity="0.06" stroke="#fff" strokeWidth="3" />
       {lugares.map((i) => {
-        const c = i % COLS;
-        const f = FILAS - 1 - Math.floor(i / COLS);
-        return <rect key={`l${i}`} x={X0 + c * W} y={Y0 + f * H} width={W - 4} height={H - 4} rx="3" fill="none" stroke="#fff" strokeOpacity="0.22" strokeDasharray="3 4" />;
+        const { x, y } = pos(i);
+        return <rect key={`l${i}`} x={x} y={y} width={W - 6} height={W - 6} rx="4" fill="none" stroke="#fff" strokeOpacity="0.25" strokeDasharray="3 4" />;
       })}
       <AnimatePresence>
         {lugares.slice(0, cajas).map((i) => {
-          const c = i % COLS;
-          const f = FILAS - 1 - Math.floor(i / COLS);
+          const { x, y } = pos(i);
+          const s = W - 6;
           return (
             <motion.g
               key={`c${i}${kilo ? "k" : ""}`}
-              initial={{ y: -70, opacity: 0 }}
+              initial={{ y: -80, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -30, opacity: 0, transition: { duration: 0.15 } }}
               transition={{ type: "spring", stiffness: 380, damping: 24, delay: i * 0.025 }}
             >
               {kilo ? (
                 <>
-                  <rect x={X0 + c * W} y={Y0 + f * H} width={W - 4} height={H - 4} rx="9" fill={["#FF6500", "#FFD000", "#00E676", "#FFFFFF"][i % 4]} />
-                  <rect x={X0 + c * W + 9} y={Y0 + f * H} width="3" height={H - 4} fill="#030D1C" opacity="0.35" />
-                  <rect x={X0 + c * W + 24} y={Y0 + f * H} width="3" height={H - 4} fill="#030D1C" opacity="0.35" />
+                  <rect x={x} y={y} width={s} height={s} rx="12" fill={PACAS[i % 4]} />
+                  <rect x={x + 12} y={y} width="4" height={s} fill="#030D1C" opacity="0.3" />
+                  <rect x={x + s - 16} y={y} width="4" height={s} fill="#030D1C" opacity="0.3" />
                 </>
               ) : (
                 <>
-                  <rect x={X0 + c * W} y={Y0 + f * H} width={W - 4} height={H - 4} rx="3" fill="#FF6500" />
-                  <rect x={X0 + c * W} y={Y0 + f * H} width={W - 4} height="8" rx="2" fill="#D95500" />
-                  <rect x={X0 + c * W + (W - 4) / 2 - 2} y={Y0 + f * H} width="4" height={H - 4} fill="#FFB27A" />
+                  <rect x={x} y={y} width={s} height={s} rx="4" fill="#FF6500" />
+                  <rect x={x} y={y} width={s} height="10" rx="3" fill="#D95500" />
+                  <rect x={x + s / 2 - 3} y={y} width="6" height={s} fill="#FFB27A" />
+                  <rect x={x + 6} y={y + s - 12} width="14" height="6" rx="1" fill="#fff" opacity="0.85" />
                 </>
               )}
             </motion.g>
           );
         })}
       </AnimatePresence>
-      {/* chasis y cabina */}
-      <line x1="30" y1="200" x2="720" y2="200" stroke="#fff" strokeWidth="3" />
-      <path d="M626 200 V120 q0 -14 14 -16 l44 -6 q12 -2 19 8 l22 34 q5 8 5 18 V200" fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M668 110 l26 -3 l20 30 h-46 z" fill="#fff" fillOpacity="0.18" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
-      {[96, 150, 204, 664, 716].map((cx) => (
+      <line x1="10" y1="206" x2="690" y2="206" stroke="#fff" strokeWidth="3" />
+      <path d="M574 206 V96 q0 -16 16 -18 l50 -7 q14 -2 22 9 l24 38 q6 9 6 21 V206" fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M622 84 l30 -4 l22 34 h-52 z" fill="#fff" fillOpacity="0.2" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+      {[80, 140, 200, 610, 664].map((cx) => (
         <g key={cx}>
-          <circle cx={cx === 716 ? 704 : cx} cy="214" r="17" fill="#0040FF" stroke="#fff" strokeWidth="3" />
-          <circle cx={cx === 716 ? 704 : cx} cy="214" r="5" fill="#fff" />
+          <circle cx={cx} cy="222" r="20" fill="#0040FF" stroke="#fff" strokeWidth="3" />
+          <circle cx={cx} cy="222" r="6" fill="#fff" />
         </g>
       ))}
     </svg>
@@ -132,6 +131,21 @@ export function PortadaCotiza() {
             ¿Qué quieres traer?
           </motion.h1>
           <p className="mt-3 text-[17px] text-[#555D69]">Empieza tu cotización aquí. Te toma un minuto.</p>
+
+          <div className="relative mt-6 overflow-hidden rounded-3xl bg-[#0040FF] px-4 pb-3 pt-4 text-white lg:hidden">
+            <div className="flex items-center justify-between gap-3">
+              <p className="truncate text-[17px] font-semibold tracking-[-0.02em]">
+                {que.trim() || "Tu producto"} · {sel.t.toLowerCase()}
+              </p>
+              <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold" style={MONO}>
+                {pais === "china" ? "CN" : "TR"} → MX
+              </span>
+            </div>
+            <div className="mt-2">
+              <TrailerCarga cajas={sel.cajas} kilo={kilo} />
+            </div>
+            <p className="text-[11px] text-white/60">Ilustración</p>
+          </div>
 
           <label className="mt-7 block">
             <span className="sr-only">Producto</span>
@@ -200,9 +214,9 @@ export function PortadaCotiza() {
       </section>
 
       {/* Lado derecho: la carga a la vista */}
-      <section className="relative flex flex-col justify-between overflow-hidden bg-[#0040FF] px-5 pb-24 pt-8 text-white sm:px-10 lg:min-h-dvh lg:px-12 lg:pt-[72px]">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-[#030D1C] px-5 pb-24 pt-6 lg:bg-[#0040FF] text-white sm:px-10 lg:min-h-dvh lg:px-12 lg:pt-[72px]">
         <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-white/10 blur-3xl" />
-        <div className="relative flex items-start justify-between gap-4">
+        <div className="relative hidden items-start justify-between gap-4 lg:flex">
           <div>
             <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-white/70">Tu carga</p>
             <AnimatePresence mode="wait">
@@ -212,7 +226,7 @@ export function PortadaCotiza() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.25 }}
-                className="mt-1 text-[28px] font-[650] leading-tight tracking-[-0.03em] sm:text-[34px]"
+                className="mt-1 text-[30px] font-[650] leading-[1.05] tracking-[-0.04em] sm:text-[44px]"
               >
                 {que.trim() || "Tu producto"} · {sel.t.toLowerCase()}
               </motion.p>
@@ -223,7 +237,7 @@ export function PortadaCotiza() {
           </span>
         </div>
 
-        <div className="relative my-8 lg:my-0">
+        <div className="relative my-8 hidden lg:my-0 lg:block">
           <TrailerCarga cajas={sel.cajas} kilo={kilo} />
           <p className="mt-2 text-[12px] text-white/60">Ilustración</p>
         </div>

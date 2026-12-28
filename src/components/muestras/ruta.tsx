@@ -19,9 +19,9 @@ const COLOR: Record<Origen, string> = { china: "#E2462F", turquia: "#0040FF" };
 
 // Encuadres del mapa: completo en computadora, una ruta a la vez en celular.
 const VISTA = {
-  completo: "60 214 1440 330",
-  china: "70 196 780 500",
-  turquia: "690 196 780 500",
+  completo: "40 170 1480 480",
+  china: "70 150 780 640",
+  turquia: "720 150 780 640",
 };
 
 function useAncho() {
@@ -77,15 +77,16 @@ function Barco({ ruta, color, inicio, activo }: { ruta: React.RefObject<SVGPathE
   );
 }
 
-function Puerto({ x, y, nombre, lado, tipo }: { x: number; y: number; nombre: string; lado: "izq" | "der"; tipo: "origen" | "destino" }) {
-  const dx = lado === "der" ? 12 : -12;
+function Puerto({ x, y, nombre, lado, tipo }: { x: number; y: number; nombre: string; lado: "izq" | "der" | "abajo"; tipo: "origen" | "destino" }) {
+  const dx = lado === "der" ? 12 : lado === "izq" ? -12 : 0;
+  const dy = lado === "abajo" ? 24 : 4.5;
   return (
     <g>
       {tipo === "destino" && (
         <motion.circle cx={x} cy={y} r="6" fill="none" stroke="#101114" strokeWidth="1.5" animate={{ r: [6, 16], opacity: [0.6, 0] }} transition={{ duration: 2, repeat: Infinity }} />
       )}
       <circle cx={x} cy={y} r="5.5" fill={tipo === "destino" ? "#101114" : "#fff"} stroke="#101114" strokeWidth="2" />
-      <text x={x + dx} y={y + 4.5} textAnchor={lado === "der" ? "start" : "end"} fontSize="13" fontWeight="600" fill="#101114" style={MONO}>
+      <text x={x + dx} y={y + dy} textAnchor={lado === "der" ? "start" : lado === "izq" ? "end" : "middle"} fontSize="13" fontWeight="600" fill="#101114" style={MONO}>
         {nombre}
       </text>
     </g>
@@ -158,8 +159,8 @@ export function PortadaRuta({ mapa }: { mapa: Mapa }) {
         </div>
       </section>
 
-      <section className="relative mt-6 flex-1 md:mt-2">
-        <div className="relative z-10 mx-auto flex max-w-[1320px] flex-wrap items-center gap-2 px-5 sm:px-8">
+      <section className="relative mt-6 flex min-h-[440px] flex-1 flex-col md:mt-4">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-2 px-5 sm:px-8">
           {(
             [
               ["ambos", "Las dos rutas"],
@@ -186,27 +187,27 @@ export function PortadaRuta({ mapa }: { mapa: Mapa }) {
           </span>
         </div>
 
-        <div className="relative -mt-2 md:-mt-6">
+        <div className="absolute inset-0">
           <motion.svg
             viewBox={vista}
             animate={{ viewBox: vista }}
             transition={{ duration: reduce ? 0 : 1.2, ease: [0.4, 0, 0.2, 1] }}
-            preserveAspectRatio="xMidYMid meet"
-            className="block h-auto w-full"
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 block h-full w-full"
             role="img"
             aria-label="Mapa de ejemplo con dos rutas por mar: de China a Manzanillo y de Turquía a Veracruz"
           >
             <defs>
               <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#F6F2EA" />
-                <stop offset="0.25" stopColor="#D9ECEA" />
+                <stop offset="0.3" stopColor="#F6F2EA" />
+                <stop offset="0.42" stopColor="#D9ECEA" />
                 <stop offset="1" stopColor="#C6E2DF" />
               </linearGradient>
               <filter id="sombra-tierra" x="-5%" y="-5%" width="110%" height="110%">
                 <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#7A6A4F" floodOpacity="0.18" />
               </filter>
             </defs>
-            <rect x="0" y="0" width="1600" height="760" fill="url(#mar)" />
+            <rect x="-200" y="-200" width="2000" height="1200" fill="url(#mar)" />
             <path d={mapa.reticula} fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="0.8" />
             <path d={mapa.tierra} fill="#EADFC8" stroke="#fff" strokeWidth="1.2" filter="url(#sombra-tierra)" />
 
@@ -218,9 +219,8 @@ export function PortadaRuta({ mapa }: { mapa: Mapa }) {
                   d={mapa.rutas[o]}
                   fill="none"
                   stroke={COLOR[o]}
-                  strokeWidth="2.4"
+                  strokeWidth="3"
                   strokeLinecap="round"
-                  strokeDasharray="1 7"
                   initial={reduce ? false : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={{ duration: 2.2, delay: o === "china" ? 0.3 : 0.6, ease: [0.4, 0, 0.2, 1] }}
@@ -231,7 +231,10 @@ export function PortadaRuta({ mapa }: { mapa: Mapa }) {
             <Puerto {...P.shenzhen} lado="der" tipo="origen" />
             <Puerto {...P.mersin} lado="der" tipo="origen" />
             <Puerto {...P.manzanillo} lado="izq" tipo="destino" />
-            <Puerto {...P.veracruz} lado="der" tipo="destino" />
+            <Puerto {...P.veracruz} lado="abajo" tipo="destino" />
+            <text x={(P.manzanillo.x + P.veracruz.x) / 2} y={P.manzanillo.y - 26} textAnchor="middle" fontSize="15" fontWeight="800" letterSpacing="3" fill="#101114" style={BRICOLAGE}>
+              MÉXICO
+            </text>
 
             <Barco ruta={refChina} color={COLOR.china} inicio={2} activo={activo("china")} />
             <Barco ruta={refTurquia} color={COLOR.turquia} inicio={9} activo={activo("turquia")} />
@@ -239,24 +242,24 @@ export function PortadaRuta({ mapa }: { mapa: Mapa }) {
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#C6E2DF] to-transparent" />
         </div>
+        <div className="absolute inset-x-0 bottom-20 z-10 flex justify-center px-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl bg-white/90 px-4 py-3 shadow-[0_14px_34px_-18px_rgba(16,17,20,0.4)] backdrop-blur">
+            {[
+              ["1", "Encontramos la fábrica"],
+              ["2", "Revisamos antes de salir"],
+              ["3", "Lo sigues hasta tu puerta"],
+            ].map(([n, t]) => (
+              <div key={n} className="flex items-center gap-2 text-[13px] sm:text-[14px]">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#101114] text-[12px] font-bold text-white" style={MONO}>
+                  {n}
+                </span>
+                <span className="font-medium leading-tight">{t}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
-      <div className="relative z-10 -mt-20 mb-20 flex justify-center px-5">
-        <div className="flex items-center gap-4 rounded-2xl bg-white/90 px-4 py-3 shadow-[0_14px_34px_-18px_rgba(16,17,20,0.4)] backdrop-blur">
-          {[
-            ["1", "Encontramos la fábrica"],
-            ["2", "Revisamos antes de salir"],
-            ["3", "Lo sigues hasta tu puerta"],
-          ].map(([n, t]) => (
-            <div key={n} className="flex items-center gap-2 text-[13px] sm:text-[14px]">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#101114] text-[12px] font-bold text-white" style={MONO}>
-                {n}
-              </span>
-              <span className="font-medium leading-tight">{t}</span>
-            </div>
-          ))}
-        </div>
-      </div>
     </main>
   );
 }

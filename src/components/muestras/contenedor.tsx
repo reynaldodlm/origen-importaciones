@@ -191,7 +191,7 @@ function Contenedor({ carga }: { carga: Carga }) {
 
 function Camion({ carga, llego }: { carga: Carga; llego: boolean }) {
   return (
-    <svg viewBox="0 0 1200 420" className="h-auto w-full" role="img" aria-label="Ilustración: tráiler con un contenedor de 40 pies visto de lado">
+    <svg viewBox="0 112 1200 300" className="h-auto w-full" role="img" aria-label="Ilustración: tráiler con un contenedor de 40 pies visto de lado">
       {/* sombra en el piso */}
       <ellipse cx="600" cy="392" rx="560" ry="14" fill="#000" opacity="0.08" />
       {/* plataforma del remolque */}
@@ -339,19 +339,15 @@ export function PortadaContenedor() {
           </motion.div>
         </div>
 
-        <div className="relative mt-4 sm:-mt-2">
+        <div className="relative mt-8 sm:mt-6">
           <motion.div
+            className="w-[140%] sm:w-full"
             initial={reduce ? false : { x: "70%" }}
             animate={{ x: 0 }}
             transition={{ duration: 1.5, ease: [0.16, 0.8, 0.25, 1] }}
           >
             <Camion carga={carga} llego={llego || !!reduce} />
           </motion.div>
-          <div className="absolute right-0 top-2 hidden items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[12px] text-[#555D69] backdrop-blur sm:flex">
-            <span style={{ fontFamily: "'JetBrains Mono Variable', monospace" }}>12.19 × 2.44 × 2.90 m</span>
-            <span className="text-[#9EA3AA]">·</span>
-            Ilustración
-          </div>
           <AnimatePresence mode="wait">
             <motion.p
               key={carga}
@@ -364,9 +360,10 @@ export function PortadaContenedor() {
               {LEYENDA[carga]}
             </motion.p>
           </AnimatePresence>
+          <p className="mt-0.5 text-center text-[12px] text-[#9EA3AA]">Ilustración</p>
         </div>
 
-        <div id="servicios" className="no-scrollbar -mx-5 mt-6 flex snap-x gap-3 overflow-x-auto px-5 pb-24 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        <div id="servicios" className="no-scrollbar -mx-5 mt-6 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-24 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {SERVICIOS.map((s) => {
             const on = carga === s.id;
             return (
