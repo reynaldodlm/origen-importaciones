@@ -205,6 +205,7 @@ export function Wizard({
     <>
       <PageHeader
         compact
+        mundo="franja"
         label={`Cotizar · ${kind.title}`}
         title={STEPS[step]}
         accent={`Paso ${step + 1} de ${STEPS.length}`}

@@ -18,6 +18,7 @@ export function PageHeader({
   children,
   className,
   compact,
+  mundo = "horizonte",
 }: {
   label?: ReactNode;
   title: ReactNode;
@@ -27,14 +28,16 @@ export function PageHeader({
   children?: ReactNode;
   className?: string;
   compact?: boolean;
+  /** "franja" deja menos mundo y sube el contenido, para flujos como Cotizar. */
+  mundo?: "horizonte" | "franja";
 }) {
   return (
     <section className={cx("relative isolate overflow-clip bg-[#F3F1E4] text-ink", className)}>
-      <Mundo forma="horizonte" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
+      <Mundo forma={mundo} className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
       <div
         className={cx(
           "relative z-[1] mx-auto grid max-w-[1280px] gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
-          compact ? "pb-[220px] pt-6 sm:pt-8 lg:pb-[270px]" : "pb-[236px] pt-8 sm:pt-12 lg:pb-[290px]",
+          mundo === "franja" ? "pb-[148px] pt-6 sm:pt-8 lg:pb-[170px]" : compact ? "pb-[220px] pt-6 sm:pt-8 lg:pb-[270px]" : "pb-[236px] pt-8 sm:pt-12 lg:pb-[290px]",
         )}
       >
         <Reveal className="min-w-0">

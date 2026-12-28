@@ -30,7 +30,7 @@ const PUNTOS = [
   { lonlat: LUGARES.mexico.lonlat, etiqueta: "México", color: NARANJA, lado: "izq" as const },
 ];
 
-const FORMAS: Record<"entrar" | "horizonte", Geometria> = {
+const FORMAS: Record<"entrar" | "horizonte" | "franja", Geometria> = {
   // Pantallas de acceso: el globo sale por abajo del panel.
   entrar: (w, h) => {
     const r = Math.min(Math.max(w * 0.62, 260), h * 0.95, 620);
@@ -46,6 +46,15 @@ const FORMAS: Record<"entrar" | "horizonte", Geometria> = {
     const r = Math.min(Math.max(w * 0.95, 330), 520);
     return { cx: w * 0.6, cy: h - Math.min(h * 0.62, 220) + r, r };
   },
+  // Flujos de trabajo (Cotizar): una franja más baja para que el formulario quede arriba.
+  franja: (w, h) => {
+    if (w >= 1024) {
+      const r = Math.min(Math.max(w * 0.4, 480), 640);
+      return { cx: w * 0.72, cy: h - Math.min(h * 0.5, 170) + r, r };
+    }
+    const r = Math.min(Math.max(w * 0.95, 330), 520);
+    return { cx: w * 0.6, cy: h - Math.min(h * 0.5, 148) + r, r };
+  },
 };
 
 export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: { forma: keyof typeof FORMAS; className?: string }) {
@@ -54,7 +63,7 @@ export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: {
       className={className}
       paleta={PALETA_ORIGEN}
       geometria={FORMAS[forma]}
-      centro={forma === "entrar" ? [-100, -30] : [-92, -28]}
+      centro={forma === "entrar" ? [-100, -30] : forma === "franja" ? [-92, -40] : [-92, -28]}
       giro={forma === "entrar" ? 4 : 1.5}
       rutas={RUTAS_TENUES}
       puntos={PUNTOS}
