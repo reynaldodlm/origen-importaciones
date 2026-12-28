@@ -32,8 +32,8 @@ export default function Pagos() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <Reveal delay={0.1}>
           <div className="card grid h-full items-center gap-6 overflow-hidden p-6 sm:grid-cols-[220px_1fr] sm:p-8">
-            <div className="relative aspect-square overflow-hidden rounded-[22px] bg-mist">
-              <Image src="/visuales/v2/10-bodega-mexico-960.webp" alt="" fill sizes="220px" className="object-cover" />
+            <div className="relative aspect-[5/2] overflow-hidden rounded-[22px] bg-mist sm:aspect-square">
+              <Image src="/visuales/v2/10-bodega-mexico-960.webp" alt="" fill sizes="(min-width: 640px) 220px, 100vw" className="object-cover" />
             </div>
             <div>
               <p className="cond text-[36px] leading-tight sm:text-[44px]">Aún no hay pagos</p>
