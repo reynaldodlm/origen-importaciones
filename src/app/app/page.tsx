@@ -73,7 +73,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
     <>
       {/* Arriba, como la portada: el mundo asoma como horizonte bajo el saludo. */}
       <section className="relative isolate overflow-clip">
-        <Mundo forma="horizonte" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
+        <Mundo forma="horizonte" className="pointer-events-none absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,#000_calc(100%-64px),transparent)]" />
         <div className="mx-auto max-w-[880px] px-5 pb-[236px] pt-8 sm:px-8 sm:pt-12 lg:pb-[290px]">
           {sp.aviso === "sin-acceso" && (
             <p className="mb-6 rounded-2xl bg-review/30 px-4 py-3 text-[14px] font-medium text-ink">Esa sección es solo para el equipo interno.</p>
