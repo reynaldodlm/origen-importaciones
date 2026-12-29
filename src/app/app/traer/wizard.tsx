@@ -8,7 +8,7 @@ import { Button, cx } from "@/components/ui";
 import { ENTRY_ICON, Flag, Icon } from "@/components/icons";
 import { ENTRY_KINDS, FIELDS, TEXTILE_TYPES, clarity, type Brief, type EntryKind, type FieldKey } from "@/lib/brief";
 import { decimal, limpiarBrief, tituloDe } from "@/lib/limpiar";
-import { createDraft, saveDraft, submitDraft } from "../actions";
+import { createDraft, quitarBorrador, saveDraft, submitDraft } from "../actions";
 import { Cuerpo, PageHeader } from "@/components/page-header";
 
 type Draft = {
@@ -38,6 +38,7 @@ export function Wizard({
   initialOrigin = "sin_definir",
   initialBrief,
   dePortada = false,
+  quitable = false,
 }: {
   orgId: string;
   draft: Draft;
@@ -46,6 +47,8 @@ export function Wizard({
   initialOrigin?: "CN" | "TR" | "sin_definir";
   initialBrief?: Brief;
   dePortada?: boolean;
+  /** La base ya permite quitar un borrador (propuesta quitar_borrador). */
+  quitable?: boolean;
 }) {
   const router = useRouter();
   const [entry, setEntry] = useState<EntryKind | null>(initialEntry);
@@ -503,6 +506,7 @@ export function Wizard({
                 </Button>
               )}
             </div>
+            {quitable && id && <QuitarBorrador id={id} />}
           </div>
 
           <aside className="hidden lg:block">
@@ -798,6 +802,53 @@ function ClarityRing({ percent }: { percent: number }) {
         <p className="tabular text-[34px] font-semibold tracking-[-0.03em]">{percent}%</p>
         <p className="text-[12px] text-ink-2">claridad</p>
       </div>
+    </div>
+  );
+}
+
+/** Quitar un borrador repetido: pide confirmación y no borra nada (queda en el historial como cancelado). */
+function QuitarBorrador({ id }: { id: string }) {
+  const router = useRouter();
+  const [abierto, setAbierto] = useState(false);
+  const [quitando, setQuitando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="mt-5 px-2 text-center">
+      {!abierto ? (
+        <button type="button" onClick={() => setAbierto(true)} className="text-[13px] font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+          ¿Lo tienes repetido? Quitar este borrador
+        </button>
+      ) : (
+        <div className="mx-auto max-w-[420px] rounded-[18px] bg-white p-4 text-left shadow-[0_0_0_1px_var(--color-line)]">
+          <p className="text-[14px] font-semibold">¿Quitar este borrador?</p>
+          <p className="mt-1 text-[13px] leading-snug text-ink-2">Deja de verse en tus solicitudes. Tu asesor no lo recibe porque no lo mandaste.</p>
+          {error && (
+            <p role="alert" className="mt-2 text-[13px] text-pending-ink">
+              {error}
+            </p>
+          )}
+          <div className="mt-3 flex gap-2">
+            <Button
+              variant="soft"
+              disabled={quitando}
+              onClick={async () => {
+                setQuitando(true);
+                const r = await quitarBorrador(id);
+                if (r.ok) router.push("/app");
+                else {
+                  setError(r.error);
+                  setQuitando(false);
+                }
+              }}
+            >
+              {quitando ? "Quitando…" : "Sí, quitarlo"}
+            </Button>
+            <Button variant="soft" onClick={() => setAbierto(false)} disabled={quitando}>
+              Dejarlo
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

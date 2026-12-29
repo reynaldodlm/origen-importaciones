@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { Wizard } from "./wizard";
 import { Cuerpo, PageHeader } from "@/components/page-header";
 import { leerPortada, traeAlgo } from "@/lib/portada";
+import { puedeQuitarBorrador } from "../actions";
 
 export const metadata: Metadata = { title: "Traer algo" };
 
@@ -24,8 +25,7 @@ export default async function TraerPage({ searchParams }: PageProps<"/app/traer"
               <Icon.Lock size={22} />
             </span>
             <p className="text-[15px] text-ink-2">
-              Puedes ver las operaciones de tu organización. Para crear una solicitud, pide a quien autoriza en tu equipo que
-              lo haga o que cambie tu acceso.
+              Puedes ver las operaciones de tu organización. Para crear una solicitud, pide a quien autoriza en tu equipo que lo haga o que cambie tu acceso.
             </p>
           </div>
         </Cuerpo>
@@ -76,6 +76,7 @@ export default async function TraerPage({ searchParams }: PageProps<"/app/traer"
       initialOrigin={origen}
       initialBrief={initialBrief}
       dePortada={dePortada}
+      quitable={draft ? await puedeQuitarBorrador() : false}
     />
   );
 }

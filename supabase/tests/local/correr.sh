@@ -88,3 +88,9 @@ echo "== cotizacion_completa sobre la base de hoy"; (cd supabase/tests/local && 
 echo "== avance_pago con cotizacion_completa"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f avance_pago.sql | tail -2 | head -1)
 psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/reversas/cotizacion_completa.sql
 [[ "$(huella4)" == "$antes" ]] && echo "== reversa de cotizacion_completa: base igual que antes" || { echo "FALLA | la reversa de cotizacion_completa no deja la base igual"; exit 1; }
+# Quitar borrador (propuesta sola sobre la base de hoy): sus pruebas, y su reversa deja todo como estaba.
+antes=$(huella4)
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/propuestas/20261229_quitar_borrador.sql
+echo "== quitar_borrador sobre la base de hoy"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f quitar_borrador.sql | tail -2 | head -1)
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/reversas/quitar_borrador.sql
+[[ "$(huella4)" == "$antes" ]] && echo "== reversa de quitar_borrador: base igual que antes" || { echo "FALLA | la reversa de quitar_borrador no deja la base igual"; exit 1; }
