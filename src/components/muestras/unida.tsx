@@ -20,6 +20,8 @@ const CREMA = "#F3F1E4";
 const ARENA = "#E3DDC8";
 const TINTA = "#14201E";
 const NARANJA = "#E2571B";
+/** Fondo de botones con texto blanco: 4.7 a 1 (el naranja de las rutas queda en 3.7 a 1). */
+const NARANJA_BOTON = "#C94A14";
 const SORA = "'Sora Variable', system-ui, sans-serif";
 
 const PALETA: Paleta = {
@@ -46,6 +48,9 @@ const P_PRODUCTO: Pregunta = { id: "producto", t: "¿Qué quieres traer?", ph: "
 const P_CANTIDAD: Pregunta = { id: "cantidad", t: "¿Cuánto, más o menos?", op: ["Una muestra", "Unas cajas", "Medio contenedor", "Un contenedor"] };
 const P_DESDE: Pregunta = { id: "desde", t: "¿Desde dónde?", op: ["China", "Turquía"] };
 const P_CIUDAD: Pregunta = { id: "ciudad", t: "¿A qué ciudad lo llevamos?", ph: "Guadalajara, Monterrey..." };
+
+const INICIO_ORIGEN: [number, number] = [96, 14];
+const INICIO_MEXICO: [number, number] = [-112, 10];
 
 const aOrigen = (v: string): Origen => (v === "Turquía" ? "turquia" : "china");
 const valor = (p: Pregunta, v: string) => (p.id === "desde" ? aOrigen(v) : v.trim());
@@ -122,15 +127,21 @@ export function PortadaUnida() {
 function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Origen) => void; cotizar: () => void }) {
   const globo = useRef<GloboApi>(null);
   const rutas = useMemo(() => rutasDe(desde, true), [desde]);
+  // Abre mirando a China y Turquía y viaja hasta México. Con movimiento reducido, abre donde se ven China y México.
+  useEffect(() => {
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = window.setTimeout(() => globo.current?.volarA(quieto ? VISTA.china : INICIO_MEXICO, quieto ? 1 : 4200), quieto ? 0 : 1400);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
-    <section className="relative h-[100svh] min-h-[640px] w-full overflow-clip">
+    <section className="relative h-[100svh] min-h-[540px] w-full overflow-clip">
       <Globo
         ref={globo}
         className="absolute inset-0 h-full w-full"
         paleta={PALETA}
-        centro={[-130, 8]}
-        giro={5}
+        centro={INICIO_ORIGEN}
+        giro={3}
         arrastrable
         rutas={rutas}
         barco={desde ? { rutaId: desde, segundos: 14, color: NARANJA } : null}
@@ -138,10 +149,12 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
         fuente={SORA}
         geometria={(w, h) =>
           w >= 1024
-            ? { cx: w * 0.76, cy: h * 0.9, r: Math.min(w * 0.48, h * 0.8) }
-            : w >= 640
-              ? { cx: w * 0.62, cy: h * 0.8, r: Math.min(w * 0.6, h * 0.5) }
-              : { cx: w * 0.52, cy: Math.max(240, h * 0.29) + Math.min(w * 0.88, h * 0.41), r: Math.min(w * 0.88, h * 0.41) }
+            ? { cx: w * 0.82, cy: h * 0.92, r: Math.min(w * 0.44, h * 0.76) }
+            : w >= 640 && h < 720
+              ? { cx: w * 0.8, cy: h * 0.98, r: Math.min(w * 0.42, h * 0.72) }
+              : w >= 640
+                ? { cx: w * 0.62, cy: h * 0.8, r: Math.min(w * 0.6, h * 0.5) }
+                : { cx: w * 0.52, cy: Math.max(240, h * 0.29) + Math.min(w * 0.88, h * 0.41), r: Math.min(w * 0.88, h * 0.41) }
         }
         etiquetaAria="Mundo con rutas de ejemplo de China y Turquía a México. Se puede girar."
       />
@@ -158,7 +171,8 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: [0.2, 0.7, 0.2, 1] }}
-          className="mt-6 max-w-[13ch] text-[38px] font-[200] leading-[1.02] tracking-[-0.045em] sm:text-[56px] lg:mt-14 lg:max-w-[12.5ch] lg:text-[clamp(60px,5.4vw,96px)]"
+          style={{ textShadow: "0 0 18px #F3F1E4, 0 0 2px #F3F1E4" }}
+          className="mt-6 max-w-[13ch] text-[38px] font-[260] leading-[1.02] tracking-[-0.045em] sm:text-[56px] lg:mt-14 lg:max-w-[12.5ch] lg:text-[clamp(56px,4.9vw,88px)] [@media(min-width:640px)_and_(max-height:720px)]:mt-4 [@media(min-width:640px)_and_(max-height:720px)]:text-[44px]"
         >
           {TITULO}
         </motion.h1>
@@ -169,10 +183,15 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
-          className="pointer-events-auto mb-7 flex w-full flex-col gap-2 rounded-[26px] border border-white/60 bg-[#F3F1E4]/72 p-2 shadow-[0_24px_60px_-24px_rgba(20,32,30,0.55)] backdrop-blur-xl sm:mb-8 lg:mb-12 lg:w-fit lg:flex-row lg:items-center lg:rounded-full"
+          className="pointer-events-auto mb-7 flex w-full flex-col gap-2 rounded-[26px] border border-white/60 bg-[#F3F1E4]/80 p-2 shadow-[0_24px_60px_-24px_rgba(20,32,30,0.55)] backdrop-blur-xl sm:mb-6 sm:w-fit sm:flex-row sm:items-center sm:rounded-full lg:mb-12"
         >
-          <div role="group" aria-label="Desde dónde" className="flex items-center gap-1 lg:pl-2">
-            <span className="hidden pr-2 pl-3 text-[14px] text-[#14201E]/65 lg:inline">Desde</span>
+          <div role="group" aria-label="Paso 1: desde dónde" className="flex flex-wrap items-center gap-1 sm:flex-nowrap sm:pl-2">
+            <span className="flex w-full items-center gap-2 px-2 pt-1 pb-1 text-[13px] font-medium text-[#14201E]/80 sm:w-auto sm:pt-0 sm:pr-2 sm:pb-0">
+              <span className="grid size-6 place-items-center rounded-full text-[12px] font-semibold text-white" style={{ background: TINTA }} aria-hidden>
+                1
+              </span>
+              Desde dónde
+            </span>
             {(["china", "turquia"] as const).map((o) => (
               <button
                 key={o}
@@ -182,7 +201,7 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
                   globo.current?.volarA(VISTA[o], 1200);
                 }}
                 aria-pressed={desde === o}
-                className={`relative h-13 flex-1 rounded-full px-6 text-[16px] font-medium transition lg:h-12 lg:flex-none ${desde === o ? "text-[#F3F1E4]" : "bg-white/50 hover:bg-white/80 lg:bg-transparent"}`}
+                className={`relative h-13 flex-1 rounded-full px-6 text-[16px] font-medium transition sm:h-12 sm:flex-none ${desde === o ? "text-[#F3F1E4]" : "bg-white/50 hover:bg-white/80 sm:bg-transparent"}`}
               >
                 {desde === o && (
                   <motion.span
@@ -199,8 +218,8 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
           <button
             type="button"
             onClick={cotizar}
-            className="h-13 rounded-full px-9 text-[16px] font-semibold text-white transition hover:brightness-110 active:scale-[0.98] lg:ml-1 lg:h-12"
-            style={{ background: NARANJA }}
+            className="h-13 rounded-full px-9 text-[16px] font-semibold text-white transition hover:brightness-110 active:scale-[0.98] sm:ml-1 sm:h-12"
+            style={{ background: NARANJA_BOTON }}
           >
             Cotizar
           </button>
@@ -216,12 +235,16 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
 
 const LAT = -58;
 
-function escenario(w: number, h: number) {
+// En celular el contenedor queda cerca del texto y baja cuando se abren las preguntas.
+const ARRIBA_CERRADO = 190;
+const ARRIBA_ABIERTO = 310;
+
+function escenario(w: number, h: number, abierto = false) {
   const movil = w < 640;
   const largo = movil ? w * 2.6 : Math.min(w * 1.2, h * 1.9);
   const izq = movil ? w * 0.045 : w * 0.05;
   const alto = (largo * ALTO) / LARGO;
-  const base = h * (movil ? 0.74 : 0.8);
+  const base = movil ? Math.min(h * 0.74, (abierto ? ARRIBA_ABIERTO : ARRIBA_CERRADO) + alto) : h * 0.8;
   return { movil, largo, izq, alto, base };
 }
 
@@ -254,7 +277,9 @@ function ParteContenedor({
   const desde = r.desde ?? "china";
 
   const rutas = useMemo(() => rutasDe(r.desde, false), [r.desde]);
-  const e = escenario(tam.w, tam.h);
+  const abierto = abrir && visto;
+  const e = escenario(tam.w, tam.h, abierto);
+  const baseSuave = useRef<number | null>(null);
   // En celular el contenedor sale de la pantalla a propósito; lo que se contesta va solo en la parte que se ve.
   const huecoIzq = e.izq + (HUECO.x / LARGO) * e.largo;
   const huecoAncho = (HUECO.w / LARGO) * e.largo;
@@ -317,7 +342,11 @@ function ParteContenedor({
                   claro && "ring-1 ring-[#14201E]/15 focus:ring-2 focus:ring-[#E4571E]",
                 )}
               />
-              <button type="submit" className="h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold text-white sm:px-5" style={{ background: NARANJA }}>
+              <button
+                type="submit"
+                className="h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold text-white sm:px-5"
+                style={{ background: NARANJA_BOTON }}
+              >
                 Meter
               </button>
             </div>
@@ -344,10 +373,13 @@ function ParteContenedor({
         puntos={PUNTOS}
         fuente={SORA}
         geometria={(w, h) => {
-          const s = escenario(w, h);
+          const s = escenario(w, h, abierto);
+          const previa = baseSuave.current;
+          const base = quieto || previa === null || Math.abs(previa - s.base) < 0.5 ? s.base : previa + (s.base - previa) * 0.09;
+          baseSuave.current = base;
           const rad = Math.max(w * (s.movil ? 2.6 : 1.9), 1500);
           const cx = s.izq + Math.min(w - s.izq, s.largo) / 2;
-          return { cx, cy: s.base - 26 + rad, r: rad };
+          return { cx, cy: base - 26 + rad, r: rad };
         }}
         etiquetaAria="El mundo bajo tu contenedor"
       />
@@ -366,7 +398,7 @@ function ParteContenedor({
       </div>
 
       <motion.div
-        className="absolute z-20"
+        className="absolute z-20 transition-[top] duration-700 ease-out motion-reduce:transition-none"
         style={{ left: e.izq, width: e.largo, top: e.base - e.alto, transformOrigin: "60% 100%" }}
         initial={{ x: -e.largo * 1.1 }}
         animate={!enVista ? { x: -e.largo * 1.1 } : quieto ? { x: 0, rotate: 0 } : { x: 0, rotate: [0, 0, 0.7, -0.25, 0] }}
@@ -524,9 +556,9 @@ function ParteGrua({ r, responder }: { r: Resp; responder: (p: Partial<Resp>) =>
       </svg>
 
       <div className="pointer-events-none relative z-10 flex h-full flex-col px-5 pt-8 sm:px-8 lg:px-14" style={movil ? undefined : { paddingTop: 215 * s }}>
-        <Paso n={3} t="A dónde" />
+        <Paso n={3} t={!pendiente || pendiente.id === "ciudad" ? "A dónde" : "Antes de salir"} />
         <h2 className="mt-3 max-w-[14ch] text-[30px] font-[250] leading-[1.06] tracking-[-0.04em] sm:text-[44px] lg:text-[clamp(44px,3.6vw,64px)]">
-          Hasta tu negocio.
+          {!pendiente || pendiente.id === "ciudad" ? "Hasta tu negocio." : "Nos falta un dato."}
         </h2>
 
         <div className="flex-1" />
@@ -589,7 +621,7 @@ function ParteGrua({ r, responder }: { r: Resp; responder: (p: Partial<Resp>) =>
                   onClick={enviar}
                   disabled={!listo || saliendo}
                   className="mt-4 h-13 w-full rounded-xl text-[16px] font-semibold text-white transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
-                  style={{ background: NARANJA }}
+                  style={{ background: NARANJA_BOTON }}
                 >
                   Cotizar
                 </button>

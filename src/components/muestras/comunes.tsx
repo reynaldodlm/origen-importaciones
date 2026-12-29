@@ -25,5 +25,11 @@ export function Marca({ color = "currentColor", className = "" }: { color?: stri
 
 /** Rótulo pequeño y honesto para lo que es ilustración o ejemplo. */
 export function Rotulo({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <span className={`pointer-events-none select-none text-[11px] font-medium tracking-[0.01em] opacity-60 ${className}`}>{children}</span>;
+  return (
+    <span
+      className={`pointer-events-none select-none rounded-full bg-[#F3F1E4]/90 px-2.5 py-1 text-[12px] font-medium tracking-[0.01em] text-[#14201E] ${className}`}
+    >
+      {children}
+    </span>
+  );
 }
