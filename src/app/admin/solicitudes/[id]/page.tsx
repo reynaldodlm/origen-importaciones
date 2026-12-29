@@ -61,14 +61,25 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
       ])
     : [{ data: [] }, { data: [] }];
   const approvedQ = (quotes ?? []).find((q) => q.status === "aprobada");
-  const [{ data: track }, { data: pays }] = approvedQ
+  const [{ data: track, error: trackErr }, { data: pays }] = approvedQ
     ? await Promise.all([
-        s.supabase.from("tracking_events").select("id, stage, happened_on, place, note, corrects, created_at").eq("request_id", id),
+        s.supabase.from("tracking_events").select("id, stage, happened_on, place, note, corrects, created_at, opens_installment").eq("request_id", id),
         s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").eq("request_id", id),
       ])
-    : [{ data: [] }, { data: [] }];
+    : [{ data: [], error: null }, { data: [] }];
+  // Si la base todavía no guarda qué pago abre cada avance, la consulta de arriba falla: se lee sin esa columna.
+  const gated = !trackErr;
+  const trackRows = (gated ? track : (approvedQ ? (await s.supabase.from("tracking_events").select("id, stage, happened_on, place, note, corrects, created_at").eq("request_id", id)).data : [])) ?? [];
   const firstPart = ((qparts ?? []) as InstallmentRow[]).filter((i) => i.quote_id === approvedQ?.id).sort((a, b) => a.position - b.position)[0];
   const anticipoPaid = firstPart ? payState(firstPart, (pays ?? []) as PaymentRow[]).state === "pagado" : false;
+  // Siguiente pago que un avance puede abrir: el primero después del anticipo que nadie ha abierto ni está cubierto.
+  const tr = trackRows as (TrackEvent & { opens_installment?: string | null })[];
+  const fixedIds = new Set(tr.map((e) => e.corrects).filter(Boolean));
+  const openedIds = new Set(tr.filter((e) => e.opens_installment && !fixedIds.has(e.id)).map((e) => e.opens_installment));
+  const toOpen = gated
+    ? ((qparts ?? []) as InstallmentRow[]).filter((i) => i.quote_id === approvedQ?.id && i.position > 1).sort((a, b) => a.position - b.position)
+        .find((i) => !openedIds.has(i.id) && payState(i, (pays ?? []) as PaymentRow[]).state !== "pagado") ?? null
+    : null;
   const leads = s.staffRoles.includes("direccion");
   const trackEditor = s.staffRoles.some((x) => ["direccion", "asesor", "logistica", "almacen"].includes(x));
   const quoteEditor = leads || (s.staffRoles.includes("asesor") && r.advisor_id === s.uid);
@@ -109,7 +120,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           {scoped && (
             <>
               {approvedQ && (
-                <Seguimiento requestId={r.id} stage={r.stage} events={(track ?? []) as TrackEvent[]} canEdit={trackEditor} leads={leads} anticipoPaid={anticipoPaid} />
+                <Seguimiento requestId={r.id} stage={r.stage} events={tr}
+                  nextPayment={toOpen ? { id: toOpen.id, label: `Pago ${toOpen.position}: ${toOpen.label}` } : null} canEdit={trackEditor} leads={leads} anticipoPaid={anticipoPaid} />
               )}
               <Proveedores requestId={r.id} options={(opts ?? []) as SupplierOption[]} canEdit={supplierEditor} locked={pastQuote} unit={r.is_textile_kg ? "kilo" : "pieza"} />
               <Cotizacion

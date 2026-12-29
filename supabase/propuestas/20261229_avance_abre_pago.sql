@@ -9,6 +9,7 @@
 -- 3. report_payment (existente) agrega una regla: después del anticipo, solo se reporta un pago que un avance vigente abrió.
 -- 4. notices acepta el aviso 'pago_toca'.
 -- 5. Función interna _installment_open: nadie la llama desde fuera.
+-- 6. add_tracking (existente) solo corrige el avance vigente: un avance ya corregido no se corrige otra vez.
 begin;
 
 -- Antes de cambiar la regla: si ya hay un comprobante de un pago posterior al anticipo, la propuesta se detiene.
@@ -102,7 +103,13 @@ begin
   end if;
   -- Nuevo: qué pago abre este avance. Una corrección mantiene el pago que abrió el avance corregido;
   -- solo dirección lo cierra, y nunca si el cliente ya subió un comprobante que sigue en revisión o se confirmó.
-  if _corrects is not null then select e.opens_installment into _prev from public.tracking_events e where e.id = _corrects; end if;
+  -- Solo se corrige el avance vigente: así un pago no se abre ni se cierra dos veces por caminos distintos.
+  if _corrects is not null then
+    if exists (select 1 from public.tracking_events c where c.corrects = _corrects) then
+      raise exception 'Ese avance ya se corrigió; corrige el más reciente.' using errcode = 'P0001';
+    end if;
+    select e.opens_installment into _prev from public.tracking_events e where e.id = _corrects;
+  end if;
   if coalesce(_close_opened, false) then
     if _corrects is null then raise exception 'Para cerrar un pago, corrige el avance que lo abrió.' using errcode = 'P0001'; end if;
     if _prev is null then raise exception 'Ese avance no abrió ningún pago.' using errcode = 'P0001'; end if;
@@ -135,10 +142,10 @@ begin
                                           when 'aduana' then 'Tu pedido llegó a la aduana' else 'Tu pedido se entregó' end);
   perform public._notify(_req, 'avance', 'avance:' || _id, true);
   if _final is not null and _prev is null then
-    perform public._log(_req, 'pago_toca', 'Ya toca tu ' || (select lower(label) from public.installments where id = _final) || '. Súbelo en Tus pagos.');
+    perform public._log(_req, 'pago_toca', (select 'Ya toca tu pago ' || position || ': ' || label || '. Súbelo en Tus pagos.' from public.installments where id = _final));
     perform public._notify(_req, 'pago_toca', 'toca:' || _id, true);
   elsif coalesce(_close_opened, false) then
-    perform public._log(_req, 'pago_toca', 'Tu ' || (select lower(label) from public.installments where id = _prev) || ' todavía no toca. Tu asesor te explica en el avance.');
+    perform public._log(_req, 'pago_toca', (select 'Tu pago ' || position || ' (' || label || ') todavía no toca. Tu asesor te explica en el avance.' from public.installments where id = _prev));
   end if;
   return _id;
 end $$;

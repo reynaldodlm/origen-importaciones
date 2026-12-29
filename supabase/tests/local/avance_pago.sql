@@ -69,7 +69,7 @@ begin
   select id into e_open from public.tracking_events where opens_installment = i2;
   perform pg_temp.ve('Al cliente le llega el aviso de que ya toca', lucia, 'select count(*) from public.notices where kind = ''pago_toca''', 1);
   perform pg_temp.ve('A quien solo lee no le llega', oscar, 'select count(*) from public.notices where kind = ''pago_toca''', 0);
-  perform pg_temp.ve('Y lo ve en su bitácora', lucia, format('select count(*) from public.request_events where request_id = %L and message like ''Ya toca tu pago 2%%''', ropa), 1);
+  perform pg_temp.ve('Y lo ve en su bitácora', lucia, format('select count(*) from public.request_events where request_id = %L and message = ''Ya toca tu pago 2: Pago 2. Súbelo en Tus pagos.''', ropa), 1);
   perform pg_temp.ve('El cliente ve qué pago abrió el avance', lucia, 'select count(*) from public.tracking_events where opens_installment is not null', 1);
   perform pg_temp.ve('Otro cliente no ve nada de esto', marina, 'select count(*) from public.tracking_events', 0);
   perform pg_temp.prueba('El mismo pago no se abre dos veces', daniel, format('select public.add_tracking(_req => %L, _stage => ''en_fabrica'', _on => %L, _place => ''Guangzhou'', _opens => %L)', ropa, hoy, i2), 'ya está abierto');
@@ -80,13 +80,23 @@ begin
     format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Dongguan'', ''Era Dongguan, no Guangzhou'', null, %s)', ropa, hoy, e_open), null,
     format('(select count(*) = 1 from public.tracking_events where corrects = %s and opens_installment = %L)', e_open, i2));
   select id into e_corr from public.tracking_events where corrects = e_open;
+  perform pg_temp.prueba('El mismo avance no se corrige dos veces (no quedan dos avances abriendo el pago)', daniel,
+    format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Foshan'', ''Era Foshan'', null, %s)', ropa, hoy, e_open), 'ya se corrigió');
+  insert into pg_temp.t(prueba, ok, detalle) select 'Un solo avance vigente abre el Pago 2', count(*) = 1, count(*) || ' vigentes'
+    from public.tracking_events e where e.opens_installment = i2 and not exists (select 1 from public.tracking_events c where c.corrects = e.id);
   perform pg_temp.ve('El aviso no se repite al corregir', lucia, 'select count(*) from public.notices where kind = ''pago_toca''', 1);
   perform pg_temp.prueba('La corrección no cambia qué pago abrió', daniel, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Dongguan'', ''x'', null, %s, %L)', ropa, hoy, e_corr, i3), 'mantiene el pago');
   perform pg_temp.prueba('El asesor no cierra un pago abierto', daniel, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Dongguan'', ''Aún no'', null, %s, null, true)', ropa, hoy, e_corr), 'Solo dirección');
   perform pg_temp.prueba('Cerrar sin corregir el avance no se puede', paula, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Dongguan'', ''Aún no'', null, null, null, true)', ropa, hoy), 'corrige el avance');
   perform pg_temp.prueba('Dirección lo cierra mientras no haya comprobante', paula, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Dongguan'', ''Se abrió por error; aún no toca'', null, %s, null, true)', ropa, hoy, e_corr), null,
     format('(select not public._installment_open(%L))', i2));
-  perform pg_temp.ve('El cliente lee que todavía no toca', lucia, format('select count(*) from public.request_events where request_id = %L and message like ''Tu pago 2 todavía no toca%%''', ropa), 1);
+  perform pg_temp.prueba('El avance que abrió el pago ya no se corrige otra vez (no lo reabre sin dirección)', daniel,
+    format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Dongguan'', ''Otra vez'', null, %s)', ropa, hoy, e_open), 'ya se corrigió');
+  perform pg_temp.prueba('Ni la corrección que ya se corrigió', paula,
+    format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Dongguan'', ''Otra vez'', null, %s)', ropa, hoy, e_corr), 'ya se corrigió');
+  insert into pg_temp.t(prueba, ok, detalle) select 'Cerrado, ningún avance vigente abre el Pago 2', count(*) = 0, count(*) || ' vigentes'
+    from public.tracking_events e where e.opens_installment = i2 and not exists (select 1 from public.tracking_events c where c.corrects = e.id);
+  perform pg_temp.ve('El cliente lee que todavía no toca', lucia, format('select count(*) from public.request_events where request_id = %L and message like ''Tu pago 2 (Pago 2) todavía no toca%%''', ropa), 1);
   perform pg_temp.prueba('Cerrado, el Pago 2 ya no se reporta', lucia, format('select public.report_payment(%L, 6755.09, (select id from public.attachments where file_name = ''c2.pdf''))', i2), 'todavía no toca');
   perform pg_temp.prueba('Se vuelve a abrir con un avance nuevo', daniel, format('select public.add_tracking(_req => %L, _stage => ''en_camino'', _on => %L, _place => ''Puerto de Shenzhen'', _opens => %L)', ropa, hoy, i2), null,
     format('(select public._installment_open(%L))', i2));
@@ -107,9 +117,9 @@ begin
   perform pg_temp.prueba('El cliente reporta el Pago 3', lucia, format('select public.report_payment(%L, 6755.09, (select id from public.attachments where file_name = ''c3.pdf''))', i3));
   select id into p from public.payments where installment_id = i3;
   perform pg_temp.prueba('Finanzas lo rechaza', fin, format('select public.review_payment(%L, false, null, null, ''No llegó'')', p));
+  perform pg_temp.prueba('Abrir y cerrar a la vez no se puede', paula, format('select public.add_tracking(%L, ''aduana'', %L, ''Manzanillo'', ''x'', null, %s, %L, true)', ropa, hoy, e_x, i3), 'no las dos');
   perform pg_temp.prueba('Con el comprobante rechazado, dirección sí puede cerrarlo', paula, format('select public.add_tracking(%L, ''aduana'', %L, ''Manzanillo'', ''Aún no toca'', null, %s, null, true)', ropa, hoy, e_x), null,
     format('(select not public._installment_open(%L))', i3));
-  perform pg_temp.prueba('Abrir y cerrar a la vez no se puede', paula, format('select public.add_tracking(%L, ''aduana'', %L, ''Manzanillo'', ''x'', null, %s, %L, true)', ropa, hoy, e_x, i3), 'no las dos|no abrió');
   perform pg_temp.prueba('El avance sigue sin borrarse', null, 'delete from public.tracking_events', 'no se cambia');
 end $$;
 \ir resultado.sql

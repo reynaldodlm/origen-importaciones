@@ -196,6 +196,7 @@ const trackingSchema = z.object({
   place: z.string().trim().min(2).max(160),
   note: z.string().trim().max(1000),
   corrects: z.number().int().positive().nullable(),
+  opens: uuid.nullable().optional(),
 });
 
 /** El equipo registra un avance (o corrige uno). La base revisa el orden, la fecha y el primer pago. */
@@ -207,6 +208,8 @@ export async function addTracking(input: z.input<typeof trackingSchema>): Promis
   const { error } = await supabase.rpc("add_tracking", {
     _req: p.data.id, _stage: p.data.stage, _on: p.data.on, _place: p.data.place,
     _note: p.data.note || null, _attachment: null, _corrects: p.data.corrects,
+    // Solo cuando el equipo abre un pago: la base de hoy aún no conoce este dato.
+    ...(p.data.opens ? { _opens: p.data.opens } : {}),
   });
   if (error) return { ok: false, error: mensajeDeError(error) };
   revalidatePath(`/app/operaciones/${p.data.id}`);
