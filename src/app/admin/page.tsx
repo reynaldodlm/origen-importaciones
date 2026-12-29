@@ -1,117 +1,235 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
-import { loadQueue, cutoff } from "@/lib/admin-data";
-import { BUCKETS, tocaAlEquipo } from "@/lib/colas";
-import { StatusPill, relTime, cx } from "@/components/ui";
+import { loadQueue } from "@/lib/admin-data";
+import { BUCKETS } from "@/lib/colas";
 import { Reveal } from "@/components/reveal";
-import { CountUp } from "@/components/motion/count-up";
-import { Stagger, StaggerItem } from "@/components/motion/stagger";
-import { Icon } from "@/components/icons";
-import { Journey } from "@/components/journey";
-import { Cuerpo, PageHeader } from "@/components/page-header";
+import { Cuerpo } from "@/components/page-header";
+import { Barra, Encabezado, EtapaPill, Fila, Kpi, Lista, NotaEjemplo, Pill, Tarjeta, VerTodo } from "@/components/negocio/piezas";
+import { cx } from "@/components/ui";
+import {
+  avanceEnvio,
+  cliente,
+  cuando,
+  deudores,
+  fechaCorta,
+  margen,
+  operaciones,
+  pct,
+  pendientesHoy,
+  pesos,
+  pesosCorto,
+  porEtapa,
+  precio,
+  proximos,
+  resumen,
+} from "@/lib/negocio-ejemplo";
 
 const toneBg = { action: "bg-action", review: "bg-review", pending: "bg-pending", progress: "bg-progress" } as const;
-const toneText = { action: "text-action-ink", review: "text-review-ink", pending: "text-pending-ink", progress: "text-progress-ink" } as const;
 
 export default async function Mando() {
   const s = await requireStaff();
-  const all = await loadQueue(s.supabase);
-  const active = all.filter((r) => r.status !== "cancelada");
-  const counts = BUCKETS.map((b) => ({ ...b, n: active.filter(b.test).length }));
-  const total = Math.max(1, counts.reduce((a, b) => a + b.n, 0));
-  const since = cutoff(7);
-  const week = active.filter((r) => r.scope_defined_at && new Date(r.scope_defined_at).getTime() > since).length;
-  const mine = active.filter((r) => r.advisor_id === s.uid && r.status !== "alcance_definido").slice(0, 8);
   const first = (s.profile?.full_name ?? "").split(" ")[0];
+  const fecha = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Mexico_City" }).format(new Date());
 
-  const moveToday = active.filter(tocaAlEquipo).length;
-  const headline = moveToday > 0 ? `${moveToday} ${moveToday === 1 ? "pendiente" : "pendientes"} hoy` : "Todo al día";
+  const ops = operaciones();
+  const r = resumen(ops);
+  const hoy = pendientesHoy(ops);
+  const atrasadas = hoy.filter((p) => p.dias < 0).length;
+  const luego = proximos(ops).slice(0, 3);
+  const quien = deudores(ops);
+  const etapas = porEtapa(ops);
+  const ganancias = ops.filter((o) => precio(o) && o.etapa !== "cotizacion").sort((a, b) => (b.ganancia ?? 0) - (a.ganancia ?? 0));
+  const maxG = Math.max(...ganancias.map((o) => o.ganancia ?? 0));
+
+  // Solicitudes que de verdad entran por la portada (base de datos).
+  const reales = (await loadQueue(s.supabase)).filter((x) => x.status !== "cancelada");
+  const colas = BUCKETS.map((b) => ({ ...b, n: reales.filter(b.test).length }));
 
   return (
     <>
-      <PageHeader
-        label={first ? `Hola, ${first} · Centro de comando` : "Centro de comando"}
-        title={headline}
-        accent={moveToday > 1 ? "Muévelos" : moveToday === 1 ? "Muévelo" : undefined}
-        right={
-          <dl className="flex gap-4 sm:gap-6">
-            <div className="min-w-[92px] border-l border-white/12 pl-4">
-              <dt className="text-[12px] font-medium text-ink-2">Alcances, 7 días</dt>
-              <dd className="cond mt-1 text-[48px] leading-none sm:text-[60px]"><CountUp to={week} delay={0.3} /></dd>
-            </div>
-            <div className="min-w-[92px] border-l border-white/12 pl-4">
-              <dt className="text-[12px] font-medium text-ink-2">Activas</dt>
-              <dd className="cond mt-1 text-[48px] leading-none sm:text-[60px]"><CountUp to={active.length} delay={0.4} /></dd>
-            </div>
-          </dl>
-        }
+      <Encabezado
+        label={`${fecha[0].toUpperCase()}${fecha.slice(1)}${first ? ` · Hola, ${first}` : ""}`}
+        titulo={hoy.length ? `${hoy.length} cosas por mover hoy` : "Todo al día"}
+        acento={atrasadas ? `${atrasadas} ${atrasadas === 1 ? "ya atrasada" : "ya atrasadas"}` : undefined}
+        ejemplo
       />
       <Cuerpo>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {counts.map((c, i) => {
-          const pct = Math.round((c.n / total) * 100);
-          return (
-            <Reveal key={c.id} delay={0.05 + i * 0.05}>
-              <Link href={`/admin/solicitudes?cola=${c.id}`} className="card group flex h-full flex-col !rounded-[26px] p-5 transition duration-500 hover:-translate-y-1 sm:p-6">
-                <p className="flex items-center justify-between gap-2 text-[13px] font-medium text-ink-2">
-                  <span className="flex items-center gap-2">
-                    <span className={cx("size-2 rounded-full", toneBg[c.tone])} />
-                    {c.label}
-                  </span>
-                  <span className={cx("tabular rounded-full px-2 py-0.5 text-[11px] font-semibold", c.n ? "bg-mist text-ink" : "bg-mist text-ink-2/60")}>{pct}%</span>
-                </p>
-                <p className={cx("cond mt-4 text-[56px] leading-none sm:text-[72px]", c.n ? "text-ink" : "text-ink/20")}>
-                  <CountUp to={c.n} delay={0.2 + i * 0.1} />
-                </p>
-                <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-mist">
-                  <span className={cx("block h-full rounded-full", toneBg[c.tone])} style={{ width: `${pct}%` }} />
-                </span>
-                <p className="mt-3 text-[12.5px] leading-snug text-ink-2">{c.hint}</p>
-                <p className={cx("mt-auto flex items-center gap-1.5 pt-4 text-[13px] font-semibold", toneText[c.tone])}>
-                  Ver lista <Icon.Arrow size={14} className="transition-transform group-hover:translate-x-1" />
-                </p>
-              </Link>
-            </Reveal>
-          );
-        })}
-      </div>
-
-      <div className="mt-3">
-        <Reveal delay={0.12}>
-          <section className="card p-5 sm:p-7">
-            <div className="flex items-baseline justify-between">
-              <h2 className="cond text-[30px] leading-[1] sm:text-[36px]">Mi cola</h2>
-              <Link href="/admin/solicitudes" className="group flex items-center gap-1 text-[13px] font-medium text-action-ink">
-                Todas <Icon.Arrow size={14} className="transition group-hover:translate-x-0.5" />
-              </Link>
+        <div className="grid gap-3 lg:grid-cols-12">
+          <Reveal className="lg:col-span-12">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <Kpi
+                href="/admin/dinero#te-deben"
+                k="Te deben hoy"
+                tono="action"
+                v={pesosCorto(r.teDeben)}
+                sub={`${quien.length} clientes · ${pesosCorto(r.vencido)} vencido`}
+              />
+              <Kpi
+                href="/admin/dinero#ganancia"
+                k="Ganancia aprobada"
+                tono="progress"
+                v={pesosCorto(r.ganancia)}
+                sub={`Margen ${pct(r.margen)} sobre ${pesosCorto(r.ventas)} vendidos`}
+              />
+              <Kpi href="/admin/envios" k="En camino" tono="pending" v={r.enCamino.length} sub={`${r.porSalir.length} más por salir de fábrica`} />
+              <Kpi href="/admin/dinero#fabricas" k="Debes a fábricas" tono="review" v={pesosCorto(r.debesFabricas)} sub="Se paga al aprobar calidad" />
             </div>
-            {mine.length === 0 ? (
-              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-dashed border-line p-5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-canvas"><Icon.Search size={20} /></span>
-                <p className="text-[14px] text-ink-2">No tienes solicitudes asignadas. Toma una de “Nuevas sin tomar”.</p>
-              </div>
-            ) : (
-              <Stagger as="ul" className="mt-3 divide-y divide-mist">
-                {mine.map((r) => (
-                  <StaggerItem as="li" key={r.id}>
-                    <Link href={`/admin/solicitudes/${r.id}`} className="group flex items-center gap-3 py-3.5">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-mist transition duration-500 group-hover:bg-action group-hover:text-white">
-                        {r.is_textile_kg ? <Icon.Bale size={19} /> : <Icon.Container size={19} />}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[14.5px] font-medium transition-transform duration-500 group-hover:translate-x-0.5">{r.title}</p>
-                        <p className="tabular truncate text-[12px] text-ink-2">{r.code} · {r.organizations?.name} · {relTime(r.updated_at)}</p>
-                      </div>
-                      <Journey status={r.status} stage={r.stage} labels={false} className="hidden w-[160px] md:grid" />
-                      <StatusPill status={r.status} stage={r.stage} staff />
-                    </Link>
-                  </StaggerItem>
+          </Reveal>
+
+          <Reveal delay={0.05} className="lg:col-span-7">
+            <Tarjeta titulo="Hoy toca" accion={<VerTodo href="/admin/operaciones">Operaciones</VerTodo>}>
+              <Lista>
+                {hoy.map((p) => (
+                  <Fila
+                    key={p.op.codigo}
+                    href={`/admin/operaciones/${p.op.codigo}`}
+                    tono={p.dias < 0 ? "action" : "pending"}
+                    titulo={p.texto}
+                    sub={`${p.op.codigo} · ${p.op.producto} · ${cliente(p.op.clienteId).nombre}`}
+                    derecha={<Pill tono={p.dias < 0 ? "action" : "muted"}>{p.dias < 0 ? `${-p.dias} días tarde` : p.quien}</Pill>}
+                  />
                 ))}
-              </Stagger>
-            )}
-          </section>
-        </Reveal>
-      </div>
+              </Lista>
+              {luego.length > 0 && (
+                <div className="mt-3 rounded-[18px] bg-mist/60 p-2 sm:p-3">
+                  <p className="px-2 pt-1 text-[12px] font-semibold text-ink-2">Después</p>
+                  <Lista>
+                    {luego.map((p) => (
+                      <Fila
+                        key={p.op.codigo}
+                        href={`/admin/operaciones/${p.op.codigo}`}
+                        tono="muted"
+                        titulo={p.texto}
+                        sub={`${p.op.codigo} · ${cuando(p.fecha)} · ${p.quien}`}
+                      />
+                    ))}
+                  </Lista>
+                </div>
+              )}
+            </Tarjeta>
+          </Reveal>
+
+          <div className="grid content-start gap-3 lg:col-span-5">
+            <Reveal delay={0.08}>
+              <Tarjeta titulo="Quién te debe" accion={<VerTodo href="/admin/dinero#te-deben" />}>
+                <Lista>
+                  {quien.map((d) => (
+                    <Fila
+                      key={d.cliente.id}
+                      href={`/admin/operaciones/${d.ops[0]}`}
+                      tono={d.peor < 0 ? "action" : "pending"}
+                      titulo={d.cliente.nombre}
+                      sub={d.peor < 0 ? `Vencido hace ${-d.peor} días · ${d.ops.join(", ")}` : `Vence hoy · ${d.ops.join(", ")}`}
+                      derecha={<span className="tabular text-[15px] font-semibold">{pesos(d.monto)}</span>}
+                    />
+                  ))}
+                </Lista>
+              </Tarjeta>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <Tarjeta titulo="Viene en camino" accion={<VerTodo href="/admin/envios" />}>
+                <div className="grid gap-1">
+                  {r.enCamino.map((o) => (
+                    <Link key={o.codigo} href={`/admin/operaciones/${o.codigo}`} className="group rounded-[16px] px-2 py-3 transition-colors hover:bg-mist/60">
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="min-w-0">
+                          <span className="block truncate text-[14.5px] font-semibold">{o.producto}</span>
+                          <span className="block text-[12.5px] text-ink-2">
+                            {o.codigo} · {o.origen} → {o.envio?.puerto}
+                          </span>
+                        </span>
+                        <EtapaPill etapa={o.etapa} />
+                      </span>
+                      <span className="mt-2.5 flex items-center gap-3">
+                        <Barra valor={avanceEnvio(o)} tono={o.etapa === "aduana" ? "pending" : "progress"} className="flex-1" />
+                        <span className="shrink-0 text-[12px] font-medium text-ink-2">
+                          {o.etapa === "aduana" && o.aduana
+                            ? `Aduana desde ${fechaCorta(o.aduana.desde)}`
+                            : o.envio
+                              ? `Llega ${fechaCorta(o.envio.llegada)}`
+                              : ""}
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </Tarjeta>
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.06} className="lg:col-span-12">
+            <Tarjeta titulo="De la solicitud a la entrega" accion={<VerTodo href="/admin/operaciones" />}>
+              <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+                <ol className="flex min-w-max gap-2 pb-1 lg:grid lg:min-w-0 lg:grid-cols-10">
+                  {etapas.map((e, i) => (
+                    <li key={e.id}>
+                      <Link
+                        href={`/admin/operaciones?etapa=${e.id}`}
+                        className={cx(
+                          "flex h-full w-[104px] flex-col rounded-[18px] p-3 transition-colors lg:w-auto",
+                          e.ops.length ? "bg-mist/70 hover:bg-mist" : "bg-mist/30 text-ink-2/60",
+                        )}
+                      >
+                        <span className="text-[11px] font-semibold text-ink-2">Paso {i + 1}</span>
+                        <span className={cx("cond mt-1 text-[28px] leading-none", e.ops.length ? "text-ink" : "text-ink/20")}>{e.ops.length}</span>
+                        <span className="mt-1.5 text-[12px] font-semibold leading-tight">{e.corto}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </Tarjeta>
+          </Reveal>
+
+          <Reveal delay={0.06} className="lg:col-span-7">
+            <Tarjeta titulo="Cuánto ganas en cada operación" accion={<VerTodo href="/admin/dinero#ganancia" />}>
+              <div className="grid gap-1">
+                {ganancias.map((o) => (
+                  <Link
+                    key={o.codigo}
+                    href={`/admin/operaciones/${o.codigo}`}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-[14px] px-2 py-2.5 transition-colors hover:bg-mist/60"
+                  >
+                    <span className="truncate text-[14px] font-semibold">
+                      {o.producto} <span className="font-normal text-ink-2">· {cliente(o.clienteId).nombre}</span>
+                    </span>
+                    <span className="tabular text-right text-[14px] font-semibold">
+                      {pesos(o.ganancia ?? 0)} <span className="text-[12px] font-medium text-ink-2">{pct(margen(o) ?? 0)}</span>
+                    </span>
+                    <Barra valor={(o.ganancia ?? 0) / maxG} tono={o.etapa === "entregada" ? "muted" : "progress"} className="col-span-2" />
+                  </Link>
+                ))}
+              </div>
+              <p className="mt-3 px-2 text-[12px] leading-snug text-ink-2">
+                Márgenes de ejemplo. Tú decides si la ganancia va dentro del precio o como servicio aparte.
+              </p>
+            </Tarjeta>
+          </Reveal>
+
+          <Reveal delay={0.08} className="lg:col-span-5">
+            <Tarjeta titulo="Solicitudes que llegan" accion={<VerTodo href="/admin/solicitudes">Abrir</VerTodo>}>
+              <p className="px-1 text-[12.5px] leading-snug text-ink-2">
+                Lo que mandan los clientes desde la portada. Esta parte ya funciona con la base de datos.
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {colas.map((c) => (
+                  <Link key={c.id} href={`/admin/solicitudes?cola=${c.id}`} className="rounded-[16px] bg-mist/60 p-3 transition-colors hover:bg-mist">
+                    <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink-2">
+                      <span className={cx("size-2 shrink-0 rounded-full", toneBg[c.tone])} />
+                      <span className="truncate">{c.label}</span>
+                    </span>
+                    <span className={cx("cond mt-1.5 block text-[28px] leading-none", c.n ? "text-ink" : "text-ink/25")}>{c.n}</span>
+                  </Link>
+                ))}
+              </div>
+            </Tarjeta>
+          </Reveal>
+        </div>
+        <NotaEjemplo>
+          Lo marcado como negocio de ejemplo usa clientes, fábricas, montos y márgenes inventados para enseñar cómo se lleva el negocio completo. «Solicitudes
+          que llegan» sí sale de la base de datos.
+        </NotaEjemplo>
       </Cuerpo>
     </>
   );

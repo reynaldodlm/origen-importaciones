@@ -16,8 +16,15 @@ export default async function PagosPanel() {
         <PageHeader label="Dinero" title="Pagos" accent="Solo finanzas y dirección" />
         <Cuerpo>
           <div className="card p-6 sm:p-8">
-            <p className="flex items-center gap-2 text-[15px] font-semibold"><Icon.Lock size={15} /> Los pagos los revisan finanzas y dirección.</p>
-            <p className="mt-2 text-[14px] text-ink-2">Si tu cliente subió un comprobante, ya les llegó a ellos. <Link href="/admin/solicitudes" className="font-medium text-ink underline">Volver a solicitudes</Link></p>
+            <p className="flex items-center gap-2 text-[15px] font-semibold">
+              <Icon.Lock size={15} /> Los pagos los revisan finanzas y dirección.
+            </p>
+            <p className="mt-2 text-[14px] text-ink-2">
+              Si tu cliente subió un comprobante, ya les llegó a ellos.{" "}
+              <Link href="/admin/solicitudes" className="font-medium text-ink underline">
+                Volver a solicitudes
+              </Link>
+            </p>
           </div>
         </Cuerpo>
       </>
@@ -26,7 +33,10 @@ export default async function PagosPanel() {
 
   const [{ data: rows }, { data: accounts }] = await Promise.all([
     s.supabase.rpc("payments_to_review"),
-    s.supabase.from("bank_accounts").select("id, holder, bank, clabe, active, created_by, created_at, approved_by, approved_at").order("created_at", { ascending: false }),
+    s.supabase
+      .from("bank_accounts")
+      .select("id, holder, bank, clabe, active, created_by, created_at, approved_by, approved_at")
+      .order("created_at", { ascending: false }),
   ]);
   const list = (rows ?? []) as ReviewRow[];
   const open = list.filter((r) => r.status === "en_revision");

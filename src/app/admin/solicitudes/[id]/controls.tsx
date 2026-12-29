@@ -21,7 +21,11 @@ function useRun() {
 }
 
 function ErrorLine({ error }: { error: string | null }) {
-  return error ? <p role="alert" className="mt-2 text-[13px] text-pending-ink">{error}</p> : null;
+  return error ? (
+    <p role="alert" className="mt-2 text-[13px] text-pending-ink">
+      {error}
+    </p>
+  ) : null;
 }
 
 const NEXT: Record<string, [string, string]> = {
@@ -36,9 +40,25 @@ const NEXT: Record<string, [string, string]> = {
 };
 
 export function AdminActions({
-  requestId, status, stage, changeRequested, hasAdvisor, mine, liveCount, hasProduct, suggestedOrigin,
+  requestId,
+  status,
+  stage,
+  changeRequested,
+  hasAdvisor,
+  mine,
+  liveCount,
+  hasProduct,
+  suggestedOrigin,
 }: {
-  requestId: string; status: string; stage: string; changeRequested?: boolean; hasAdvisor: boolean; mine: boolean; liveCount: number; hasProduct: boolean; suggestedOrigin: string;
+  requestId: string;
+  status: string;
+  stage: string;
+  changeRequested?: boolean;
+  hasAdvisor: boolean;
+  mine: boolean;
+  liveCount: number;
+  hasProduct: boolean;
+  suggestedOrigin: string;
 }) {
   const [panel, setPanel] = useState<"none" | "info" | "scope">("none");
   const [qs, setQs] = useState<string[]>([""]);
@@ -53,9 +73,7 @@ export function AdminActions({
     return (
       <section className="rounded-[28px] bg-progress/15 p-6">
         <p className="text-[15px] font-semibold text-progress-ink">{status === "alcance_definido" ? (next?.[0] ?? "Alcance definido") : "Sin acciones"}</p>
-        <p className="mt-1 text-[13px] text-ink-2">
-          {status === "alcance_definido" ? (next?.[1] ?? "") : "Esta solicitud no admite cambios en este estado."}
-        </p>
+        <p className="mt-1 text-[13px] text-ink-2">{status === "alcance_definido" ? (next?.[1] ?? "") : "Esta solicitud no admite cambios en este estado."}</p>
       </section>
     );
   }
@@ -63,7 +81,7 @@ export function AdminActions({
   return (
     <section className="card p-6">
       <p className="label text-ink-2">Siguiente paso</p>
-      {!hasAdvisor || (status === "enviada") ? (
+      {!hasAdvisor || status === "enviada" ? (
         <>
           <p className="mt-2 text-[15px]">{hasAdvisor && !mine ? "Otra persona del equipo la tiene asignada." : "Nadie la ha tomado todavía."}</p>
           <Button className="mt-4 w-full" disabled={pending} onClick={() => run(() => takeRequest(requestId))}>
@@ -72,7 +90,9 @@ export function AdminActions({
         </>
       ) : (
         <p className="mt-2 text-[15px]">
-          {liveCount > 0 ? `Hay ${liveCount} pendiente${liveCount === 1 ? "" : "s"} por cerrar antes del alcance.` : "Puedes definir el alcance o pedir más información."}
+          {liveCount > 0
+            ? `Hay ${liveCount} pendiente${liveCount === 1 ? "" : "s"} por cerrar antes del alcance.`
+            : "Puedes definir el alcance o pedir más información."}
         </p>
       )}
 
@@ -87,7 +107,10 @@ export function AdminActions({
           onClick={() => setPanel(panel === "scope" ? "none" : "scope")}
           disabled={!canScope}
           title={!canScope ? "Cierra los pendientes primero" : undefined}
-          className={cx("h-10 rounded-full text-[13px] font-medium transition disabled:opacity-40", panel === "scope" ? "bg-progress text-white" : "bg-mist text-ink hover:bg-mist-2")}
+          className={cx(
+            "h-10 rounded-full text-[13px] font-medium transition disabled:opacity-40",
+            panel === "scope" ? "bg-progress text-white" : "bg-mist text-ink hover:bg-mist-2",
+          )}
         >
           Definir alcance
         </button>
@@ -95,7 +118,13 @@ export function AdminActions({
 
       <AnimatePresence initial={false} mode="wait">
         {panel === "info" && (
-          <motion.div key="info" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+          <motion.div
+            key="info"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
             <div className="mt-4 grid gap-2">
               {qs.map((q, i) => (
                 <textarea
@@ -108,8 +137,21 @@ export function AdminActions({
                 />
               ))}
               <div className="flex items-center justify-between">
-                <button onClick={() => setQs((a) => (a.length < 10 ? [...a, ""] : a))} className="text-[13px] font-medium text-ink-2 hover:text-ink">+ Otra pregunta</button>
-                <Button disabled={pending} onClick={() => run(() => requestInfo(requestId, qs), () => { setQs([""]); setPanel("none"); })}>
+                <button onClick={() => setQs((a) => (a.length < 10 ? [...a, ""] : a))} className="text-[13px] font-medium text-ink-2 hover:text-ink">
+                  + Otra pregunta
+                </button>
+                <Button
+                  disabled={pending}
+                  onClick={() =>
+                    run(
+                      () => requestInfo(requestId, qs),
+                      () => {
+                        setQs([""]);
+                        setPanel("none");
+                      },
+                    )
+                  }
+                >
                   {pending ? "Enviando…" : "Enviar al cliente"}
                 </Button>
               </div>
@@ -117,12 +159,26 @@ export function AdminActions({
           </motion.div>
         )}
         {panel === "scope" && (
-          <motion.div key="scope" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+          <motion.div
+            key="scope"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
             <div className="mt-4 grid gap-3">
               <div className="grid grid-cols-2 gap-2">
                 {(["CN", "TR"] as const).map((o) => (
-                  <button key={o} onClick={() => setOrigin(o)} aria-pressed={origin === o} className={cx("h-11 rounded-xl text-[14px] font-medium", origin === o ? "bg-ink text-white" : "bg-mist text-ink")}>
-                    <span className="inline-flex items-center gap-1.5"><Flag c={o} size={16} />{o === "CN" ? "China" : "Turquía"}</span>
+                  <button
+                    key={o}
+                    onClick={() => setOrigin(o)}
+                    aria-pressed={origin === o}
+                    className={cx("h-11 rounded-xl text-[14px] font-medium", origin === o ? "bg-ink text-white" : "bg-mist text-ink")}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Flag c={o} size={16} />
+                      {o === "CN" ? "China" : "Turquía"}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -134,7 +190,15 @@ export function AdminActions({
                 className="w-full resize-none rounded-xl bg-mist/70 px-3 py-2.5 text-[14px] text-ink outline-none shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-2/60 focus:shadow-[inset_0_0_0_2px_var(--color-action)]"
               />
               <p className="text-[12px] text-ink-2">Al confirmar se guarda una versión que ya no se puede editar. El cliente la verá en su expediente.</p>
-              <Button disabled={pending || !origin} onClick={() => run(() => defineScope(requestId, origin, summary), () => setPanel("none"))}>
+              <Button
+                disabled={pending || !origin}
+                onClick={() =>
+                  run(
+                    () => defineScope(requestId, origin, summary),
+                    () => setPanel("none"),
+                  )
+                }
+              >
                 {pending ? "Guardando…" : "Confirmar alcance"}
               </Button>
             </div>
@@ -146,7 +210,13 @@ export function AdminActions({
   );
 }
 
-export function PendingAdmin({ requestId, item }: { requestId: string; item: { id: string; origin: string; question: string; status: string; answer: string | null } }) {
+export function PendingAdmin({
+  requestId,
+  item,
+}: {
+  requestId: string;
+  item: { id: string; origin: string; question: string; status: string; answer: string | null };
+}) {
   const { pending, error, run } = useRun();
   return (
     <div className={cx("rounded-[20px] bg-mist/60 p-4", item.status === "respondido" && "bg-review/15")}>
@@ -154,11 +224,17 @@ export function PendingAdmin({ requestId, item }: { requestId: string; item: { i
         <span className={cx("mt-1.5 size-2 shrink-0 rounded-full", item.status === "abierto" ? "bg-pending" : "bg-review")} />
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium">{item.question}</p>
-          <p className="text-[12px] text-ink-2">{item.origin === "no_lo_se" ? "El cliente marcó “no lo sé”" : "Pregunta del equipo"} · {item.status === "abierto" ? "sin respuesta" : "respondida"}</p>
+          <p className="text-[12px] text-ink-2">
+            {item.origin === "no_lo_se" ? "El cliente marcó “no lo sé”" : "Pregunta del equipo"} · {item.status === "abierto" ? "sin respuesta" : "respondida"}
+          </p>
           {item.answer && <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[14px]">“{item.answer}”</p>}
           <div className="mt-3 flex gap-2">
-            <Button variant="dark" className="!h-9 !px-4 !text-[13px]" disabled={pending} onClick={() => run(() => resolvePending(requestId, item.id, false))}>Resuelto</Button>
-            <Button variant="soft" className="!h-9 !px-4 !text-[13px]" disabled={pending} onClick={() => run(() => resolvePending(requestId, item.id, true))}>Descartar</Button>
+            <Button variant="dark" className="!h-9 !px-4 !text-[13px]" disabled={pending} onClick={() => run(() => resolvePending(requestId, item.id, false))}>
+              Resuelto
+            </Button>
+            <Button variant="soft" className="!h-9 !px-4 !text-[13px]" disabled={pending} onClick={() => run(() => resolvePending(requestId, item.id, true))}>
+              Descartar
+            </Button>
           </div>
           <ErrorLine error={error} />
         </div>
@@ -172,8 +248,24 @@ export function NoteForm({ requestId }: { requestId: string }) {
   const { pending, error, run } = useRun();
   return (
     <div className="mt-3">
-      <textarea rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Escribe una nota" className="w-full resize-none rounded-xl bg-mist/70 px-3 py-2.5 text-[14px] outline-none shadow-[inset_0_0_0_1px_var(--color-line)] focus:shadow-[inset_0_0_0_2px_var(--color-action)]" />
-      <Button variant="soft" className="mt-2 !h-9 !text-[13px]" disabled={pending || !body.trim()} onClick={() => run(() => addNote(requestId, body), () => setBody(""))}>
+      <textarea
+        rows={2}
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        placeholder="Escribe una nota"
+        className="w-full resize-none rounded-xl bg-mist/70 px-3 py-2.5 text-[14px] outline-none shadow-[inset_0_0_0_1px_var(--color-line)] focus:shadow-[inset_0_0_0_2px_var(--color-action)]"
+      />
+      <Button
+        variant="soft"
+        className="mt-2 !h-9 !text-[13px]"
+        disabled={pending || !body.trim()}
+        onClick={() =>
+          run(
+            () => addNote(requestId, body),
+            () => setBody(""),
+          )
+        }
+      >
         {pending ? "Guardando…" : "Guardar nota"}
       </Button>
       <ErrorLine error={error} />
@@ -194,7 +286,9 @@ export function FileLink({ file }: { file: { file_name: string; mime_type: strin
       }}
       className="flex w-full items-center gap-3 rounded-2xl bg-mist/60 px-4 py-3 text-left transition hover:bg-mist"
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white">{file.mime_type.startsWith("image/") ? <Icon.Camera size={18} /> : <Icon.Doc size={18} />}</span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white">
+        {file.mime_type.startsWith("image/") ? <Icon.Camera size={18} /> : <Icon.Doc size={18} />}
+      </span>
       <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{file.file_name}</span>
       <span className="text-[12px] text-ink-2">{busy ? "Abriendo…" : "Abrir"}</span>
     </button>

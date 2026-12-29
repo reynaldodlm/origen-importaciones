@@ -35,7 +35,9 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
   ]);
   const members = (memData ?? []) as Member[];
   const userIds = [...new Set(members.map((m) => m.user_id))];
-  const { data: profData } = userIds.length ? await s.supabase.from("profiles").select("id, full_name").in("id", userIds) : { data: [] as { id: string; full_name: string | null }[] };
+  const { data: profData } = userIds.length
+    ? await s.supabase.from("profiles").select("id, full_name").in("id", userIds)
+    : { data: [] as { id: string; full_name: string | null }[] };
   const nameOf = new Map((profData ?? []).map((p) => [p.id as string, (p.full_name as string | null) ?? null]));
 
   const rows = orgs
@@ -44,13 +46,20 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
         .filter((r) => r.org_id === o.id)
         .map((r) => ({
           ...r,
-          espera: espera({ ...r, quoteStatus: current.get(r.id)?.status, quoteValidUntil: current.get(r.id)?.valid_until, paymentInReview: inReview.has(r.id) }),
+          espera: espera({
+            ...r,
+            quoteStatus: current.get(r.id)?.status,
+            quoteValidUntil: current.get(r.id)?.valid_until,
+            paymentInReview: inReview.has(r.id),
+          }),
         }));
       const gente = members.filter((m) => m.org_id === o.id).map((m) => ({ name: nameOf.get(m.user_id) ?? "Sin nombre", role: ROLE[m.role] ?? m.role }));
       const last = pedidos.reduce((a, r) => (r.updated_at > a ? r.updated_at : a), o.created_at);
       return { ...o, pedidos, gente, last };
     })
-    .filter((o) => !q || `${o.name} ${o.gente.map((g) => g.name).join(" ")} ${o.pedidos.map((p) => `${p.code} ${p.title}`).join(" ")}`.toLowerCase().includes(q))
+    .filter(
+      (o) => !q || `${o.name} ${o.gente.map((g) => g.name).join(" ")} ${o.pedidos.map((p) => `${p.code} ${p.title}`).join(" ")}`.toLowerCase().includes(q),
+    )
     .sort((a, b) => b.last.localeCompare(a.last));
 
   const activos = rows.reduce((n, o) => n + o.pedidos.filter((p) => p.espera.quien !== "nadie").length, 0);
@@ -70,7 +79,12 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
             </dl>
             <form className="relative" action="/admin/clientes">
               <Icon.Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-ink-2" />
-              <input name="q" defaultValue={q} placeholder="Buscar cliente, persona o folio" className="h-12 w-full rounded-[16px] bg-white pl-10 pr-4 text-[14px] text-ink outline-none focus:shadow-[inset_0_0_0_2px_var(--color-action)] lg:w-[340px]" />
+              <input
+                name="q"
+                defaultValue={q}
+                placeholder="Buscar cliente, persona o folio"
+                className="h-12 w-full rounded-[16px] bg-white pl-10 pr-4 text-[14px] text-ink outline-none focus:shadow-[inset_0_0_0_2px_var(--color-action)] lg:w-[340px]"
+              />
             </form>
           </div>
         }
@@ -78,9 +92,17 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
       <Cuerpo>
         {rows.length === 0 ? (
           <div className="card grid place-items-center gap-3 px-5 py-14 text-center">
-            <span className="grid size-12 place-items-center rounded-2xl bg-mist"><Icon.Search size={22} /></span>
-            <p className="text-[15px] font-medium">{q ? "Ningún cliente coincide con tu búsqueda." : "Todavía no hay clientes con solicitudes que puedas ver."}</p>
-            {q && <Link href="/admin/clientes" className="text-[13px] font-medium text-action-ink">Ver todos</Link>}
+            <span className="grid size-12 place-items-center rounded-2xl bg-mist">
+              <Icon.Search size={22} />
+            </span>
+            <p className="text-[15px] font-medium">
+              {q ? "Ningún cliente coincide con tu búsqueda." : "Todavía no hay clientes con solicitudes que puedas ver."}
+            </p>
+            {q && (
+              <Link href="/admin/clientes" className="text-[13px] font-medium text-action-ink">
+                Ver todos
+              </Link>
+            )}
           </div>
         ) : (
           <Stagger as="ul" className="grid gap-3">
@@ -116,14 +138,24 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
                   <ul className="divide-y divide-mist">
                     {o.pedidos.map((p) => (
                       <li key={p.id}>
-                        <Link href={`/admin/solicitudes/${p.id}`} className="group grid gap-2 px-6 py-4 transition-colors duration-300 hover:bg-mist/50 sm:px-8 md:grid-cols-[96px_minmax(0,1fr)_minmax(0,1.1fr)_210px] md:items-center md:gap-4">
+                        <Link
+                          href={`/admin/solicitudes/${p.id}`}
+                          className="group grid gap-2 px-6 py-4 transition-colors duration-300 hover:bg-mist/50 sm:px-8 md:grid-cols-[96px_minmax(0,1fr)_minmax(0,1.1fr)_210px] md:items-center md:gap-4"
+                        >
                           <span className="w-fit rounded-full bg-mist px-2.5 py-1 text-[12px] text-ink-2">{p.code}</span>
                           <span className="truncate text-[14px] font-medium">{p.title}</span>
-                          <span className={cx("text-[13px]", p.espera.quien === "cliente" ? "text-pending-ink" : p.espera.quien === "equipo" ? "text-ink" : "text-ink-2")}>
+                          <span
+                            className={cx(
+                              "text-[13px]",
+                              p.espera.quien === "cliente" ? "text-pending-ink" : p.espera.quien === "equipo" ? "text-ink" : "text-ink-2",
+                            )}
+                          >
                             <span className="font-semibold">{p.espera.quien === "cliente" ? "Le toca: " : p.espera.quien === "equipo" ? "Espera: " : ""}</span>
                             {p.espera.texto}
                           </span>
-                          <span className="md:text-right"><StatusPill status={p.status} stage={p.stage} staff /></span>
+                          <span className="md:text-right">
+                            <StatusPill status={p.status} stage={p.stage} staff />
+                          </span>
                         </Link>
                       </li>
                     ))}
@@ -139,5 +171,12 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
 }
 
 function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join("") || "?"
+  );
 }

@@ -64,7 +64,11 @@ export async function adminSignedUrl(path: string): Promise<{ ok: boolean; url?:
 const supplierSchema = z.object({
   id: uuid,
   name: z.string().trim().min(2).max(160),
-  unitCost: z.string().trim().regex(/^\d{1,10}(\.\d{1,4})?$/).nullable(),
+  unitCost: z
+    .string()
+    .trim()
+    .regex(/^\d{1,10}(\.\d{1,4})?$/)
+    .nullable(),
   currency: z.enum(["USD", "CNY", "TRY", "MXN"]).nullable(),
   min: z.string().trim().max(120),
   leadDays: z.number().int().min(0).max(720).nullable(),
@@ -77,18 +81,26 @@ export async function addSupplierOption(input: z.input<typeof supplierSchema>): 
   if ((p.data.unitCost === null) !== (p.data.currency === null)) return { ok: false, error: "Si pones costo, elige su moneda." };
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("add_supplier_option", {
-    _req: p.data.id, _name: p.data.name, _unit_cost: p.data.unitCost, _currency: p.data.currency,
-    _min: p.data.min, _lead_days: p.data.leadDays, _notes: p.data.notes,
+    _req: p.data.id,
+    _name: p.data.name,
+    _unit_cost: p.data.unitCost,
+    _currency: p.data.currency,
+    _min: p.data.min,
+    _lead_days: p.data.leadDays,
+    _notes: p.data.notes,
   });
   return error ? { ok: false, error: mensajeDeError(error) } : done(p.data.id);
 }
 
 export async function updateSupplierOption(id: string, optionId: string, sample: string | null, chosen: boolean | null): Promise<AdminResult> {
-  const p = z.object({
-    id: uuid, optionId: uuid,
-    sample: z.enum(["sin_muestra", "pedida", "recibida", "aprobada", "rechazada"]).nullable(),
-    chosen: z.boolean().nullable(),
-  }).safeParse({ id, optionId, sample, chosen });
+  const p = z
+    .object({
+      id: uuid,
+      optionId: uuid,
+      sample: z.enum(["sin_muestra", "pedida", "recibida", "aprobada", "rechazada"]).nullable(),
+      chosen: z.boolean().nullable(),
+    })
+    .safeParse({ id, optionId, sample, chosen });
   if (!p.success) return { ok: false, error: "Opción inválida." };
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("update_supplier_option", { _option: p.data.optionId, _sample: p.data.sample, _chosen: p.data.chosen });
@@ -97,18 +109,33 @@ export async function updateSupplierOption(id: string, optionId: string, sample:
 
 /* ---------- Cotización ---------- */
 
-const money = z.string().trim().regex(/^\d{1,12}(\.\d{1,2})?$/);
+const money = z
+  .string()
+  .trim()
+  .regex(/^\d{1,12}(\.\d{1,2})?$/);
 const quoteSchema = z.object({
   id: uuid,
-  items: z.array(z.object({
-    concept: z.enum(["producto", "flete", "impuestos", "aduana", "entrega", "servicio", "otro"]),
-    description: z.string().trim().min(2).max(300),
-    amount: money,
-    currency: z.enum(["MXN", "USD"]),
-    estimated: z.boolean(),
-  })).min(1).max(40),
-  parts: z.array(z.object({ label: z.string().trim().min(2).max(80), amount_mxn: money })).min(1).max(6),
-  fx: z.string().trim().regex(/^\d{1,6}(\.\d{1,6})?$/).nullable(),
+  items: z
+    .array(
+      z.object({
+        concept: z.enum(["producto", "flete", "impuestos", "aduana", "entrega", "servicio", "otro"]),
+        description: z.string().trim().min(2).max(300),
+        amount: money,
+        currency: z.enum(["MXN", "USD"]),
+        estimated: z.boolean(),
+      }),
+    )
+    .min(1)
+    .max(40),
+  parts: z
+    .array(z.object({ label: z.string().trim().min(2).max(80), amount_mxn: money }))
+    .min(1)
+    .max(6),
+  fx: z
+    .string()
+    .trim()
+    .regex(/^\d{1,6}(\.\d{1,6})?$/)
+    .nullable(),
   fxSource: z.string().trim().max(160),
   fxDate: z.iso.date().nullable(),
   validUntil: z.iso.date(),
@@ -120,17 +147,29 @@ export async function saveQuoteDraft(input: QuoteInput): Promise<AdminResult & {
   const p = quoteSchema.safeParse(input);
   if (!p.success) {
     const path = p.error.issues[0]?.path[0];
-    const msg = path === "items" ? "Cada concepto lleva descripción y monto (hasta 2 decimales)."
-      : path === "parts" ? "Cada pago lleva nombre y monto en pesos."
-      : path === "validUntil" ? "Pon hasta cuándo vale la cotización."
-      : path === "fx" ? "El tipo de cambio va como número, por ejemplo 17.5." : "Revisa los datos de la cotización.";
+    const msg =
+      path === "items"
+        ? "Cada concepto lleva descripción y monto (hasta 2 decimales)."
+        : path === "parts"
+          ? "Cada pago lleva nombre y monto en pesos."
+          : path === "validUntil"
+            ? "Pon hasta cuándo vale la cotización."
+            : path === "fx"
+              ? "El tipo de cambio va como número, por ejemplo 17.5."
+              : "Revisa los datos de la cotización.";
     return { ok: false, error: msg };
   }
   const d = p.data;
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("save_quote_draft", {
-    _req: d.id, _items: d.items, _parts: d.parts, _fx: d.fx, _fx_source: d.fxSource, _fx_date: d.fxDate,
-    _valid_until: d.validUntil, _notes: d.notes,
+    _req: d.id,
+    _items: d.items,
+    _parts: d.parts,
+    _fx: d.fx,
+    _fx_source: d.fxSource,
+    _fx_date: d.fxDate,
+    _valid_until: d.validUntil,
+    _notes: d.notes,
   });
   if (error) return { ok: false, error: mensajeDeError(error) };
   done(d.id);
@@ -146,20 +185,33 @@ export async function sendQuote(id: string, quoteId: string): Promise<AdminResul
   return done(id);
 }
 
-const cents = z.string().trim().regex(/^\d{1,12}(\.\d{1,2})?$/);
+const cents = z
+  .string()
+  .trim()
+  .regex(/^\d{1,12}(\.\d{1,2})?$/);
 
 /** Finanzas o dirección confirma con lo que vio en el banco, o rechaza con el motivo. */
 export async function reviewPayment(input: { paymentId: string; ok: boolean; confirmed?: string; bankRef?: string; note?: string }): Promise<AdminResult> {
-  const p = z.object({
-    paymentId: uuid, ok: z.boolean(), confirmed: cents.optional(), bankRef: z.string().trim().max(60).optional(), note: z.string().trim().max(1000).optional(),
-  }).safeParse(input);
+  const p = z
+    .object({
+      paymentId: uuid,
+      ok: z.boolean(),
+      confirmed: cents.optional(),
+      bankRef: z.string().trim().max(60).optional(),
+      note: z.string().trim().max(1000).optional(),
+    })
+    .safeParse(input);
   if (!p.success) return { ok: false, error: "Revisa el monto y la clave de rastreo." };
-  if (p.data.ok && (!p.data.confirmed || !p.data.bankRef || p.data.bankRef.length < 4)) return { ok: false, error: "Escribe el monto que llegó al banco y la clave de rastreo." };
+  if (p.data.ok && (!p.data.confirmed || !p.data.bankRef || p.data.bankRef.length < 4))
+    return { ok: false, error: "Escribe el monto que llegó al banco y la clave de rastreo." };
   if (!p.data.ok && (!p.data.note || p.data.note.length < 3)) return { ok: false, error: "Escribe por qué no se confirma; el cliente lo va a leer." };
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("review_payment", {
-    _payment: p.data.paymentId, _ok: p.data.ok, _confirmed: p.data.ok ? p.data.confirmed : null,
-    _bank_ref: p.data.ok ? p.data.bankRef : null, _note: p.data.note || null,
+    _payment: p.data.paymentId,
+    _ok: p.data.ok,
+    _confirmed: p.data.ok ? p.data.confirmed : null,
+    _bank_ref: p.data.ok ? p.data.bankRef : null,
+    _note: p.data.note || null,
   });
   if (error) return { ok: false, error: mensajeDeError(error) };
   revalidatePath("/admin/pagos");
@@ -169,7 +221,16 @@ export async function reviewPayment(input: { paymentId: string; ok: boolean; con
 }
 
 export async function addBankAccount(input: { holder: string; bank: string; clabe: string }): Promise<AdminResult> {
-  const p = z.object({ holder: z.string().trim().min(3).max(160), bank: z.string().trim().min(2).max(80), clabe: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{18}$/)) }).safeParse(input);
+  const p = z
+    .object({
+      holder: z.string().trim().min(3).max(160),
+      bank: z.string().trim().min(2).max(80),
+      clabe: z
+        .string()
+        .transform((v) => v.replace(/\s/g, ""))
+        .pipe(z.string().regex(/^\d{18}$/)),
+    })
+    .safeParse(input);
   if (!p.success) return { ok: false, error: "Escribe titular, banco y la CLABE de 18 dígitos." };
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("add_bank_account", { _holder: p.data.holder, _bank: p.data.bank, _clabe: p.data.clabe });
@@ -206,8 +267,13 @@ export async function addTracking(input: z.input<typeof trackingSchema>): Promis
   if (p.data.corrects !== null && p.data.note.length < 3) return { ok: false, error: "Escribe qué se corrige; el cliente lo va a leer." };
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("add_tracking", {
-    _req: p.data.id, _stage: p.data.stage, _on: p.data.on, _place: p.data.place,
-    _note: p.data.note || null, _attachment: null, _corrects: p.data.corrects,
+    _req: p.data.id,
+    _stage: p.data.stage,
+    _on: p.data.on,
+    _place: p.data.place,
+    _note: p.data.note || null,
+    _attachment: null,
+    _corrects: p.data.corrects,
     // Solo cuando el equipo abre un pago: la base de hoy aún no conoce este dato.
     ...(p.data.opens ? { _opens: p.data.opens } : {}),
   });

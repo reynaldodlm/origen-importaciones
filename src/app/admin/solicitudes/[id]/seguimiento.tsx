@@ -13,9 +13,20 @@ import { Field, inputCls } from "./proveedores";
  * No se borra: se corrige con otro registro. Sin fechas estimadas ni guías inventadas.
  */
 export function Seguimiento({
-  requestId, stage, events, canEdit, leads, anticipoPaid, nextPayment = null,
+  requestId,
+  stage,
+  events,
+  canEdit,
+  leads,
+  anticipoPaid,
+  nextPayment = null,
 }: {
-  requestId: string; stage: string; events: TrackEvent[]; canEdit: boolean; leads: boolean; anticipoPaid: boolean;
+  requestId: string;
+  stage: string;
+  events: TrackEvent[];
+  canEdit: boolean;
+  leads: boolean;
+  anticipoPaid: boolean;
   /** Pago que este avance puede abrir. null si no hay o si la base aún no lo registra. */
   nextPayment?: { id: string; label: string } | null;
 }) {
@@ -27,7 +38,8 @@ export function Seguimiento({
   const [f, setF] = useState({ stage: (next ?? current ?? "en_fabrica") as TrackStage, on: todayMx(), place: "", note: "", opens: false });
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setF((x) => ({ ...x, [k]: e.target.value }));
 
   // Etapas que se pueden elegir: avanzar una o quedarse en la actual. Al corregir, la actual o (dirección) una anterior.
   const choices: TrackStage[] = open?.corrects
@@ -36,13 +48,21 @@ export function Seguimiento({
 
   const begin = (corrects: number | null) => {
     setError(null);
-    setF({ stage: (corrects ? current : next ?? current ?? "en_fabrica") as TrackStage, on: todayMx(), place: "", note: "", opens: false });
+    setF({ stage: (corrects ? current : (next ?? current ?? "en_fabrica")) as TrackStage, on: todayMx(), place: "", note: "", opens: false });
     setOpen({ corrects });
   };
   const save = () => {
     setError(null);
     start(async () => {
-      const r = await addTracking({ id: requestId, stage: f.stage, on: f.on, place: f.place, note: f.note, corrects: open?.corrects ?? null, opens: f.opens && nextPayment && !open?.corrects ? nextPayment.id : null });
+      const r = await addTracking({
+        id: requestId,
+        stage: f.stage,
+        on: f.on,
+        place: f.place,
+        note: f.note,
+        corrects: open?.corrects ?? null,
+        opens: f.opens && nextPayment && !open?.corrects ? nextPayment.id : null,
+      });
       if (!r.ok) setError(r.error);
       else setOpen(null);
     });
@@ -58,23 +78,34 @@ export function Seguimiento({
 
       {rows.length === 0 ? (
         <p className="mt-4 rounded-[22px] bg-mist/70 px-4 py-3 text-[14px]">
-          {blocked ? "En cuanto finanzas confirme el anticipo podrás registrar que el pedido está en fábrica." : "Registra el primer avance cuando la fábrica empiece."}
+          {blocked
+            ? "En cuanto finanzas confirme el anticipo podrás registrar que el pedido está en fábrica."
+            : "Registra el primer avance cuando la fábrica empiece."}
         </p>
       ) : (
         <ol className="mt-4 grid gap-2">
           {rows.map((e) => (
             <li key={e.id} className={cx("rounded-[22px] p-4", e.superseded ? "bg-mist/40 text-ink-2" : "bg-mist/70")}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className={cx("text-[14px] font-semibold", e.superseded && "line-through")}>{TRACK_LABEL[e.stage]} · {e.place}</p>
+                <p className={cx("text-[14px] font-semibold", e.superseded && "line-through")}>
+                  {TRACK_LABEL[e.stage]} · {e.place}
+                </p>
                 <p className="text-[12px] text-ink-2">{fmtDay(e.happened_on)}</p>
               </div>
               {e.corrects && <p className="mt-1 text-[12px] font-medium text-pending-ink">Corrige un avance anterior</p>}
-              {(e as TrackEvent & { opens_installment?: string | null }).opens_installment && !e.superseded && <p className="mt-1 text-[12px] font-medium text-progress-ink">Abrió el siguiente pago</p>}
+              {(e as TrackEvent & { opens_installment?: string | null }).opens_installment && !e.superseded && (
+                <p className="mt-1 text-[12px] font-medium text-progress-ink">Abrió el siguiente pago</p>
+              )}
               {e.note && <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[14px]">{e.note}</p>}
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] text-ink-2">Registrado {fmtDate(e.created_at, true)}{e.superseded ? " · corregido después" : ""}</p>
+                <p className="text-[11px] text-ink-2">
+                  Registrado {fmtDate(e.created_at, true)}
+                  {e.superseded ? " · corregido después" : ""}
+                </p>
                 {canEdit && !e.superseded && !open && (
-                  <button type="button" onClick={() => begin(e.id)} className="text-[12px] font-semibold text-ink underline-offset-4 hover:underline">Corregir</button>
+                  <button type="button" onClick={() => begin(e.id)} className="text-[12px] font-semibold text-ink underline-offset-4 hover:underline">
+                    Corregir
+                  </button>
                 )}
               </div>
             </li>
@@ -99,7 +130,12 @@ export function Seguimiento({
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Etapa">
                   <select className={inputCls} value={f.stage} onChange={set("stage")}>
-                    {choices.map((s) => <option key={s} value={s}>{TRACK_LABEL[s]}{s === current && !open.corrects ? " (sigue igual)" : ""}</option>)}
+                    {choices.map((s) => (
+                      <option key={s} value={s}>
+                        {TRACK_LABEL[s]}
+                        {s === current && !open.corrects ? " (sigue igual)" : ""}
+                      </option>
+                    ))}
                   </select>
                 </Field>
                 <Field label="Fecha" hint={fmtDay(f.on)}>
@@ -114,13 +150,24 @@ export function Seguimiento({
               </Field>
               {nextPayment && !open.corrects && (
                 <label className="flex items-start gap-3 rounded-xl bg-white px-3 py-3 text-[14px]">
-                  <input type="checkbox" className="mt-1 size-4 accent-[var(--color-action)]" checked={f.opens} onChange={(e) => setF((x) => ({ ...x, opens: e.target.checked }))} />
-                  <span><span className="font-semibold">Con este avance ya toca el {nextPayment.label}</span><br /><span className="text-[12px] text-ink-2">Al cliente le llega el aviso y se le abre ese pago. Solo dirección lo puede cerrar después.</span></span>
+                  <input
+                    type="checkbox"
+                    className="mt-1 size-4 accent-[var(--color-action)]"
+                    checked={f.opens}
+                    onChange={(e) => setF((x) => ({ ...x, opens: e.target.checked }))}
+                  />
+                  <span>
+                    <span className="font-semibold">Con este avance ya toca el {nextPayment.label}</span>
+                    <br />
+                    <span className="text-[12px] text-ink-2">Al cliente le llega el aviso y se le abre ese pago. Solo dirección lo puede cerrar después.</span>
+                  </span>
                 </label>
               )}
               {error && <p className="text-[13px] text-pending-ink">{error}</p>}
               <div className="flex flex-wrap justify-end gap-2">
-                <Button variant="ghost" onClick={() => setOpen(null)} disabled={pending}>Cancelar</Button>
+                <Button variant="ghost" onClick={() => setOpen(null)} disabled={pending}>
+                  Cancelar
+                </Button>
                 <Button onClick={save} disabled={pending || f.place.trim().length < 2 || (Boolean(open.corrects) && f.note.trim().length < 3)}>
                   {pending ? "Guardando…" : open.corrects ? "Guardar corrección" : "Guardar avance"}
                 </Button>

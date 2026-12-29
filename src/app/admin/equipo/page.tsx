@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { Cuerpo } from "@/components/page-header";
+import { Reveal } from "@/components/reveal";
+import { Encabezado, NotaEjemplo, Pill, Tarjeta } from "@/components/negocio/piezas";
+import { EQUIPO, operaciones } from "@/lib/negocio-ejemplo";
+
+export const metadata: Metadata = { title: "Equipo y permisos" };
+
+export default function Equipo() {
+  const ops = operaciones();
+  return (
+    <>
+      <Encabezado label="Ajustes · Equipo y permisos" titulo={`${EQUIPO.length} personas, cada una con su parte`} ejemplo />
+      <Cuerpo>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {EQUIPO.map((p, i) => {
+            const pendientes = ops.filter((o) => o.siguiente?.quien === p.rol || o.siguiente?.quien === p.nombre.split(" ")[0]).length;
+            return (
+              <Reveal key={p.id} delay={i * 0.03}>
+                <Tarjeta className="h-full">
+                  <div className="flex items-center gap-3 px-1">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-semibold text-white">{p.nombre[0]}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-semibold">{p.nombre}</span>
+                      <span className="block text-[12.5px] text-ink-2">{p.rol}</span>
+                    </span>
+                    {pendientes > 0 && <Pill tono="pending">{pendientes} pendientes</Pill>}
+                  </div>
+                  <ul className="mt-3 grid gap-1.5 px-1 text-[13.5px]">
+                    {p.puede.map((x) => (
+                      <li key={x} className="flex gap-2">
+                        <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-progress" />
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
+                </Tarjeta>
+              </Reveal>
+            );
+          })}
+        </div>
+        <NotaEjemplo>
+          Equipo de ejemplo. En la versión real, los permisos los guarda la base de datos: hoy existen los papeles Dirección, Asesor y Finanzas.
+        </NotaEjemplo>
+      </Cuerpo>
+    </>
+  );
+}
