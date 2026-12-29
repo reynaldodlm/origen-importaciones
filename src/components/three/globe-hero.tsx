@@ -158,12 +158,14 @@ export function GlobeHero({ tiles = true, progress = null }: { tiles?: boolean; 
                       <Flag c={c.flag} size={14} />
                       <span className="font-semibold">{c.name}</span>
                       {!compact && <span className="text-white/50">{c.sub}</span>}
-                      {!compact && <span
-                        className="ml-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tracking-[0.01em]"
-                        style={{ background: c.id === "mex" ? "rgba(0,230,118,0.16)" : "rgba(0,64,255,0.28)", color: c.id === "mex" ? "#5dffb0" : "#b9caff" }}
-                      >
-                        {c.role}
-                      </span>}
+                      {!compact && (
+                        <span
+                          className="ml-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tracking-[0.01em]"
+                          style={{ background: c.id === "mex" ? "rgba(0,230,118,0.16)" : "rgba(0,64,255,0.28)", color: c.id === "mex" ? "#5dffb0" : "#b9caff" }}
+                        >
+                          {c.role}
+                        </span>
+                      )}
                     </motion.div>
                     <AnimatePresence initial={false}>
                       {isOpen && (
@@ -195,27 +197,30 @@ export function GlobeHero({ tiles = true, progress = null }: { tiles?: boolean; 
                 aria-hidden
               >
                 <div className="absolute" style={{ transform: `translate(${t.dx}px, ${t.dy}px)` }}>
-                <motion.div
-                  initial={reduce ? false : { opacity: 0, y: 26, scale: 0.92, filter: "blur(6px)" }}
-                  animate={ready ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : undefined}
-                  transition={{ delay: 1.6 + t.delay, duration: 1, ease: EASE }}
-                >
-                  <div className="float-y flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 py-2 pl-2 pr-3.5 text-[12px] font-medium text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl" style={{ animationDelay: `${t.delay * 3}s` }}>
-                    <span
-                      className="grid size-8 place-items-center rounded-xl bg-[linear-gradient(145deg,rgba(255,255,255,0.3),rgba(255,255,255,0.04))] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
-                      style={{ color: t.tone }}
+                  <motion.div
+                    initial={reduce ? false : { opacity: 0, y: 26, scale: 0.92, filter: "blur(6px)" }}
+                    animate={ready ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : undefined}
+                    transition={{ delay: 1.6 + t.delay, duration: 1, ease: EASE }}
+                  >
+                    <div
+                      className="float-y flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 py-2 pl-2 pr-3.5 text-[12px] font-medium text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+                      style={{ animationDelay: `${t.delay * 3}s` }}
                     >
-                      {(() => {
-                        const I = Icon[t.icon];
-                        return <I size={17} />;
-                      })()}
-                    </span>
-                    <span className="grid leading-tight">
-                      <span className="whitespace-nowrap">{t.label}</span>
-                      <span className="text-[11.5px] font-normal tracking-[0.01em] text-white/45">{t.sub}</span>
-                    </span>
-                  </div>
-                </motion.div>
+                      <span
+                        className="grid size-8 place-items-center rounded-xl bg-[linear-gradient(145deg,rgba(255,255,255,0.3),rgba(255,255,255,0.04))] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
+                        style={{ color: t.tone }}
+                      >
+                        {(() => {
+                          const I = Icon[t.icon];
+                          return <I size={17} />;
+                        })()}
+                      </span>
+                      <span className="grid leading-tight">
+                        <span className="whitespace-nowrap">{t.label}</span>
+                        <span className="text-[11.5px] font-normal tracking-[0.01em] text-white/45">{t.sub}</span>
+                      </span>
+                    </div>
+                  </motion.div>
                 </div>
               </div>
             ))}

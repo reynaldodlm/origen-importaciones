@@ -220,7 +220,9 @@ export function Acciones({
   const revAbierta = d.inspections.find((i) => i.result === "programada");
   const pasoAbierto = d.next_steps.find((n) => !n.done_at);
   const costos = (d.costs ?? []).filter((c) => !c.voided_at);
-  const porPagar = (d.supplier_payments ?? []).filter((p) => !p.voided_at && !p.paid_on);
+  const cancelada = d.purchase_order?.status === "cancelada";
+  // Con la orden cancelada, lo pendiente no se paga ni cuenta como deuda.
+  const porPagar = cancelada ? [] : (d.supplier_payments ?? []).filter((p) => !p.voided_at && !p.paid_on);
   const finanzas = algun(roles, "direccion", "finanzas");
   const sinEspecialista: [string, string] = ["", "Sin asignar"];
   const de = (tipo: string) => [sinEspecialista, ...especialistas.filter((e) => e.papel === tipo).map((e) => [e.id, e.nombre] as [string, string])];
@@ -411,6 +413,10 @@ export function Acciones({
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
           {!po ? (
             <p className="text-[13.5px] leading-snug text-ink-2">Primero guarda la orden a la fábrica.</p>
+          ) : cancelada ? (
+            <p className="text-[13.5px] leading-snug text-ink-2">
+              La orden está cancelada. Si se reactiva, cámbiale el estado en «Orden a la fábrica» y aquí vuelven sus pagos.
+            </p>
           ) : (
             <Forma action={pagoFabrica} oculto={{ req }} boton="Programar pago" explica="Aquí no se mueve dinero: solo se anota lo que toca pagar.">
               <Campo label="Qué pago es" name="concepto" placeholder="Anticipo 30%" required minLength={2} maxLength={80} />

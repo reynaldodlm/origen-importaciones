@@ -73,7 +73,12 @@ function Nav() {
   }, []);
   const dark = !solid && !open;
   return (
-    <header className={cx("fixed inset-x-0 top-0 z-50 transition-[background,box-shadow,color] duration-500", dark ? "bg-transparent" : "bg-white/90 shadow-[0_1px_0_rgba(16,17,20,0.08)] backdrop-blur-xl")}>
+    <header
+      className={cx(
+        "fixed inset-x-0 top-0 z-50 transition-[background,box-shadow,color] duration-500",
+        dark ? "bg-transparent" : "bg-white/90 shadow-[0_1px_0_rgba(16,17,20,0.08)] backdrop-blur-xl",
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-5 sm:h-[76px] sm:px-8">
         <Link href="/" aria-label={`${MARCA.nombre}, inicio`}>
           <Marca tone={dark ? "white" : "ink"} />
@@ -86,10 +91,19 @@ function Nav() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/entrar" className={cx("hidden h-10 items-center rounded-full border px-5 text-[14px] font-semibold transition sm:inline-flex", dark ? "border-white/25 text-white hover:bg-white/10" : "border-ink/15 text-ink hover:bg-mist")}>
+          <Link
+            href="/entrar"
+            className={cx(
+              "hidden h-10 items-center rounded-full border px-5 text-[14px] font-semibold transition sm:inline-flex",
+              dark ? "border-white/25 text-white hover:bg-white/10" : "border-ink/15 text-ink hover:bg-mist",
+            )}
+          >
             Entrar
           </Link>
-          <Link href="/app/traer" className="inline-flex h-10 items-center rounded-full bg-action px-5 text-[14px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.97]">
+          <Link
+            href="/app/traer"
+            className="inline-flex h-10 items-center rounded-full bg-action px-5 text-[14px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.97]"
+          >
             Cotizar
           </Link>
           <button
@@ -120,7 +134,10 @@ function Nav() {
                   {l.label}
                 </a>
               ))}
-              <Link href="/entrar" className="mt-2 inline-flex h-12 items-center justify-center rounded-full border border-ink/15 text-[15px] font-semibold text-ink">
+              <Link
+                href="/entrar"
+                className="mt-2 inline-flex h-12 items-center justify-center rounded-full border border-ink/15 text-[15px] font-semibold text-ink"
+              >
                 Entrar a mi cuenta
               </Link>
             </div>
@@ -204,11 +221,17 @@ function Hero() {
           transition={{ duration: 0.9, delay: 0.65, ease: EASE }}
           className="mt-9 flex flex-wrap gap-3"
         >
-          <Link href="/app/traer" className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-action px-7 text-[16px] font-semibold text-white shadow-[0_18px_40px_-14px_rgba(0,64,255,0.9)] transition hover:bg-action-ink active:scale-[0.98]">
+          <Link
+            href="/app/traer"
+            className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-action px-7 text-[16px] font-semibold text-white shadow-[0_18px_40px_-14px_rgba(0,64,255,0.9)] transition hover:bg-action-ink active:scale-[0.98]"
+          >
             Cotizar ahora
             <Icono name="flecha" size={18} className="transition-transform group-hover:translate-x-1" />
           </Link>
-          <a href="#rastrear" className="inline-flex h-[52px] items-center rounded-full border border-white/25 px-7 text-[16px] font-semibold text-white transition hover:bg-white/10">
+          <a
+            href="#rastrear"
+            className="inline-flex h-[52px] items-center rounded-full border border-white/25 px-7 text-[16px] font-semibold text-white transition hover:bg-white/10"
+          >
             Rastrear mi carga
           </a>
         </motion.div>
@@ -256,35 +279,69 @@ function Cotizador() {
                 modo === m.v ? "bg-white text-ink" : "bg-white/[0.06] text-white/75 hover:bg-white/10",
               )}
             >
-              {m.icon ? <Icono name={m.icon} size={17} /> : <span className="grid h-[17px] w-[17px] place-items-center"><span className="h-1.5 w-1.5 rounded-full bg-current" /></span>}
+              {m.icon ? (
+                <Icono name={m.icon} size={17} />
+              ) : (
+                <span className="grid h-[17px] w-[17px] place-items-center">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                </span>
+              )}
               {m.label}
             </button>
           ))}
         </div>
 
-        <form onSubmit={enviar} className="grid gap-1.5 rounded-[24px] bg-white/[0.05] p-1.5 sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr_1fr_auto] lg:rounded-[28px]">
+        <form
+          onSubmit={enviar}
+          className="grid gap-1.5 rounded-[24px] bg-white/[0.05] p-1.5 sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr_1fr_auto] lg:rounded-[28px]"
+        >
           <Campo label="Desde" htmlFor={`${id}-o`}>
             <div className="flex items-center gap-2">
               <Bandera pais={origen} />
-              <select id={`${id}-o`} value={origen} onChange={(e) => setOrigen(e.target.value as "CN" | "TR")} className="w-full appearance-none bg-transparent text-[16px] font-semibold text-white outline-none">
-                <option value="CN" className="text-ink">China</option>
-                <option value="TR" className="text-ink">Turquía</option>
+              <select
+                id={`${id}-o`}
+                value={origen}
+                onChange={(e) => setOrigen(e.target.value as "CN" | "TR")}
+                className="w-full appearance-none bg-transparent text-[16px] font-semibold text-white outline-none"
+              >
+                <option value="CN" className="text-ink">
+                  China
+                </option>
+                <option value="TR" className="text-ink">
+                  Turquía
+                </option>
               </select>
             </div>
           </Campo>
           <Campo label="Hasta" htmlFor={`${id}-d`}>
             <div className="flex items-center gap-2">
               <Bandera pais="MX" />
-              <input id={`${id}-d`} value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Tu ciudad en México" className="w-full bg-transparent text-[16px] font-semibold text-white outline-none placeholder:font-medium placeholder:text-white/35" />
+              <input
+                id={`${id}-d`}
+                value={destino}
+                onChange={(e) => setDestino(e.target.value)}
+                placeholder="Tu ciudad en México"
+                className="w-full bg-transparent text-[16px] font-semibold text-white outline-none placeholder:font-medium placeholder:text-white/35"
+              />
             </div>
           </Campo>
           <Campo label="Peso aproximado" htmlFor={`${id}-p`}>
             <div className="flex items-center gap-2">
-              <input id={`${id}-p`} value={peso} onChange={(e) => setPeso(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder="Ej. 500" className="w-full bg-transparent text-[16px] font-semibold text-white outline-none placeholder:font-medium placeholder:text-white/35" />
+              <input
+                id={`${id}-p`}
+                value={peso}
+                onChange={(e) => setPeso(e.target.value.replace(/[^\d.,]/g, ""))}
+                inputMode="decimal"
+                placeholder="Ej. 500"
+                className="w-full bg-transparent text-[16px] font-semibold text-white outline-none placeholder:font-medium placeholder:text-white/35"
+              />
               <span className="text-[14px] font-medium text-white/45">kg</span>
             </div>
           </Campo>
-          <button type="submit" className="group inline-flex h-[56px] items-center justify-center gap-2 self-center rounded-[18px] bg-action px-8 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:col-span-2 lg:col-span-1 lg:h-[60px] lg:px-10">
+          <button
+            type="submit"
+            className="group inline-flex h-[56px] items-center justify-center gap-2 self-center rounded-[18px] bg-action px-8 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:col-span-2 lg:col-span-1 lg:h-[60px] lg:px-10"
+          >
             Cotizar
             <Icono name="flecha" size={18} className="transition-transform group-hover:translate-x-1" />
           </button>
@@ -304,7 +361,10 @@ function Cotizador() {
         className="no-scrollbar mt-2 grid auto-cols-[78%] grid-flow-col gap-2 overflow-x-auto pb-1 sm:auto-cols-[44%] md:grid-flow-row md:grid-cols-3 md:overflow-visible lg:grid-cols-5"
       >
         {rutas.map((r) => (
-          <motion.li key={`${r.modo}-${r.de}-${r.a}`} variants={{ h: { opacity: 0, y: reduce ? 0 : 12 }, s: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
+          <motion.li
+            key={`${r.modo}-${r.de}-${r.a}`}
+            variants={{ h: { opacity: 0, y: reduce ? 0 : 12 }, s: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
+          >
             <Link
               href={cotizarHref({ origen: r.dp, modo: r.modo })}
               className="group flex h-full flex-col justify-between gap-6 rounded-[22px] bg-white/[0.045] p-4 ring-1 ring-white/[0.06] transition hover:bg-white/[0.09] hover:ring-white/15"
@@ -361,7 +421,11 @@ function Servicios() {
     <section id="servicios" className="scroll-mt-16 bg-white">
       <div ref={ref} className={cx("relative overflow-hidden", !inView && "en-pausa")}>
         <span className="absolute left-5 top-6 font-mono text-[11px] tracking-[0.1em] text-ink/45 sm:left-8">EN RUTA · MANZANILLO → CDMX</span>
-        <motion.div style={{ x: wordX }} aria-hidden className="cond pointer-events-none select-none whitespace-nowrap pt-14 text-[30vw] leading-[0.8] text-[#ECEDEF] sm:pt-10 lg:text-[23vw]">
+        <motion.div
+          style={{ x: wordX }}
+          aria-hidden
+          className="cond pointer-events-none select-none whitespace-nowrap pt-14 text-[30vw] leading-[0.8] text-[#ECEDEF] sm:pt-10 lg:text-[23vw]"
+        >
           SERVICIOS
         </motion.div>
         <motion.div style={{ x: truckX }} className="absolute bottom-0 left-[6%] w-[118%] sm:left-[10%] sm:w-[74%] lg:w-[56%]">
@@ -448,7 +512,11 @@ function ComoFunciona() {
               transition={{ duration: 0.7, delay: i * 0.08, ease: EASE }}
               className="bg-[#FAFAFA] p-6 sm:p-7"
             >
-              <span className={cx("cond text-[44px] leading-none", p.tone === "naranja" ? "text-pending" : p.tone === "gris" ? "text-ink-2" : "text-[#1F3F8F]")}>{p.n}</span>
+              <span
+                className={cx("cond text-[44px] leading-none", p.tone === "naranja" ? "text-pending" : p.tone === "gris" ? "text-ink-2" : "text-[#1F3F8F]")}
+              >
+                {p.n}
+              </span>
               <h3 className="cond mt-3 text-[28px] leading-none text-ink">{p.rotulo}</h3>
               <p className="mt-3 text-[15px] leading-snug text-ink-2">{p.texto}</p>
             </motion.li>
@@ -480,7 +548,9 @@ function Razon({ r, i, lado }: { r: (typeof RAZONES)[number]; i: number; lado: "
       transition={{ duration: 0.8, delay: i * 0.08, ease: EASE }}
       className={cx("max-w-[300px]", lado === "izq" ? "md:ml-auto md:text-right" : "")}
     >
-      <span className={cx("grid h-11 w-11 place-items-center rounded-full border border-dashed border-white/40 text-white", lado === "izq" ? "md:ml-auto" : "")}>
+      <span
+        className={cx("grid h-11 w-11 place-items-center rounded-full border border-dashed border-white/40 text-white", lado === "izq" ? "md:ml-auto" : "")}
+      >
         <Icono name={r.icon} size={20} />
       </span>
       <h3 className="cond-soft mt-5 text-[24px] leading-[1] text-white">{r.t}</h3>
@@ -533,8 +603,13 @@ function Rastrear() {
             <br />
             mi carga?
           </h2>
-          <p className="mt-5 max-w-[34ch] text-[17px] leading-snug text-ink-2">Entra a tu cuenta y ve cada etapa de tus operaciones, con lo que sigue y lo que te toca.</p>
-          <Link href="/app/operaciones" className="group mt-8 inline-flex h-[52px] items-center gap-2 rounded-full bg-ink px-7 text-[16px] font-semibold text-white transition hover:bg-navy active:scale-[0.98]">
+          <p className="mt-5 max-w-[34ch] text-[17px] leading-snug text-ink-2">
+            Entra a tu cuenta y ve cada etapa de tus operaciones, con lo que sigue y lo que te toca.
+          </p>
+          <Link
+            href="/app/operaciones"
+            className="group mt-8 inline-flex h-[52px] items-center gap-2 rounded-full bg-ink px-7 text-[16px] font-semibold text-white transition hover:bg-navy active:scale-[0.98]"
+          >
             Rastrear mi carga
             <Icono name="flecha" size={18} className="transition-transform group-hover:translate-x-1" />
           </Link>
@@ -580,11 +655,17 @@ function Cierre() {
           <span className="text-[#3D6BFF]">sin enredos.</span>
         </h2>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/app/traer" className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98]">
+          <Link
+            href="/app/traer"
+            className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98]"
+          >
             Cotizar ahora
             <Icono name="flecha" size={18} className="transition-transform group-hover:translate-x-1" />
           </Link>
-          <Link href="/entrar" className="inline-flex h-[52px] items-center rounded-full border border-white/25 px-7 text-[16px] font-semibold text-white transition hover:bg-white/10">
+          <Link
+            href="/entrar"
+            className="inline-flex h-[52px] items-center rounded-full border border-white/25 px-7 text-[16px] font-semibold text-white transition hover:bg-white/10"
+          >
             Entrar a mi cuenta
           </Link>
         </div>

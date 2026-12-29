@@ -23,7 +23,19 @@ export function stageIndex(status: string) {
 }
 
 /** Riel de avance. "sm": cuatro segmentos finos. "lg": con nombres y el paso actual latiendo. */
-export function StageTrack({ status, tone = "light", size = "sm", className, delay = 0 }: { status: string; tone?: "light" | "dark"; size?: "sm" | "lg"; className?: string; delay?: number }) {
+export function StageTrack({
+  status,
+  tone = "light",
+  size = "sm",
+  className,
+  delay = 0,
+}: {
+  status: string;
+  tone?: "light" | "dark";
+  size?: "sm" | "lg";
+  className?: string;
+  delay?: number;
+}) {
   const reduce = useReducedMotion();
   const done = stageIndex(status);
   const waiting = status === "info_solicitada";
@@ -69,8 +81,20 @@ export function StageTrack({ status, tone = "light", size = "sm", className, del
                 />
               )}
             </span>
-            <span className={cx("mt-2.5 flex items-center gap-1.5 text-[11.5px]", tone === "dark" ? (isDone ? "text-white" : "text-white/40") : isDone ? "text-ink" : "text-ink-2/70")}>
-              {isNow && <span className={cx("ping-soft relative size-1.5 shrink-0 rounded-full", waiting ? "bg-pending text-pending" : tone === "dark" ? "bg-progress text-progress" : "bg-action text-action")} />}
+            <span
+              className={cx(
+                "mt-2.5 flex items-center gap-1.5 text-[11.5px]",
+                tone === "dark" ? (isDone ? "text-white" : "text-white/40") : isDone ? "text-ink" : "text-ink-2/70",
+              )}
+            >
+              {isNow && (
+                <span
+                  className={cx(
+                    "ping-soft relative size-1.5 shrink-0 rounded-full",
+                    waiting ? "bg-pending text-pending" : tone === "dark" ? "bg-progress text-progress" : "bg-action text-action",
+                  )}
+                />
+              )}
               <span className="truncate">{s}</span>
             </span>
           </li>

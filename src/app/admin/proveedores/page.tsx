@@ -29,7 +29,7 @@ export default async function Proveedores() {
         acento={n.proveedores.length ? "China y Turquía" : undefined}
         negocio={n}
       />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         {puede && (
           <Reveal className="mb-3">
             <NuevoProveedor />

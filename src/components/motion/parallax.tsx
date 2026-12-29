@@ -25,10 +25,7 @@ export function Parallax({
   const sc = useTransform(p, [0, 1], scale ?? [1, 1]);
   return (
     <div ref={ref} className={className}>
-      <motion.div
-        className="h-full w-full will-change-transform"
-        style={reduce ? undefined : axis === "y" ? { y: move, scale: sc } : { x: move, scale: sc }}
-      >
+      <motion.div className="h-full w-full will-change-transform" style={reduce ? undefined : axis === "y" ? { y: move, scale: sc } : { x: move, scale: sc }}>
         {children}
       </motion.div>
     </div>
@@ -36,7 +33,9 @@ export function Parallax({
 }
 
 /** Progreso de desplazamiento de un elemento, ya suavizado. */
-export function useSectionProgress(offset: ["start end" | "start start" | "start center", "end start" | "end end" | "end center"] = ["start end", "end start"]) {
+export function useSectionProgress(
+  offset: ["start end" | "start start" | "start center", "end start" | "end end" | "end center"] = ["start end", "end start"],
+) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset });
   const p = useSpring(scrollYProgress, { stiffness: 140, damping: 32, mass: 0.35 });

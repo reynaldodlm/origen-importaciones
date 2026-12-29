@@ -21,7 +21,7 @@ export function Encabezado({
   acento?: ReactNode;
   ejemplo?: boolean;
   /** Muestra de qué negocio es la pantalla y deja cambiar entre el real y el de ejemplo. */
-  negocio?: Pick<Negocio, "fuente" | "prueba" | "faltaBase">;
+  negocio?: Pick<Negocio, "fuente" | "prueba" | "faltaBase" | "error">;
   children?: ReactNode;
 }) {
   return (
@@ -42,8 +42,8 @@ export function Encabezado({
             </p>
           )}
           <h1 className="cond mt-2 max-w-[18ch] text-[clamp(30px,7.6vw,56px)] leading-[1.02] break-words">
-            {titulo}
-            {acento && (
+            {negocio?.error ? "No se pudo cargar" : titulo}
+            {acento && !negocio?.error && (
               <>
                 <br />
                 <span className="text-action">{acento}</span>

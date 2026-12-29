@@ -18,7 +18,7 @@ export default async function Envios() {
   return (
     <>
       <Encabezado label="Operación · Envíos" titulo={`${camino.length} envíos en camino`} acento={`${porSalir.length} por salir`} negocio={n} />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <Tarjeta titulo="En camino y en aduana">

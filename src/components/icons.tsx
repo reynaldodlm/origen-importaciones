@@ -6,7 +6,18 @@ type P = SVGProps<SVGSVGElement> & { size?: number; accent?: boolean };
 function Base({ size = 24, accent: _accent, children, ...rest }: P & { children: React.ReactNode }) {
   void _accent;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden {...rest}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      {...rest}
+    >
       {children}
     </svg>
   );

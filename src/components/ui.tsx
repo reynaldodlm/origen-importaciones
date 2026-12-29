@@ -13,7 +13,12 @@ export function Logo({ tone = "ink", className }: { tone?: "ink" | "white"; clas
     <span className={cx("inline-flex items-center gap-2", tone === "white" ? "text-white" : "text-ink", className)} aria-label={MARCA.nombre}>
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
         <circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M1.8 11h18.4M11 1.6c-3 2.6-4.4 5.7-4.4 9.4s1.4 6.8 4.4 9.4c3-2.6 4.4-5.7 4.4-9.4S14 4.2 11 1.6z" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <path
+          d="M1.8 11h18.4M11 1.6c-3 2.6-4.4 5.7-4.4 9.4s1.4 6.8 4.4 9.4c3-2.6 4.4-5.7 4.4-9.4S14 4.2 11 1.6z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+        />
       </svg>
       <span className="text-[17px] font-semibold tracking-[-0.02em]">{MARCA.logo}</span>
     </span>
@@ -43,13 +48,7 @@ export function StatusPill({ status, stage, className, staff }: { status: string
   const base = st ? { label: staff ? st.staff : st.label, tone: st.tone } : (STATUS_COPY[status] ?? { label: status, tone: "muted" as const });
   const s = !st && staff && STAFF_STATUS_LABEL[status] ? { ...base, label: STAFF_STATUS_LABEL[status] } : base;
   return (
-    <span
-      className={cx(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium whitespace-nowrap",
-        toneMap[s.tone],
-        className,
-      )}
-    >
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium whitespace-nowrap", toneMap[s.tone], className)}>
       <span className={cx("size-1.5 rounded-full", dotMap[s.tone])} />
       {s.label}
     </span>
@@ -59,13 +58,8 @@ export function StatusPill({ status, stage, className, staff }: { status: string
 export type Certainty = "CONFIRMADO" | "PROPUESTA" | "SUPUESTO" | "REQUIERE VALIDACIÓN";
 
 export function CertaintyTag({ kind }: { kind: Certainty }) {
-  const tone =
-    kind === "CONFIRMADO" ? "progress" : kind === "PROPUESTA" ? "action" : kind === "SUPUESTO" ? "review" : "pending";
-  return (
-    <span className={cx("rounded-md px-1.5 py-0.5 text-[10px] font-semibold tracking-wider", toneMap[tone])}>
-      {kind}
-    </span>
-  );
+  const tone = kind === "CONFIRMADO" ? "progress" : kind === "PROPUESTA" ? "action" : kind === "SUPUESTO" ? "review" : "pending";
+  return <span className={cx("rounded-md px-1.5 py-0.5 text-[10px] font-semibold tracking-wider", toneMap[tone])}>{kind}</span>;
 }
 
 type BtnProps = { variant?: "primary" | "dark" | "ghost" | "soft"; size?: "md" | "lg" };
@@ -93,15 +87,11 @@ export function ButtonLink({ variant, size, className, ...rest }: ComponentProps
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cx("rounded-[1.5rem] bg-surface shadow-[0_0_0_1px_var(--color-line)]", className)}>{children}</div>
-  );
+  return <div className={cx("rounded-[1.5rem] bg-surface shadow-[0_0_0_1px_var(--color-line)]", className)}>{children}</div>;
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={cx("text-[11px] font-semibold text-ink-2", className)}>{children}</p>
-  );
+  return <p className={cx("text-[11px] font-semibold text-ink-2", className)}>{children}</p>;
 }
 
 export function fmtDate(iso?: string | null, withTime = false) {

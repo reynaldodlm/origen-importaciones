@@ -6,12 +6,7 @@ import { z } from "zod";
  * que el asesor resuelve con el cliente, en vez de bloquear el envío.
  */
 
-export type EntryKind =
-  | "se_que_quiero"
-  | "foto_o_enlace"
-  | "reponer"
-  | "marca_propia"
-  | "comparar_nacional";
+export type EntryKind = "se_que_quiero" | "foto_o_enlace" | "reponer" | "marca_propia" | "comparar_nacional";
 
 export const ENTRY_KINDS: { id: EntryKind; title: string; hint: string; glyph: string }[] = [
   { id: "se_que_quiero", title: "Sé lo que quiero", hint: "Tengo claro el producto y más o menos cuánto.", glyph: "🎯" },
@@ -58,7 +53,13 @@ export const FIELDS: FieldDef[] = [
   { key: "destino", label: "A qué ciudad llega", question: "Confirmar ciudad de entrega en México.", weight: 1 },
   { key: "textil_tipo", label: "Tipo de lote", question: "Definir si es ropa nueva, saldos, devoluciones, usada o mixta.", textileOnly: true, weight: 2 },
   { key: "textil_kg", label: "Kilos objetivo", question: "Definir kilos objetivo por envío.", textileOnly: true, weight: 2 },
-  { key: "textil_calidad", label: "Calidad y mezcla de tallas", question: "Acordar calidad (grado) y mezcla de tallas esperada.", textileOnly: true, weight: 1 },
+  {
+    key: "textil_calidad",
+    label: "Calidad y mezcla de tallas",
+    question: "Acordar calidad (grado) y mezcla de tallas esperada.",
+    textileOnly: true,
+    weight: 1,
+  },
 ];
 
 export const TEXTILE_TYPES = [
@@ -83,10 +84,16 @@ export const briefSchema = z
     especificaciones: z.string().trim().max(1500).optional(),
     referencia: z.string().trim().max(600).optional(),
     normas: z.string().trim().max(600).optional(),
-    fecha_deseada: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    fecha_deseada: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
     destino: z.string().trim().max(120).optional(),
     textil_tipo: z.enum(["nueva", "saldos_nuevos", "devoluciones", "usada", "mixta"]).optional(),
-    textil_kg: z.string().regex(/^\d{1,7}(\.\d{1,3})?$/, "Kilos con hasta 3 decimales.").optional(),
+    textil_kg: z
+      .string()
+      .regex(/^\d{1,7}(\.\d{1,3})?$/, "Kilos con hasta 3 decimales.")
+      .optional(),
     textil_calidad: z.string().trim().max(600).optional(),
   })
   .strict();
@@ -157,9 +164,17 @@ export const STATUS_COPY: Record<string, { label: string; tone: "navy" | "action
 };
 
 /** Después del alcance manda la etapa: mismo tono de pastilla, otras palabras. */
-export const STAGE_COPY: Record<string, { label: string; staff: string; tone: "navy" | "action" | "pending" | "review" | "progress" | "muted"; client: string }> = {
+export const STAGE_COPY: Record<
+  string,
+  { label: string; staff: string; tone: "navy" | "action" | "pending" | "review" | "progress" | "muted"; client: string }
+> = {
   proveedores: { label: "Buscando fábrica", staff: "Comparando proveedores", tone: "progress", client: "Estamos comparando fábricas para tu producto." },
-  cotizacion: { label: "Cotización lista", staff: "Cotización enviada", tone: "action", client: "Tu cotización está lista. Revísala y apruébala o pide un cambio." },
+  cotizacion: {
+    label: "Cotización lista",
+    staff: "Cotización enviada",
+    tone: "action",
+    client: "Tu cotización está lista. Revísala y apruébala o pide un cambio.",
+  },
   cambio: { label: "Cambio pedido", staff: "Cambio pedido", tone: "pending", client: "Pediste un cambio. Tu asesor prepara una versión nueva." },
   pago: { label: "Por pagar", staff: "Cotización aprobada", tone: "pending", client: "Aprobaste la cotización. Lo siguiente es el pago." },
   en_fabrica: { label: "En fábrica", staff: "En fábrica", tone: "progress", client: "La fábrica está haciendo tu pedido." },

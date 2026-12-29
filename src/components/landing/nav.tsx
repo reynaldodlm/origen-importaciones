@@ -45,10 +45,7 @@ export function Nav() {
           >
             Rastrear
           </Link>
-          <Link
-            href="/entrar"
-            className="hidden h-10 items-center rounded-full px-4 text-[14px] font-medium text-ink transition hover:bg-mist sm:inline-flex"
-          >
+          <Link href="/entrar" className="hidden h-10 items-center rounded-full px-4 text-[14px] font-medium text-ink transition hover:bg-mist sm:inline-flex">
             Entrar
           </Link>
           <Link

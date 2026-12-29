@@ -164,12 +164,7 @@ export function PortadaCarga() {
       />
 
       {/* La grúa y la carga */}
-      <svg
-        className="pointer-events-none absolute top-0"
-        style={{ left: ox, top: oy, width: anchoEscena, height: 900 * s }}
-        viewBox="0 0 1600 900"
-        aria-hidden
-      >
+      <svg className="pointer-events-none absolute top-0" style={{ left: ox, top: oy, width: anchoEscena, height: 900 * s }} viewBox="0 0 1600 900" aria-hidden>
         {Array.from({ length: apilados }).map((_, i) => (
           <motion.g key={i} initial={false}>
             <ContenedorChico x={CARRO_X - CONT.w / 2 + [0, -5, 4, -2][i]} y={PISO - CONT.h * (i + 1)} color={COLORES[i]} />
@@ -189,7 +184,10 @@ export function PortadaCarga() {
       <div className="pointer-events-none relative z-10 flex h-full flex-col px-5 pt-5 sm:px-8 lg:px-14 lg:pt-8">
         <header className="pointer-events-auto flex items-center justify-between">
           <Marca />
-          <Link href={CLIENTE} className="inline-flex min-h-11 items-center rounded-full bg-[#F4F1EC]/80 px-3 text-[14px] font-medium underline-offset-4 backdrop-blur hover:underline">
+          <Link
+            href={CLIENTE}
+            className="inline-flex min-h-11 items-center rounded-full bg-[#F4F1EC]/80 px-3 text-[14px] font-medium underline-offset-4 backdrop-blur hover:underline"
+          >
             Ya soy cliente
           </Link>
         </header>
@@ -233,7 +231,11 @@ export function PortadaCarga() {
               >
                 <div className="flex items-center gap-2">
                   {PREGUNTAS.map((p, i) => (
-                    <span key={p.id} className="h-1.5 flex-1 rounded-full" style={{ background: i < paso ? COLORES[i] : i === paso ? "#11111140" : "#1111110F" }} />
+                    <span
+                      key={p.id}
+                      className="h-1.5 flex-1 rounded-full"
+                      style={{ background: i < paso ? COLORES[i] : i === paso ? "#11111140" : "#1111110F" }}
+                    />
                   ))}
                 </div>
                 <p className="mt-4 text-[26px] leading-none" style={{ fontFamily: SHOULDERS, fontWeight: 700 }}>
@@ -242,7 +244,12 @@ export function PortadaCarga() {
                 {"op" in preg ? (
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     {preg.op.map((o) => (
-                      <button key={o} type="button" onClick={() => responder(o)} className="h-12 rounded-xl bg-[#F4F1EC] px-3 text-[15px] font-medium transition hover:bg-[#253754] hover:text-white">
+                      <button
+                        key={o}
+                        type="button"
+                        onClick={() => responder(o)}
+                        className="h-12 rounded-xl bg-[#F4F1EC] px-3 text-[15px] font-medium transition hover:bg-[#253754] hover:text-white"
+                      >
                         {o}
                       </button>
                     ))}

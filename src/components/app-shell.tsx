@@ -16,7 +16,16 @@ const NAV = [
 
 function Icon({ d, className }: { d: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={cx("size-[22px]", className)} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={cx("size-[22px]", className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d={d} />
     </svg>
   );
@@ -69,7 +78,13 @@ export function AppShell({
                   className={cx("relative flex h-10 items-center px-4 text-[14px] font-semibold transition", active ? "text-ink" : "text-ink-2 hover:text-ink")}
                 >
                   {n.label}
-                  {active && <motion.span layoutId="nav-line" className="absolute inset-x-4 -bottom-[15px] h-[2px] rounded-full bg-action" transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} />}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-line"
+                      className="absolute inset-x-4 -bottom-[15px] h-[2px] rounded-full bg-action"
+                      transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
+                    />
+                  )}
                 </Link>
               );
             })}
@@ -80,7 +95,10 @@ export function AppShell({
                 Equipo
               </Link>
             )}
-            <span className="hidden max-w-[200px] items-center gap-2 rounded-full bg-[#ECE8DA] py-1 pl-1 pr-3 md:flex" title={`${orgName}${readOnly ? " · solo lectura" : ""}`}>
+            <span
+              className="hidden max-w-[200px] items-center gap-2 rounded-full bg-[#ECE8DA] py-1 pl-1 pr-3 md:flex"
+              title={`${orgName}${readOnly ? " · solo lectura" : ""}`}
+            >
               <span className="grid size-8 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">{initials(userName)}</span>
               <span className="truncate text-[13px] font-medium text-ink">{orgName}</span>
             </span>
@@ -91,7 +109,11 @@ export function AppShell({
               Cotizar
               <Icon d="M5 12h14M13 6l6 6-6 6" className="size-[18px]" />
             </Link>
-            <Link href="/app/cuenta" aria-label="Cuenta" className="grid size-10 place-items-center rounded-full bg-ink text-[12px] font-bold text-white md:hidden">
+            <Link
+              href="/app/cuenta"
+              aria-label="Cuenta"
+              className="grid size-10 place-items-center rounded-full bg-ink text-[12px] font-bold text-white md:hidden"
+            >
               {initials(userName)}
             </Link>
           </div>
@@ -119,7 +141,13 @@ export function AppShell({
                 n.primary ? "bg-action text-white" : active ? "text-ink" : "text-ink-2",
               )}
             >
-              {active && !n.primary && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[18px] bg-[#ECE8DA]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
+              {active && !n.primary && (
+                <motion.span
+                  layoutId="tab-pill"
+                  className="absolute inset-0 rounded-[18px] bg-[#ECE8DA]"
+                  transition={{ type: "spring", bounce: 0.15, duration: 0.45 }}
+                />
+              )}
               <Icon d={n.icon} className="relative size-5" />
               <span className="relative">{n.label}</span>
             </Link>

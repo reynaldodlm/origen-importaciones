@@ -16,7 +16,7 @@ export default async function Especialistas() {
   return (
     <>
       <Encabezado label="Red · Especialistas" titulo="Quién te ayuda en cada paso" acento="Aduana, calidad y flete" negocio={n} />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         {puede && (
           <Reveal className="mb-3">
             <NuevoEspecialista />

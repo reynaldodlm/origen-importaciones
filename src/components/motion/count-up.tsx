@@ -7,7 +7,19 @@ import { useEffect, useRef, useState } from "react";
 const fmt = new Intl.NumberFormat("es-MX");
 
 /** Número que cuenta hasta su valor la primera vez que se ve. */
-export function CountUp({ to, duration = 1.6, className, suffix = "", delay = 0 }: { to: number; duration?: number; className?: string; suffix?: string; delay?: number }) {
+export function CountUp({
+  to,
+  duration = 1.6,
+  className,
+  suffix = "",
+  delay = 0,
+}: {
+  to: number;
+  duration?: number;
+  className?: string;
+  suffix?: string;
+  delay?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useMedia("(prefers-reduced-motion: reduce)");
@@ -19,8 +31,14 @@ export function CountUp({ to, duration = 1.6, className, suffix = "", delay = 0 
   }, [inView, to, duration, delay, reduce]);
   return (
     <span ref={ref} className={className}>
-      <span className="sr-only">{fmt.format(to)}{suffix}</span>
-      <span aria-hidden className="tabular">{fmt.format(reduce ? to : v)}{suffix}</span>
+      <span className="sr-only">
+        {fmt.format(to)}
+        {suffix}
+      </span>
+      <span aria-hidden className="tabular">
+        {fmt.format(reduce ? to : v)}
+        {suffix}
+      </span>
     </span>
   );
 }

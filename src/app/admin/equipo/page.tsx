@@ -12,7 +12,7 @@ export default async function Equipo() {
   return (
     <>
       <Encabezado label="Ajustes · Equipo y permisos" titulo={`${n.equipo.length} personas, cada una con su parte`} negocio={n} />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {n.equipo.map((p, i) => {
             const pendientes = ops.filter((o) => o.siguiente && (o.siguiente.quien === p.nombre || p.rol.startsWith(o.siguiente.quien))).length;

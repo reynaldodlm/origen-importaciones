@@ -363,7 +363,21 @@ function Route({ curve, to, delay, speed, animate }: { curve: THREE.CatmullRomCu
 
 /* ---------- Ciudades vivas, con haz de luz ---------- */
 
-function City({ pos, color, home, focus, i, animate }: { pos: THREE.Vector3; color: string; home: boolean; focus: RefObject<number[]>; i: number; animate: boolean }) {
+function City({
+  pos,
+  color,
+  home,
+  focus,
+  i,
+  animate,
+}: {
+  pos: THREE.Vector3;
+  color: string;
+  home: boolean;
+  focus: RefObject<number[]>;
+  i: number;
+  animate: boolean;
+}) {
   const ring = useRef<THREE.Mesh>(null);
   const beam = useRef<THREE.Mesh>(null);
   const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize()), [pos]);
@@ -535,10 +549,7 @@ function Globe({
   const curves = useMemo(() => [arcCurve(szx, mex, R), arcCurve(ist, mex, R)], [szx, ist, mex]);
   const labelPts = useMemo(() => positions.map((p) => p.clone().multiplyScalar(1.02)), [positions]);
   // Las tarjetas de ejemplo van ancladas a puntos de las rutas.
-  const tilePts = useMemo(
-    () => [curves[0].getPointAt(0.12).clone(), curves[1].getPointAt(0.22).clone(), curves[0].getPointAt(0.5).clone()],
-    [curves],
-  );
+  const tilePts = useMemo(() => [curves[0].getPointAt(0.12).clone(), curves[1].getPointAt(0.22).clone(), curves[0].getPointAt(0.5).clone()], [curves]);
   const focus = useRef<number[]>([0, 0, 0]);
   const st = useRef({ yaw: THREE.MathUtils.degToRad(-60), pitch: 0, vel: 0, dragging: false, lastX: 0, lastY: 0, id: -1 });
 

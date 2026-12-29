@@ -412,7 +412,7 @@ export function Globo({
       const grados = (px: number) => (px / r) * (180 / Math.PI);
       e.rot[0] -= grados(dx);
       if (ev.pointerType === "mouse") e.rot[1] = Math.max(-55, Math.min(55, e.rot[1] + grados(dy)));
-      e.inercia = -grados(dx) / Math.max(0.008, 1 / 60) * 0.6;
+      e.inercia = (-grados(dx) / Math.max(0.008, 1 / 60)) * 0.6;
     };
     const arriba = (ev: PointerEvent) => {
       const e = estado.current;

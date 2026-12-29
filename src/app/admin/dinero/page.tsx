@@ -3,7 +3,20 @@ import Link from "next/link";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { Barra, Dato, Encabezado, Fila, Lista, NotaFuente, Tarjeta, VerTodo } from "@/components/negocio/piezas";
-import { aprobada, cobrosPendientes, costoTotal, cuando, margen, pagosFabricaPendientes, pct, pesos, pesosCorto, precio, resumen } from "@/lib/negocio-ejemplo";
+import {
+  aprobada,
+  cobrosPendientes,
+  costoTotal,
+  cuando,
+  gananciaFirme,
+  margen,
+  pagosFabricaPendientes,
+  pct,
+  pesos,
+  pesosCorto,
+  precio,
+  resumen,
+} from "@/lib/negocio-ejemplo";
 import { negocio } from "@/lib/negocio-real";
 
 export const metadata: Metadata = { title: "Cobros y ganancia" };
@@ -14,13 +27,18 @@ export default async function Dinero() {
   const r = resumen(ops);
   const cobros = cobrosPendientes(ops).sort((a, b) => a.dias - b.dias);
   const pagos = pagosFabricaPendientes(ops).sort((a, b) => a.dias - b.dias);
-  const conPrecio = ops.filter(aprobada).sort((a, b) => (b.ganancia ?? 0) - (a.ganancia ?? 0));
-  const costos = conPrecio.reduce((a, o) => a + costoTotal(o.costos), 0);
+  const conPrecio = ops
+    .filter(aprobada)
+    .sort((a, b) => (gananciaFirme(b) ?? Number.NEGATIVE_INFINITY) - (gananciaFirme(a) ?? Number.NEGATIVE_INFINITY) || a.codigo.localeCompare(b.codigo));
+  // Vendes, Te cuesta y Ganas miden las mismas operaciones: las de costos completos.
+  const firmes = conPrecio.filter((o) => gananciaFirme(o) !== undefined);
+  const vendesFirme = firmes.reduce((a, o) => a + (precio(o) ?? 0), 0);
+  const costos = firmes.reduce((a, o) => a + costoTotal(o.costos), 0);
 
   return (
     <>
       <Encabezado label="Dinero" titulo={`Te deben ${pesosCorto(r.teDeben)} hoy`} acento={`${pesosCorto(r.vencido)} ya vencido`} negocio={n} />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-12">
             <Tarjeta>
@@ -74,7 +92,7 @@ export default async function Dinero() {
           <Reveal delay={0.06} className="lg:col-span-12">
             <Tarjeta id="ganancia" titulo="Ganancia por operación">
               <div className="grid grid-cols-3 gap-2 px-1 pb-3">
-                <Dato k="Vendes" v={pesosCorto(r.ventas)} />
+                <Dato k="Vendes" v={pesosCorto(vendesFirme)} />
                 <Dato k="Te cuesta" v={pesosCorto(costos)} />
                 <Dato
                   k="Ganas"
@@ -85,6 +103,12 @@ export default async function Dinero() {
                   }
                 />
               </div>
+              {r.sinCostos > 0 && (
+                <p className="px-1 pb-3 text-[12.5px] leading-snug text-pending-ink">
+                  {r.sinCostos === 1 ? "Una operación tiene" : `${r.sinCostos} operaciones tienen`} costos incompletos y no{" "}
+                  {r.sinCostos === 1 ? "entra" : "entran"} en estos totales hasta que los anotes.
+                </p>
+              )}
               <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
                 <table className="w-full min-w-[560px] text-[13.5px]">
                   <thead>
@@ -110,7 +134,13 @@ export default async function Dinero() {
                         <td className="tabular py-2.5 text-right">{pesos(precio(o)!)}</td>
                         <td className="tabular py-2.5 text-right text-ink-2">{pesos(costoTotal(o.costos))}</td>
                         <td className="tabular py-2.5 text-right font-semibold text-progress-ink">
-                          {pesos(o.ganancia ?? 0)} <span className="text-[11.5px] font-medium text-ink-2">{pct(margen(o) ?? 0)}</span>
+                          {gananciaFirme(o) !== undefined ? (
+                            <>
+                              {pesos(gananciaFirme(o)!)} <span className="text-[11.5px] font-medium text-ink-2">{pct(margen(o) ?? 0)}</span>
+                            </>
+                          ) : (
+                            <span className="text-[12px] text-pending-ink">{o.faltaCosto ?? "Faltan costos"}</span>
+                          )}
                         </td>
                         <td className="py-2.5 pl-4">
                           <span className="block text-[12px] text-ink-2">{o.modoGanancia === "servicio" ? "Servicio aparte" : "Dentro del precio"}</span>

@@ -19,9 +19,21 @@ const faltaDelEquipo = (r: ColaReq) => r.openTeam === 0 && r.open > 0;
 
 export const BUCKETS = [
   { id: "nuevas", label: "Nuevas sin tomar", hint: "Llegaron y nadie las ha tomado", tone: "action", test: (r: ColaReq) => r.status === "enviada" },
-  { id: "respuestas", label: "Por resolver", hint: "El cliente contestó o dejó un “no lo sé”", tone: "review", test: (r: ColaReq) => enTrabajo(r) && (r.answered > 0 || faltaDelEquipo(r)) },
+  {
+    id: "respuestas",
+    label: "Por resolver",
+    hint: "El cliente contestó o dejó un “no lo sé”",
+    tone: "review",
+    test: (r: ColaReq) => enTrabajo(r) && (r.answered > 0 || faltaDelEquipo(r)),
+  },
   { id: "cliente", label: "Esperando al cliente", hint: "Hay preguntas sin responder", tone: "pending", test: (r: ColaReq) => enTrabajo(r) && r.openTeam > 0 },
-  { id: "listas", label: "Listas para alcance", hint: "Sin pendientes abiertos", tone: "progress", test: (r: ColaReq) => enTrabajo(r) && r.open === 0 && r.answered === 0 },
+  {
+    id: "listas",
+    label: "Listas para alcance",
+    hint: "Sin pendientes abiertos",
+    tone: "progress",
+    test: (r: ColaReq) => enTrabajo(r) && r.open === 0 && r.answered === 0,
+  },
 ] as const;
 
 /** Lo que hoy le toca mover al equipo. Una solicitud cuenta una sola vez aunque esté en dos colas. */

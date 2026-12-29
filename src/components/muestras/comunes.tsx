@@ -11,7 +11,12 @@ export function Marca({ color = "currentColor", className = "" }: { color?: stri
     <Link href="/" aria-label={`${MARCA.nombre}, inicio`} className={`inline-flex min-h-11 items-center gap-2 ${className}`} style={{ color }}>
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
         <circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M1.8 11h18.4M11 1.6c-3 2.6-4.4 5.7-4.4 9.4s1.4 6.8 4.4 9.4c3-2.6 4.4-5.7 4.4-9.4S14 4.2 11 1.6z" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <path
+          d="M1.8 11h18.4M11 1.6c-3 2.6-4.4 5.7-4.4 9.4s1.4 6.8 4.4 9.4c3-2.6 4.4-5.7 4.4-9.4S14 4.2 11 1.6z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+        />
       </svg>
       <span className="text-[17px] font-semibold tracking-[-0.02em]">{MARCA.logo}</span>
     </Link>

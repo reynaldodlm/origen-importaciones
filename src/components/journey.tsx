@@ -47,21 +47,12 @@ export function Journey({
           const done = i < listas;
           const cur = i === at && !done;
           return (
-            <li
-              key={s}
-              className={cx("flex min-w-0 flex-col", i === 0 ? "items-start" : i === JOURNEY.length - 1 ? "items-end" : "items-center")}
-            >
+            <li key={s} className={cx("flex min-w-0 flex-col", i === 0 ? "items-start" : i === JOURNEY.length - 1 ? "items-end" : "items-center")}>
               <motion.span
                 className={cx(
                   "grid place-items-center rounded-full",
                   labels ? "border-[3px]" : "border-[2.5px]",
-                  done
-                    ? cx(ring, color)
-                    : cur
-                      ? cx(ring, dark ? "bg-ink" : "bg-white")
-                      : dark
-                        ? "border-white/15 bg-ink"
-                        : "border-ink/15 bg-white",
+                  done ? cx(ring, color) : cur ? cx(ring, dark ? "bg-ink" : "bg-white") : dark ? "border-white/15 bg-ink" : "border-ink/15 bg-white",
                 )}
                 style={{ width: size, height: size }}
                 initial={reduce ? false : { scale: 0.4, opacity: 0 }}
@@ -69,7 +60,17 @@ export function Journey({
                 transition={{ delay: 0.1 + i * 0.05, type: "spring", stiffness: 340, damping: 22 }}
               >
                 {done && labels ? (
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden
+                  >
                     <path d="m5 12 5 5 9-10" />
                   </svg>
                 ) : cur ? (

@@ -83,7 +83,17 @@ export function Contenedor({
         </g>
       ) : null}
       {codigo ? (
-        <text x={W - 26} y="30" textAnchor="end" fontSize="13" fontWeight="700" fill={t.ink} opacity="0.85" letterSpacing="1.2" style={{ fontFamily: "var(--font-display)" }}>
+        <text
+          x={W - 26}
+          y="30"
+          textAnchor="end"
+          fontSize="13"
+          fontWeight="700"
+          fill={t.ink}
+          opacity="0.85"
+          letterSpacing="1.2"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
           {codigo}
         </text>
       ) : null}
@@ -159,10 +169,7 @@ export function Trailer({ gira = true, tone = "plata", codigo = "ORGU 240611 · 
       <rect x="560" y="146" width="62" height="22" rx="8" fill="#b9bcc2" />
       <rect x="560" y="146" width="62" height="5" rx="2" fill="#e3e5e8" />
       {/* cabina */}
-      <path
-        d="M560 140 L560 54 Q560 34 580 32 L702 30 Q722 30 728 48 L740 100 Q744 112 744 124 L744 152 L560 152 Z"
-        fill={`url(#cab-${id})`}
-      />
+      <path d="M560 140 L560 54 Q560 34 580 32 L702 30 Q722 30 728 48 L740 100 Q744 112 744 124 L744 152 L560 152 Z" fill={`url(#cab-${id})`} />
       <path d="M566 40 L700 36" stroke="#fff" strokeOpacity="0.18" strokeWidth="2" />
       {/* deflector de aire */}
       <path d="M572 32 Q600 6 690 14 L700 30 L580 32 Z" fill="#26282d" />

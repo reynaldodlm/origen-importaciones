@@ -51,7 +51,13 @@ export function Hero() {
           <div className="relative -mx-5 h-[300px] sm:mx-0 sm:h-[440px] lg:-mr-24 lg:h-[600px]">
             <PortHero
               fallback={
-                <Image src="/visuales/v2/08-contenedor-manzanillo-960.webp" alt="" fill sizes="(min-width:1024px) 55vw, 100vw" className="rounded-[28px] object-cover" />
+                <Image
+                  src="/visuales/v2/08-contenedor-manzanillo-960.webp"
+                  alt=""
+                  fill
+                  sizes="(min-width:1024px) 55vw, 100vw"
+                  className="rounded-[28px] object-cover"
+                />
               }
             />
           </div>
@@ -86,9 +92,7 @@ export function Routes() {
               Elige tu <span className="text-action">ruta</span>
             </h2>
           </Reveal>
-          <p className="max-w-[34ch] text-[15px] text-ink-2">
-            Rutas de referencia. La tarifa y el tiempo se confirman por escrito en tu cotización.
-          </p>
+          <p className="max-w-[34ch] text-[15px] text-ink-2">Rutas de referencia. La tarifa y el tiempo se confirman por escrito en tu cotización.</p>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ROUTES.map((r, i) => (
@@ -98,12 +102,7 @@ export function Routes() {
                 className="group relative block overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(16,17,20,0.05)] transition duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:shadow-[0_0_0_1px_rgba(0,64,255,0.35),0_30px_60px_-30px_rgba(0,64,255,0.45)]"
               >
                 <div className="flex items-center justify-between">
-                  <span
-                    className={cx(
-                      "label rounded-full px-2.5 py-1",
-                      r.mode === "Aéreo" ? "bg-review/30 text-review-ink" : "bg-action/10 text-action-ink",
-                    )}
-                  >
+                  <span className={cx("label rounded-full px-2.5 py-1", r.mode === "Aéreo" ? "bg-review/30 text-review-ink" : "bg-action/10 text-action-ink")}>
                     {r.mode}
                   </span>
                   <span className="flex items-center gap-1">
@@ -182,7 +181,16 @@ export function Benefits() {
             <Reveal key={b.t} delay={i * 0.06} className="h-full">
               <div className="h-full bg-navy/70 p-6 backdrop-blur-md sm:p-7">
                 <span className="grid size-12 place-items-center rounded-2xl bg-white/10">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     {b.icon}
                   </svg>
                 </span>
@@ -291,7 +299,10 @@ export function Track() {
             </h2>
           </Reveal>
           <p className="mt-5 max-w-[34ch] text-[17px] text-ink-2">Abres la app y ves en qué etapa va tu pedido. Sin llamar a nadie.</p>
-          <Link href="/app/operaciones" className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-navy active:scale-[0.98]">
+          <Link
+            href="/app/operaciones"
+            className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-navy active:scale-[0.98]"
+          >
             Rastrear mi envío <Arrow size={16} />
           </Link>
         </div>
@@ -317,7 +328,10 @@ export function Track() {
                   </div>
                   <p className="mt-3 text-[14px]">
                     <span className="font-semibold">{STAGES[at]}</span>
-                    <span className="text-ink-2"> · etapa {at + 1} de {STAGES.length}</span>
+                    <span className="text-ink-2">
+                      {" "}
+                      · etapa {at + 1} de {STAGES.length}
+                    </span>
                   </p>
                 </div>
                 <ul className="mt-3 space-y-2">

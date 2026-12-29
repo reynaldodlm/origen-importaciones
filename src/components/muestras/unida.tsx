@@ -183,7 +183,14 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
                 aria-pressed={desde === o}
                 className={`relative h-13 flex-1 rounded-full px-6 text-[16px] font-medium transition lg:h-12 lg:flex-none ${desde === o ? "text-[#F3F1E4]" : "bg-white/50 hover:bg-white/80 lg:bg-transparent"}`}
               >
-                {desde === o && <motion.span layoutId="unida-origen" className="absolute inset-0 rounded-full" style={{ background: TINTA }} transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                {desde === o && (
+                  <motion.span
+                    layoutId="unida-origen"
+                    className="absolute inset-0 rounded-full"
+                    style={{ background: TINTA }}
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
                 <span className="relative">{NOMBRE[o]}</span>
               </button>
             ))}
@@ -288,9 +295,7 @@ function ParteContenedor({
         initial={{ x: -e.largo * 1.1 }}
         animate={!enVista ? { x: -e.largo * 1.1 } : quieto ? { x: 0, rotate: 0 } : { x: 0, rotate: [0, 0, 0.7, -0.25, 0] }}
         onAnimationComplete={() => enVista && setVisto(true)}
-        transition={
-          quieto ? { duration: 0 } : { x: { duration: 1.2, ease: [0.12, 0.8, 0.25, 1] }, rotate: { duration: 1.7, times: [0, 0.62, 0.78, 0.9, 1] } }
-        }
+        transition={quieto ? { duration: 0 } : { x: { duration: 1.2, ease: [0.12, 0.8, 0.25, 1] }, rotate: { duration: 1.7, times: [0, 0.62, 0.78, 0.9, 1] } }}
       >
         <div className="relative">
           <ContenedorLado abierto={abrir && visto} cajas={Math.min(hechas + (listo ? 1 : 0), 4)} />
@@ -320,10 +325,18 @@ function ParteContenedor({
                       <path d="M13 3v20M3 13h20" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                     </svg>
                   </span>
-                  <span className="max-w-[9rem] text-[17px] leading-tight font-semibold sm:max-w-none sm:text-[clamp(17px,1.6vw,24px)]">¿Qué quieres traer?</span>
+                  <span className="max-w-[9rem] text-[17px] leading-tight font-semibold sm:max-w-none sm:text-[clamp(17px,1.6vw,24px)]">
+                    ¿Qué quieres traer?
+                  </span>
                 </motion.button>
               ) : (
-                <motion.div key="preguntas" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="absolute inset-0 p-4 text-white sm:p-[4%]">
+                <motion.div
+                  key="preguntas"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.45 }}
+                  className="absolute inset-0 p-4 text-white sm:p-[4%]"
+                >
                   <AnimatePresence mode="wait">
                     {pendiente ? (
                       <motion.form
@@ -344,7 +357,12 @@ function ParteContenedor({
                         {pendiente.op ? (
                           <div className="mt-3 flex flex-wrap gap-2">
                             {pendiente.op.map((o) => (
-                              <button key={o} type="button" onClick={() => contestar(o)} className="h-11 rounded-full bg-white/14 px-4 text-[15px] font-medium ring-1 ring-white/25 transition hover:bg-white hover:text-[#111]">
+                              <button
+                                key={o}
+                                type="button"
+                                onClick={() => contestar(o)}
+                                className="h-11 rounded-full bg-white/14 px-4 text-[15px] font-medium ring-1 ring-white/25 transition hover:bg-white hover:text-[#111]"
+                              >
                                 {o}
                               </button>
                             ))}
@@ -359,7 +377,11 @@ function ParteContenedor({
                               aria-label={pendiente.t}
                               className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[16px] text-[#111] outline-none placeholder:text-[#111]/40"
                             />
-                            <button type="submit" className="h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold text-white" style={{ background: NARANJA }}>
+                            <button
+                              type="submit"
+                              className="h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold text-white"
+                              style={{ background: NARANJA }}
+                            >
                               Meter
                             </button>
                           </div>
@@ -485,7 +507,9 @@ function ParteGrua({ r, responder }: { r: Resp; responder: (p: Partial<Resp>) =>
 
       <div className="pointer-events-none relative z-10 flex h-full flex-col px-5 pt-8 sm:px-8 lg:px-14" style={movil ? undefined : { paddingTop: 215 * s }}>
         <Paso n={3} t="A dónde" />
-        <h2 className="mt-3 max-w-[14ch] text-[30px] font-[250] leading-[1.06] tracking-[-0.04em] sm:text-[44px] lg:text-[clamp(44px,3.6vw,64px)]">Hasta tu negocio.</h2>
+        <h2 className="mt-3 max-w-[14ch] text-[30px] font-[250] leading-[1.06] tracking-[-0.04em] sm:text-[44px] lg:text-[clamp(44px,3.6vw,64px)]">
+          Hasta tu negocio.
+        </h2>
 
         <div className="flex-1" />
 
@@ -494,9 +518,7 @@ function ParteGrua({ r, responder }: { r: Resp; responder: (p: Partial<Resp>) =>
           style={movil ? undefined : { left: Math.max(56, ox + (CARRO_X - CONT.w / 2 - 40) * s - 400), top: (ARRIBA - 40) * s }}
         >
           {(r.producto || r.cantidad || r.desde) && (
-            <p className="mb-3 text-[13px] text-[#14201E]/60">
-              {[r.producto, r.cantidad, r.desde && `desde ${NOMBRE[r.desde]}`].filter(Boolean).join(" · ")}
-            </p>
+            <p className="mb-3 text-[13px] text-[#14201E]/60">{[r.producto, r.cantidad, r.desde && `desde ${NOMBRE[r.desde]}`].filter(Boolean).join(" · ")}</p>
           )}
           <AnimatePresence mode="wait">
             {pendiente ? (
@@ -515,7 +537,12 @@ function ParteGrua({ r, responder }: { r: Resp; responder: (p: Partial<Resp>) =>
                 {pendiente.op ? (
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     {pendiente.op.map((o) => (
-                      <button key={o} type="button" onClick={() => contestar(o)} className="h-12 rounded-xl bg-[#F3F1E4] px-3 text-[15px] font-medium transition hover:bg-[#14201E] hover:text-white">
+                      <button
+                        key={o}
+                        type="button"
+                        onClick={() => contestar(o)}
+                        className="h-12 rounded-xl bg-[#F3F1E4] px-3 text-[15px] font-medium transition hover:bg-[#14201E] hover:text-white"
+                      >
                         {o}
                       </button>
                     ))}
@@ -564,4 +591,3 @@ function ParteGrua({ r, responder }: { r: Resp; responder: (p: Partial<Resp>) =>
     </section>
   );
 }
-

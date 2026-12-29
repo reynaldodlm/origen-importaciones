@@ -70,6 +70,10 @@ export type Operacion = {
   /** Precio aprobado por el cliente (negocio real). En el ejemplo sale de costo + ganancia. */
   precioCliente?: number;
   ganancia?: number;
+  /** Negocio real: qué costo falta para que la ganancia sea firme («Falta el costo del producto»). Sin firmeza no entra en totales. */
+  faltaCosto?: string;
+  /** Negocio real: algo que revisar en los pagos a la fábrica (orden cancelada, pagos por más de la orden). Solo avisa. */
+  avisoFabrica?: string;
   /** Rey dijo «Las dos»: la ganancia puede ir dentro del precio o cobrarse como servicio aparte. */
   modoGanancia?: "precio" | "servicio";
   cobros: Cobro[];
@@ -143,8 +147,10 @@ export const costoTotal = (c?: Costos) => (c ? c.producto + c.flete + c.aduana +
 export const precio = (o: Operacion) => o.precioCliente ?? (o.costos && o.ganancia !== undefined ? costoTotal(o.costos) + o.ganancia : undefined);
 export const margen = (o: Operacion) => {
   const p = precio(o);
-  return p && o.ganancia !== undefined ? o.ganancia / p : undefined;
+  return p && o.ganancia !== undefined && !o.faltaCosto ? o.ganancia / p : undefined;
 };
+/** La ganancia que sí se puede sumar: con precio y con los costos que importan anotados. */
+export const gananciaFirme = (o: Operacion) => (o.faltaCosto || precio(o) === undefined ? undefined : o.ganancia);
 
 /** Anticipo y saldo, mitad y mitad, sobre el precio al cliente. */
 function cobros(total: number, anticipo: [string, Cobro["estado"]], saldo: [string, Cobro["estado"]]): Cobro[] {
@@ -496,14 +502,19 @@ export function deudores(ops = operaciones(), quien: (id: string) => Cliente = c
 export function resumen(ops = operaciones()) {
   const conPrecio = ops.filter(aprobada);
   const ventas = conPrecio.reduce((a, o) => a + (precio(o) ?? 0), 0);
-  const ganancia = conPrecio.reduce((a, o) => a + (o.ganancia ?? 0), 0);
+  // La ganancia solo suma operaciones con costos completos; el margen se mide sobre esas mismas ventas.
+  const firmes = conPrecio.filter((o) => gananciaFirme(o) !== undefined);
+  const ganancia = firmes.reduce((a, o) => a + (gananciaFirme(o) ?? 0), 0);
+  const ventasFirmes = firmes.reduce((a, o) => a + (precio(o) ?? 0), 0);
   const enCamino = ops.filter((o) => o.etapa === "transito" || o.etapa === "aduana");
   const porSalir = ops.filter((o) => o.etapa === "produccion" || o.etapa === "calidad");
   return {
     activas: ops.filter(activa).length,
     ventas,
     ganancia,
-    margen: ventas ? ganancia / ventas : 0,
+    margen: ventasFirmes ? ganancia / ventasFirmes : 0,
+    /** Operaciones con precio a las que les faltan costos: su ganancia no está en el total. */
+    sinCostos: conPrecio.length - firmes.length,
     teDeben: suma(teDeben(ops)),
     vencido: suma(teDeben(ops).filter((c) => c.dias < 0)),
     porCobrarDespues: suma(porCobrarDespues(ops)),

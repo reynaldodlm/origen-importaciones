@@ -33,9 +33,7 @@ export type TrackEvent = {
 /** Avances vigentes (los corregidos se marcan) en orden: lo más reciente primero. */
 export function timeline(events: TrackEvent[]) {
   const corrected = new Set(events.map((e) => e.corrects).filter((x): x is number => x !== null));
-  return [...events]
-    .sort((a, b) => b.happened_on.localeCompare(a.happened_on) || b.id - a.id)
-    .map((e) => ({ ...e, superseded: corrected.has(e.id) }));
+  return [...events].sort((a, b) => b.happened_on.localeCompare(a.happened_on) || b.id - a.id).map((e) => ({ ...e, superseded: corrected.has(e.id) }));
 }
 
 /** Etapa que sigue a la actual, o null si ya se entregó o aún no hay pago aprobado. */

@@ -135,7 +135,7 @@ begin
   perform pg_temp.prueba('Compras cancela la orden', rcom, format('select public.set_purchase_status(%L, ''cancelada'')', real_req));
   perform pg_temp.ve('Con la orden cancelada, lo pendiente ya no es deuda', rdir, format('select supplier_due_mxn::bigint from public.ops_board() where request_id = %L', real_req), 0);
   perform pg_temp.prueba('Un pago de una orden cancelada no se marca pagado', rfin, format('select public.mark_supplier_paid(%L, %L, ''T0'')', sp1, hoy), 'está cancelada');
-  perform pg_temp.prueba('Ni se programan pagos nuevos', rcom, format('select public.add_supplier_payment(%L, ''Extra'', 100, ''USD'', 18.2)', real_req), 'Primero coloca');
+  perform pg_temp.prueba('Ni se programan pagos nuevos', rcom, format('select public.add_supplier_payment(%L, ''Extra'', 100, ''USD'', 18.2)', real_req), 'está cancelada');
   perform pg_temp.prueba('Guardar la orden otra vez la vuelve a colocar', rcom, format('select public.save_purchase_order(%L, %L, 4000, ''USD'', 18.2, %L, %L)', real_req, fab, hoy, hoy + 25), null,
     format('(select status = ''colocada'' from public.purchase_orders where request_id = %L)', real_req));
   perform pg_temp.ve('Y sus pagos vuelven a contar', rdir, format('select supplier_due_mxn::bigint from public.ops_board() where request_id = %L', real_req), 72800);

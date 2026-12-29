@@ -59,7 +59,11 @@ export type AdminQuote = {
 
 /** Cotizaciones que este usuario puede ver (la base filtra por permisos) y la vigente de cada pedido. */
 export async function loadQuotes(supabase: SupabaseClient, requestIds?: string[]) {
-  let q = supabase.from("quotes").select("id, request_id, version, status, total_mxn, sent_at, valid_until, decided_at, created_at").order("created_at", { ascending: false }).limit(1000);
+  let q = supabase
+    .from("quotes")
+    .select("id, request_id, version, status, total_mxn, sent_at, valid_until, decided_at, created_at")
+    .order("created_at", { ascending: false })
+    .limit(1000);
   if (requestIds) {
     if (requestIds.length === 0) return { quotes: [] as AdminQuote[], current: new Map<string, AdminQuote>() };
     q = q.in("request_id", requestIds);

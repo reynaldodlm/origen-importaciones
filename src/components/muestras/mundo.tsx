@@ -124,7 +124,13 @@ export function PortadaMundo() {
                 aria-pressed={origen === o}
                 className={`relative h-13 flex-1 rounded-full px-5 text-[16px] font-medium transition lg:h-12 lg:flex-none ${origen === o ? "text-[#F3F1E4]" : "bg-white/45 text-[#14201E] hover:bg-white/70 lg:bg-transparent"}`}
               >
-                {origen === o && <motion.span layoutId="origen-mundo" className="absolute inset-0 rounded-full bg-[#14201E]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                {origen === o && (
+                  <motion.span
+                    layoutId="origen-mundo"
+                    className="absolute inset-0 rounded-full bg-[#14201E]"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
                 <span className="relative">{o === "china" ? "China" : "Turquía"}</span>
               </button>
             ))}

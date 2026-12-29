@@ -21,6 +21,7 @@ import {
   precio,
   type EtapaId,
   type Operacion,
+  gananciaFirme,
 } from "@/lib/negocio-ejemplo";
 import { negocio, detalleReal } from "@/lib/negocio-real";
 import type { Negocio } from "@/lib/negocio";
@@ -119,6 +120,14 @@ function detalle(n: Negocio, o: Operacion, e: EtapaId): string | null {
 export default async function OperacionDetalle({ params }: { params: Promise<{ codigo: string }> }) {
   const n = await negocio();
   const { codigo } = await params;
+  if (n.error) {
+    return (
+      <>
+        <Encabezado label={<Link href="/admin/operaciones">← Operaciones</Link>} titulo={codigo} negocio={n} />
+        <Cuerpo error={n.error}>{null}</Cuerpo>
+      </>
+    );
+  }
   const o = n.buscar(codigo);
   if (!o) notFound();
   const c = n.cliente(o.clienteId);
@@ -162,7 +171,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
           {c.nombre} · {o.origen === o.pais ? o.pais : `${o.origen}, ${o.pais}`} → {o.destino}
         </p>
       </Encabezado>
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           {o.siguiente && (
             <Reveal className="lg:col-span-12">
@@ -248,12 +257,28 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
                       <>
                         <div className="grid grid-cols-3 gap-2 px-1">
                           <Dato k="Cobras" v={pesos(p)} />
-                          <Dato k="Te cuesta" v={pesos(costo)} />
-                          <Dato k="Ganas" v={<span className="text-progress-ink">{pesos(o.ganancia ?? 0)}</span>} />
+                          <Dato k={o.faltaCosto ? "Anotado" : "Te cuesta"} v={pesos(costo)} />
+                          <Dato
+                            k="Ganas"
+                            v={
+                              gananciaFirme(o) !== undefined ? (
+                                <span className="text-progress-ink">{pesos(gananciaFirme(o)!)}</span>
+                              ) : (
+                                <span className="text-pending-ink">Incompleta</span>
+                              )
+                            }
+                          />
                         </div>
-                        <Barra valor={(o.ganancia ?? 0) / p} className="mx-1 mt-3" />
+                        {o.faltaCosto ? (
+                          <p className="mx-1 mt-3 rounded-[12px] bg-pending/12 px-3 py-2 text-[12.5px] leading-snug text-pending-ink">
+                            {o.faltaCosto}. Sin {o.faltaCosto.includes("flete") && !o.faltaCosto.includes("producto") ? "ese costo" : "esos costos"} la ganancia
+                            saldría inflada, así que no se cuenta en los totales.
+                          </p>
+                        ) : (
+                          <Barra valor={(gananciaFirme(o) ?? 0) / p} className="mx-1 mt-3" />
+                        )}
                         <p className="mt-1.5 px-1 text-[12px] text-ink-2">
-                          Margen {pct(margen(o) ?? 0)} ·{" "}
+                          {margen(o) !== undefined ? `Margen ${pct(margen(o)!)} · ` : ""}
                           {o.modoGanancia === "servicio"
                             ? "cobrada como servicio aparte"
                             : o.modoGanancia === "precio"
@@ -284,7 +309,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
                         {n.fuente === "real" && !p
                           ? "Se calcula cuando el cliente apruebe la cotización y anotes los costos."
                           : n.fuente === "real"
-                            ? `El cliente aprobó ${pesos(p!)}. Anota los costos para ver tu ganancia.`
+                            ? `El cliente aprobó ${pesos(p!)}. Faltan los costos: anótalos para ver tu ganancia.`
                             : "Todavía sin costo: falta elegir fábrica y cotizar."}
                       </Vacio>
                     )}
@@ -334,6 +359,11 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
 
                 <Reveal delay={0.1}>
                   <Tarjeta titulo="Pagos a la fábrica" accion={prov ? <span className="text-[12.5px] font-medium text-ink-2">{prov.ciudad}</span> : undefined}>
+                    {o.avisoFabrica && (
+                      <p role="status" className="mb-2 rounded-[12px] bg-pending/12 px-3 py-2 text-[12.5px] leading-snug text-pending-ink">
+                        {o.avisoFabrica}
+                      </p>
+                    )}
                     {o.pagosFabrica.length ? (
                       <Lista>
                         {o.pagosFabrica.map((x, k) => (

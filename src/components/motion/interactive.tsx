@@ -55,7 +55,13 @@ export function Tilt({ children, className, max = 6, glare = true }: { children:
   };
   return (
     <div style={{ perspective: 1200 }} className={className}>
-      <motion.div ref={ref} onPointerMove={move} onPointerLeave={leave} style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }} className="relative h-full will-change-transform">
+      <motion.div
+        ref={ref}
+        onPointerMove={move}
+        onPointerLeave={leave}
+        style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+        className="relative h-full will-change-transform"
+      >
         {children}
         {glare && !reduce && <motion.div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: bg }} />}
       </motion.div>

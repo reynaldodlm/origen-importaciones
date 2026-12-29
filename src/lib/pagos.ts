@@ -1,6 +1,12 @@
 export type PaymentRow = {
-  id: string; installment_id: string; amount_mxn: number; status: "en_revision" | "confirmado" | "rechazado";
-  reported_at: string; confirmed_mxn: number | null; reviewed_at: string | null; review_note: string | null;
+  id: string;
+  installment_id: string;
+  amount_mxn: number;
+  status: "en_revision" | "confirmado" | "rechazado";
+  reported_at: string;
+  confirmed_mxn: number | null;
+  reviewed_at: string | null;
+  review_note: string | null;
 };
 export type InstallmentRow = { id: string; quote_id: string; position: number; label: string; amount_mxn: number; reference: string };
 export type PayState = "por_pagar" | "en_revision" | "pagado" | "rechazado";

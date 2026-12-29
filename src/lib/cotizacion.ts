@@ -20,8 +20,19 @@ export const QUOTE_STATUS_STAFF: Record<string, string> = {
 };
 
 export type QuoteRow = {
-  id: string; version: number; scope_version: number; status: string; fx_rate: number | null; fx_source: string | null; fx_date: string | null;
-  valid_until: string | null; notes: string | null; total_mxn: number | null; sent_at: string | null; decided_at: string | null; decision_note: string | null;
+  id: string;
+  version: number;
+  scope_version: number;
+  status: string;
+  fx_rate: number | null;
+  fx_source: string | null;
+  fx_date: string | null;
+  valid_until: string | null;
+  notes: string | null;
+  total_mxn: number | null;
+  sent_at: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
 };
 export type QuoteItem = { quote_id: string; position: number; concept: string; description: string; amount: number; currency: string; estimated: boolean };
 export type Installment = { id: string; quote_id: string; position: number; label: string; amount_mxn: number; reference: string };

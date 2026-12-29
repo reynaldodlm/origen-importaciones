@@ -33,11 +33,18 @@ export function PageHeader({
 }) {
   return (
     <section className={cx("relative isolate overflow-clip bg-[#F3F1E4] text-ink", className)}>
-      <Mundo forma={mundo} className="pointer-events-none absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,#000_calc(100%-64px),transparent)]" />
+      <Mundo
+        forma={mundo}
+        className="pointer-events-none absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,#000_calc(100%-64px),transparent)]"
+      />
       <div
         className={cx(
           "relative z-[1] mx-auto grid max-w-[1280px] gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
-          mundo === "franja" ? "pb-[148px] pt-6 sm:pt-8 lg:pb-[170px]" : compact ? "pb-[220px] pt-6 sm:pt-8 lg:pb-[270px]" : "pb-[236px] pt-8 sm:pt-12 lg:pb-[290px]",
+          mundo === "franja"
+            ? "pb-[148px] pt-6 sm:pt-8 lg:pb-[170px]"
+            : compact
+              ? "pb-[220px] pt-6 sm:pt-8 lg:pb-[270px]"
+              : "pb-[236px] pt-8 sm:pt-12 lg:pb-[290px]",
         )}
       >
         <Reveal className="min-w-0">
@@ -65,8 +72,26 @@ export function PageHeader({
 }
 
 /** Contenido de la pantalla: sube y se apoya sobre el mundo, como el contenedor de la portada. */
-export function Cuerpo({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("relative z-[2] mx-auto -mt-14 max-w-[1280px] px-3 sm:-mt-16 sm:px-6", className)}>{children}</div>;
+export function Cuerpo({ children, className, error }: { children: ReactNode; className?: string; error?: string }) {
+  return (
+    <div className={cx("relative z-[2] mx-auto -mt-14 max-w-[1280px] px-3 sm:-mt-16 sm:px-6", className)}>
+      {error ? (
+        // Si la base no contestó, no se enseñan totales a medias ni listas vacías que parezcan «todo al día».
+        <div
+          role="alert"
+          className="mx-auto max-w-[560px] rounded-[22px] bg-white px-5 py-5 shadow-[0_1px_0_var(--color-line),0_18px_40px_-28px_rgba(3,13,28,0.35)]"
+        >
+          <p className="text-[15px] font-semibold text-ink">No pudimos leer tu negocio en este momento</p>
+          <p className="mt-1.5 text-[13.5px] leading-snug text-ink-2">{error}</p>
+          <p className="mt-1.5 text-[13.5px] leading-snug text-ink-2">
+            Nada se borró. Vuelve a cargar la página en un momento; si sigue igual, avísale a Dirección.
+          </p>
+        </div>
+      ) : (
+        children
+      )}
+    </div>
+  );
 }
 
 /** Título de sección dentro del cuerpo. */
@@ -104,9 +129,7 @@ export function FilterPills({ items }: { items: { href: string; label: string; o
           )}
         >
           {x.label}
-          {typeof x.count === "number" && (
-            <span className={cx("tabular rounded-full px-1.5 text-[11px]", x.on ? "bg-white/20" : "bg-ink/10")}>{x.count}</span>
-          )}
+          {typeof x.count === "number" && <span className={cx("tabular rounded-full px-1.5 text-[11px]", x.on ? "bg-white/20" : "bg-ink/10")}>{x.count}</span>}
         </Link>
       ))}
     </nav>

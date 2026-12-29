@@ -20,6 +20,7 @@ import {
   precio,
   proximos,
   resumen,
+  gananciaFirme,
 } from "@/lib/negocio-ejemplo";
 import { negocio } from "@/lib/negocio-real";
 
@@ -38,8 +39,11 @@ export default async function Mando() {
   const luego = proximos(ops).slice(0, 3);
   const quien = deudores(ops, n.cliente);
   const etapas = porEtapa(ops);
-  const ganancias = ops.filter((o) => precio(o) && o.etapa !== "cotizacion").sort((a, b) => (b.ganancia ?? 0) - (a.ganancia ?? 0));
-  const maxG = Math.max(1, ...ganancias.map((o) => o.ganancia ?? 0));
+  // Primero las firmes de mayor a menor; las que tienen costos incompletos van al final, sin monto.
+  const ganancias = ops
+    .filter((o) => precio(o) && o.etapa !== "cotizacion")
+    .sort((a, b) => (gananciaFirme(b) ?? Number.NEGATIVE_INFINITY) - (gananciaFirme(a) ?? Number.NEGATIVE_INFINITY) || a.codigo.localeCompare(b.codigo));
+  const maxG = Math.max(1, ...ganancias.map((o) => gananciaFirme(o) ?? 0));
 
   // Solicitudes que de verdad entran por la portada (base de datos).
   const reales = (await loadQueue(s.supabase)).filter((x) => x.status !== "cancelada");
@@ -53,7 +57,7 @@ export default async function Mando() {
         acento={atrasadas ? `${atrasadas} ${atrasadas === 1 ? "ya atrasada" : "ya atrasadas"}` : undefined}
         negocio={n}
       />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-12">
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -69,7 +73,11 @@ export default async function Mando() {
                 k="Ganancia aprobada"
                 tono="progress"
                 v={pesosCorto(r.ganancia)}
-                sub={`Margen ${pct(r.margen)} sobre ${pesosCorto(r.ventas)} vendidos`}
+                sub={
+                  r.sinCostos
+                    ? `Sin contar ${r.sinCostos} ${r.sinCostos === 1 ? "operación" : "operaciones"} con costos incompletos`
+                    : `Margen ${pct(r.margen)} sobre ${pesosCorto(r.ventas)} vendidos`
+                }
               />
               <Kpi href="/admin/envios" k="En camino" tono="pending" v={r.enCamino.length} sub={`${r.porSalir.length} más por salir de fábrica`} />
               <Kpi
@@ -205,10 +213,14 @@ export default async function Mando() {
                     <span className="truncate text-[14px] font-semibold">
                       {o.producto} <span className="font-normal text-ink-2">· {n.cliente(o.clienteId).nombre}</span>
                     </span>
-                    <span className="tabular text-right text-[14px] font-semibold">
-                      {pesos(o.ganancia ?? 0)} <span className="text-[12px] font-medium text-ink-2">{pct(margen(o) ?? 0)}</span>
-                    </span>
-                    <Barra valor={(o.ganancia ?? 0) / maxG} tono={o.etapa === "entregada" ? "muted" : "progress"} className="col-span-2" />
+                    {gananciaFirme(o) !== undefined ? (
+                      <span className="tabular text-right text-[14px] font-semibold">
+                        {pesos(gananciaFirme(o)!)} <span className="text-[12px] font-medium text-ink-2">{pct(margen(o) ?? 0)}</span>
+                      </span>
+                    ) : (
+                      <span className="text-right text-[12.5px] font-semibold text-pending-ink">{o.faltaCosto ?? "Faltan costos"}</span>
+                    )}
+                    <Barra valor={(gananciaFirme(o) ?? 0) / maxG} tono={o.etapa === "entregada" ? "muted" : "progress"} className="col-span-2" />
                   </Link>
                 ))}
               </div>

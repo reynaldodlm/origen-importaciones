@@ -22,6 +22,8 @@ export type Negocio = {
   prueba: boolean;
   /** El cambio de la base todavía no está aplicado: el lado real no tiene dónde leer. */
   faltaBase: boolean;
+  /** La base contestó con un error (no por falta del cambio): la pantalla avisa y no suma nada. */
+  error?: string;
   /** Quien mira ve costos, ganancia y pagos (en el ejemplo, siempre). */
   veDinero: boolean;
   ops: Operacion[];

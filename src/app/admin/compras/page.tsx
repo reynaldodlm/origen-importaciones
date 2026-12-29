@@ -17,7 +17,7 @@ export default async function Compras() {
   return (
     <>
       <Encabezado label="Operación · Compras" titulo={`${ordenes.length} órdenes con fábricas`} acento={`${buscando.length} por cotizar`} negocio={n} />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <Tarjeta titulo="Órdenes abiertas">

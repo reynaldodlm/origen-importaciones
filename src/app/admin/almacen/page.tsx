@@ -21,7 +21,7 @@ export default async function Almacen() {
         acento={`${entregadas.length} entregados`}
         negocio={n}
       />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
           <Reveal>
             <Tarjeta titulo="En bodega, por entregar">

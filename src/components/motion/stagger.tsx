@@ -12,7 +12,17 @@ const child: Variants = {
 };
 
 /** Lista que entra en cascada. Usa <StaggerItem> en cada hijo. */
-export function Stagger({ children, className, as = "div", onView = true }: { children: ReactNode; className?: string; as?: "div" | "ul" | "ol"; onView?: boolean }) {
+export function Stagger({
+  children,
+  className,
+  as = "div",
+  onView = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "ul" | "ol";
+  onView?: boolean;
+}) {
   const reduce = useReducedMotion();
   const M = as === "ul" ? motion.ul : as === "ol" ? motion.ol : motion.div;
   if (reduce) {

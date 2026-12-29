@@ -87,8 +87,7 @@ function Lift({ animate }: { animate: boolean }) {
     let y = rest + 0.55;
     if (animate) {
       const t = (clock.elapsedTime % 9) / 9; // 9 s por ciclo
-      const k =
-        t < 0.42 ? 1 - easeInOut(t / 0.42) : t < 0.58 ? 0 : easeInOut((t - 0.58) / 0.42);
+      const k = t < 0.42 ? 1 - easeInOut(t / 0.42) : t < 0.58 ? 0 : easeInOut((t - 0.58) / 0.42);
       y = rest + k * (top - rest);
     }
     g.current.position.y = y;

@@ -167,6 +167,18 @@ export function aOperacion(b: FilaTablero, d: Detalle | null): Operacion {
   }
   const precioCliente = d?.price_mxn != null ? n(d.price_mxn) : undefined;
   const total = costos ? Object.values(costos).reduce((a, x) => a + (x ?? 0), 0) : 0;
+  // La ganancia es firme solo con el producto y el flete anotados; si no, se dice qué falta y no se suma.
+  const faltan = !costos ? [] : [...(costos.producto ? [] : ["el producto"]), ...(costos.flete ? [] : ["el flete"])];
+  const faltaCosto =
+    precioCliente === undefined
+      ? undefined
+      : !costos
+        ? "Faltan los costos"
+        : faltan.length === 2
+          ? "Falta el costo del producto y del flete"
+          : faltan.length === 1
+            ? `Falta el costo de${faltan[0] === "el producto" ? "l producto" : "l flete"}`
+            : undefined;
 
   const cobros: Cobro[] = [];
   for (const i of d?.installments ?? []) {
@@ -186,8 +198,26 @@ export function aOperacion(b: FilaTablero, d: Detalle | null): Operacion {
     }
   }
 
-  const pagosFabrica: PagoFabrica[] = (d?.supplier_payments ?? [])
-    .filter((p) => !p.voided_at)
+  const ordenCancelada = d?.purchase_order?.status === "cancelada";
+  const vivosFab = (d?.supplier_payments ?? []).filter((p) => !p.voided_at);
+  // Pagos programados por más de lo que vale la orden: se avisa, no se bloquea. Se compara en la moneda de la orden si todos la usan.
+  const ord = d?.purchase_order;
+  const mismaMoneda = Boolean(ord) && vivosFab.every((p) => p.currency === ord?.currency);
+  const programado = vivosFab.reduce((a, p) => a + n(mismaMoneda ? p.amount : p.amount_mxn), 0);
+  const tope = ord ? n(mismaMoneda ? ord.amount : ord.amount_mxn) : 0;
+  const fmt = (x: number) =>
+    mismaMoneda && ord?.currency !== "MXN"
+      ? `${x.toLocaleString("es-MX", { maximumFractionDigits: 2 })} ${ord?.currency}`
+      : `$${Math.round(x).toLocaleString("es-MX")}`;
+  const avisoFabrica = ordenCancelada
+    ? "La orden de compra está cancelada: lo pendiente ya no cuenta como deuda. Si se reactiva, cámbiale el estado en la orden."
+    : ord && programado > tope + 0.5
+      ? `Programaste ${fmt(programado)} a la fábrica y la orden es de ${fmt(tope)}. Revisa si sobra un pago.`
+      : undefined;
+
+  const pagosFabrica: PagoFabrica[] = vivosFab
+    // Con la orden cancelada, lo ya pagado se queda; lo pendiente no se debe.
+    .filter((p) => Boolean(p.paid_on) || ordenCancelada === false)
     .map((p) =>
       p.paid_on
         ? { id: p.id, concepto: p.label, monto: n(p.amount_mxn), fecha: p.paid_on, estado: "pagado" as const }
@@ -222,6 +252,8 @@ export function aOperacion(b: FilaTablero, d: Detalle | null): Operacion {
     costoEstimado: vivos.some((c) => c.estimated),
     precioCliente,
     ganancia: precioCliente !== undefined && costos ? Math.round((precioCliente - total) * 100) / 100 : undefined,
+    faltaCosto,
+    avisoFabrica,
     modoGanancia: d?.terms?.profit_mode === "servicio_aparte" ? "servicio" : d?.terms?.profit_mode === "dentro_del_precio" ? "precio" : undefined,
     cobros,
     pagosFabrica,
@@ -270,11 +302,27 @@ export const negocio = cache(async (): Promise<Negocio> => {
     sb.from("specialists").select("id, name, kind, city, contact, notes, active").order("name"),
     sb.rpc("team_board"),
   ]);
-  if (faltaFuncion(tablero.error)) {
-    return armar({ fuente, prueba, faltaBase: true, veDinero: false, ops: [], clientes: [], proveedores: [], especialistas: [], equipo: [] });
+  const vacio = { fuente, prueba, veDinero: false, ops: [], clientes: [], proveedores: [], especialistas: [], equipo: [] };
+  if (faltaFuncion(tablero.error)) return armar({ ...vacio, faltaBase: true });
+  // Cualquier otro error: se avisa y no se arma nada, para no enseñar totales a medias como si fueran completos.
+  const fallo = (que: string, e: { message?: string } | null) => (e ? `No cargó ${que}.` : null);
+  const primero =
+    fallo("el tablero de operaciones", tablero.error) ??
+    fallo("las fábricas", prov.error) ??
+    fallo("los especialistas", esp.error) ??
+    fallo("el equipo", equipo.error);
+  if (primero) {
+    console.error("negocio real:", tablero.error ?? prov.error ?? esp.error ?? equipo.error);
+    return armar({ ...vacio, faltaBase: false, error: primero });
   }
   const filas = ((tablero.data ?? []) as FilaTablero[]).filter((f) => f.status !== "cancelada");
-  const detalles = await Promise.all(filas.map((f) => sb.rpc("op_detail", { _req: f.request_id }).then((r) => (r.data ?? null) as Detalle | null)));
+  const respuestas = await Promise.all(filas.map((f) => sb.rpc("op_detail", { _req: f.request_id })));
+  const malo = respuestas.findIndex((r) => r.error);
+  if (malo >= 0) {
+    console.error("negocio real: op_detail", filas[malo].code, respuestas[malo].error);
+    return armar({ ...vacio, faltaBase: false, error: `No cargó el detalle de ${filas[malo].code}.` });
+  }
+  const detalles = respuestas.map((r) => (r.data ?? null) as Detalle | null);
   const ops = filas.map((f, i) => aOperacion(f, detalles[i]));
   const clientes = [...new Set(filas.map((f) => f.org_name))].map((nombre) => ({ id: nombre, nombre, ciudad: "", contacto: "" }));
   const TIPO: Record<string, string> = {

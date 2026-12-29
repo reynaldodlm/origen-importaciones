@@ -44,7 +44,12 @@ export function QuoteBar({ tone = "light" }: { tone?: "light" | "dark" }) {
       )}
     >
       <Field id={`${id}-o`} label="Desde" dark={dark}>
-        <select id={`${id}-o`} value={origen} onChange={(e) => setOrigen(e.target.value)} className="peer w-full appearance-none bg-transparent text-[16px] font-semibold outline-none">
+        <select
+          id={`${id}-o`}
+          value={origen}
+          onChange={(e) => setOrigen(e.target.value)}
+          className="peer w-full appearance-none bg-transparent text-[16px] font-semibold outline-none"
+        >
           {ORIGENES.map((o) => (
             <option key={o.v} value={o.v} className="text-ink">
               {o.label}
@@ -53,7 +58,12 @@ export function QuoteBar({ tone = "light" }: { tone?: "light" | "dark" }) {
         </select>
       </Field>
       <Field id={`${id}-q`} label="Qué quieres traer" dark={dark} divider>
-        <select id={`${id}-q`} value={que} onChange={(e) => setQue(e.target.value)} className="w-full appearance-none bg-transparent text-[16px] font-semibold outline-none">
+        <select
+          id={`${id}-q`}
+          value={que}
+          onChange={(e) => setQue(e.target.value)}
+          className="w-full appearance-none bg-transparent text-[16px] font-semibold outline-none"
+        >
           {QUE.map((o) => (
             <option key={o.v} value={o.v} className="text-ink">
               {o.label}
@@ -66,7 +76,16 @@ export function QuoteBar({ tone = "light" }: { tone?: "light" | "dark" }) {
         className="group inline-flex h-14 items-center justify-center gap-2 rounded-[22px] bg-action px-8 text-[16px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(0,64,255,0.9)] transition hover:bg-action-ink active:scale-[0.98] sm:h-auto sm:rounded-full"
       >
         Cotizar
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="transition-transform duration-300 group-hover:translate-x-1">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          className="transition-transform duration-300 group-hover:translate-x-1"
+        >
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </button>
@@ -87,7 +106,15 @@ function Field({ id, label, dark, divider, children }: { id: string; label: stri
       <span className={cx("label", dark ? "text-white/55" : "text-ink-2")}>{label}</span>
       <span className="flex items-center gap-2">
         {children}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="pointer-events-none -ml-6 shrink-0 opacity-50">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          className="pointer-events-none -ml-6 shrink-0 opacity-50"
+        >
           <path d="m6 9 6 6 6-6" />
         </svg>
       </span>

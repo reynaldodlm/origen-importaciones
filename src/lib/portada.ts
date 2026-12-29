@@ -6,7 +6,11 @@ export type DePortada = { producto?: string; cantidad?: string; origen?: "CN" | 
 
 const limpio = (v: unknown, max: number) => {
   if (typeof v !== "string") return undefined;
-  const s = v.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
+  const s = v
+    .replace(/[\u0000-\u001f\u007f<>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
   return s.length >= 2 ? s : undefined;
 };
 

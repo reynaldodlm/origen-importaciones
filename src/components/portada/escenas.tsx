@@ -13,7 +13,13 @@ const LARGO = 716;
 const STACK_X = 620;
 
 export const PASOS = [
-  { n: "01", rotulo: "COTIZA", tone: "azul" as const, codigo: "PASO 1 DE 4", texto: "Dinos qué quieres traer y desde dónde. Te regresamos un precio desglosado." },
+  {
+    n: "01",
+    rotulo: "COTIZA",
+    tone: "azul" as const,
+    codigo: "PASO 1 DE 4",
+    texto: "Dinos qué quieres traer y desde dónde. Te regresamos un precio desglosado.",
+  },
   { n: "02", rotulo: "APRUEBA", tone: "gris" as const, codigo: "PASO 2 DE 4", texto: "Si te late, apruebas y pagas el anticipo. Nada se mueve sin tu ok." },
   { n: "03", rotulo: "SÍGUELA", tone: "naranja" as const, codigo: "PASO 3 DE 4", texto: "Ves en qué etapa va tu carga: fábrica, barco, aduana, camino." },
   { n: "04", rotulo: "RECÍBELA", tone: "azul" as const, codigo: "PASO 4 DE 4", texto: "Llega a tu bodega en México y cerramos la operación contigo." },
@@ -40,69 +46,74 @@ export function Apilado() {
 
   return (
     <div ref={ref}>
-    <svg viewBox="0 0 1200 560" className="h-auto w-full overflow-visible" role="img" aria-label="Cuatro contenedores apilados, uno por paso: cotiza, aprueba, síguela, recíbela">
-      <defs>
-        <linearGradient id={`teal-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#41B6CF" />
-          <stop offset="1" stopColor="#1F7F96" />
-        </linearGradient>
-        <linearGradient id={`boom-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a4e55" />
-          <stop offset="1" stopColor="#24262a" />
-        </linearGradient>
-        <radialGradient id={`gs-${id}`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#000" stopOpacity="0.22" />
-          <stop offset="1" stopColor="#000" stopOpacity="0" />
-        </radialGradient>
-        <pattern id={`haz-${id}`} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="16" height="16" fill="#151619" />
-          <rect width="8" height="16" fill="#F2C200" />
-        </pattern>
-      </defs>
+      <svg
+        viewBox="0 0 1200 560"
+        className="h-auto w-full overflow-visible"
+        role="img"
+        aria-label="Cuatro contenedores apilados, uno por paso: cotiza, aprueba, síguela, recíbela"
+      >
+        <defs>
+          <linearGradient id={`teal-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#41B6CF" />
+            <stop offset="1" stopColor="#1F7F96" />
+          </linearGradient>
+          <linearGradient id={`boom-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4a4e55" />
+            <stop offset="1" stopColor="#24262a" />
+          </linearGradient>
+          <radialGradient id={`gs-${id}`} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#000" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+          <pattern id={`haz-${id}`} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="16" height="16" fill="#151619" />
+            <rect width="8" height="16" fill="#F2C200" />
+          </pattern>
+        </defs>
 
-      <ellipse cx="600" cy="530" rx="600" ry="14" fill={`url(#gs-${id})`} />
+        <ellipse cx="600" cy="530" rx="600" ry="14" fill={`url(#gs-${id})`} />
 
-      {/* pila: pasos 1 a 3 */}
-      <Contenedor x={STACK_X} y={420} tone="azul" numero="01" rotulo="COTIZA" codigo="PASO 1 DE 4" />
-      <Contenedor x={STACK_X} y={320} tone="gris" numero="02" rotulo="APRUEBA" codigo="PASO 2 DE 4" />
-      <Contenedor x={STACK_X} y={220} tone="naranja" numero="03" rotulo="SÍGUELA" codigo="PASO 3 DE 4" />
+        {/* pila: pasos 1 a 3 */}
+        <Contenedor x={STACK_X} y={420} tone="azul" numero="01" rotulo="COTIZA" codigo="PASO 1 DE 4" />
+        <Contenedor x={STACK_X} y={320} tone="gris" numero="02" rotulo="APRUEBA" codigo="PASO 2 DE 4" />
+        <Contenedor x={STACK_X} y={220} tone="naranja" numero="03" rotulo="SÍGUELA" codigo="PASO 3 DE 4" />
 
-      {/* portacontenedores */}
-      <g>
-        {/* contrapeso y chasis */}
-        <path d="M40 360 Q40 340 60 340 L150 340 L150 470 L60 470 Q40 470 40 450 Z" fill={`url(#teal-${id})`} />
-        <rect x="140" y="400" width="360" height="66" rx="6" fill={`url(#teal-${id})`} />
-        <rect x="140" y="400" width="360" height="5" fill="#7fd3e4" opacity="0.6" />
-        <rect x="40" y="356" width="110" height="4" fill="#7fd3e4" opacity="0.5" />
-        {/* cabina */}
-        <path d="M262 400 L262 312 Q262 302 272 302 L350 302 Q362 302 364 314 L372 400 Z" fill="#1d1f23" />
-        <path d="M272 312 L346 312 Q354 312 355 320 L360 372 L272 372 Z" fill="#8fa3b8" opacity="0.9" />
-        <path d="M272 312 L346 312 Q354 312 355 320 L356 330 L272 336 Z" fill="#fff" opacity="0.25" />
-        <rect x="300" y="312" width="3" height="60" fill="#1d1f23" />
-        {/* cilindro hidráulico */}
-        <line x1="420" y1="410" x2={cX} y2={cY} stroke="#9aa0a8" strokeWidth="14" strokeLinecap="round" />
-        <line x1="420" y1="410" x2={(420 + cX) / 2} y2={(410 + cY) / 2} stroke="#2b2d31" strokeWidth="20" strokeLinecap="round" />
-        {/* brazo telescópico */}
-        <g transform={`translate(${PIVOTE.x} ${PIVOTE.y}) rotate(${a})`}>
-          <rect x="-40" y="-24" width="470" height="48" rx="6" fill={`url(#boom-${id})`} />
-          <rect x="420" y="-18" width={LARGO - 420 + 6} height="36" rx="4" fill="#5b6068" />
-          <rect x="420" y="-18" width={LARGO - 420 + 6} height="6" fill="#8a8f97" />
-          <rect x="-40" y="-24" width="470" height="6" fill="#6a6f77" />
-          <circle cx="0" cy="0" r="16" fill="#17181b" />
-          <circle cx="0" cy="0" r="6" fill="#8d9199" />
+        {/* portacontenedores */}
+        <g>
+          {/* contrapeso y chasis */}
+          <path d="M40 360 Q40 340 60 340 L150 340 L150 470 L60 470 Q40 470 40 450 Z" fill={`url(#teal-${id})`} />
+          <rect x="140" y="400" width="360" height="66" rx="6" fill={`url(#teal-${id})`} />
+          <rect x="140" y="400" width="360" height="5" fill="#7fd3e4" opacity="0.6" />
+          <rect x="40" y="356" width="110" height="4" fill="#7fd3e4" opacity="0.5" />
+          {/* cabina */}
+          <path d="M262 400 L262 312 Q262 302 272 302 L350 302 Q362 302 364 314 L372 400 Z" fill="#1d1f23" />
+          <path d="M272 312 L346 312 Q354 312 355 320 L360 372 L272 372 Z" fill="#8fa3b8" opacity="0.9" />
+          <path d="M272 312 L346 312 Q354 312 355 320 L356 330 L272 336 Z" fill="#fff" opacity="0.25" />
+          <rect x="300" y="312" width="3" height="60" fill="#1d1f23" />
+          {/* cilindro hidráulico */}
+          <line x1="420" y1="410" x2={cX} y2={cY} stroke="#9aa0a8" strokeWidth="14" strokeLinecap="round" />
+          <line x1="420" y1="410" x2={(420 + cX) / 2} y2={(410 + cY) / 2} stroke="#2b2d31" strokeWidth="20" strokeLinecap="round" />
+          {/* brazo telescópico */}
+          <g transform={`translate(${PIVOTE.x} ${PIVOTE.y}) rotate(${a})`}>
+            <rect x="-40" y="-24" width="470" height="48" rx="6" fill={`url(#boom-${id})`} />
+            <rect x="420" y="-18" width={LARGO - 420 + 6} height="36" rx="4" fill="#5b6068" />
+            <rect x="420" y="-18" width={LARGO - 420 + 6} height="6" fill="#8a8f97" />
+            <rect x="-40" y="-24" width="470" height="6" fill="#6a6f77" />
+            <circle cx="0" cy="0" r="16" fill="#17181b" />
+            <circle cx="0" cy="0" r="6" fill="#8d9199" />
+          </g>
+          <Rueda cx={120} cy={480} r={44} />
+          <Rueda cx={420} cy={480} r={44} />
         </g>
-        <Rueda cx={120} cy={480} r={44} />
-        <Rueda cx={420} cy={480} r={44} />
-      </g>
 
-      {/* cuarto contenedor colgando del spreader */}
-      <g transform={`translate(${tipX - 235} ${tipY})`}>
-        <rect x="-6" y="-26" width="482" height="22" rx="3" fill={`url(#haz-${id})`} />
-        <rect x="-6" y="-8" width="482" height="8" fill="#1d1f23" />
-        <rect x="215" y="-40" width="40" height="18" rx="3" fill="#2b2d31" />
-        <Contenedor tone="azul" numero="04" rotulo="RECÍBELA" codigo="PASO 4 DE 4" />
-      </g>
-    </svg>
+        {/* cuarto contenedor colgando del spreader */}
+        <g transform={`translate(${tipX - 235} ${tipY})`}>
+          <rect x="-6" y="-26" width="482" height="22" rx="3" fill={`url(#haz-${id})`} />
+          <rect x="-6" y="-8" width="482" height="8" fill="#1d1f23" />
+          <rect x="215" y="-40" width="40" height="18" rx="3" fill="#2b2d31" />
+          <Contenedor tone="azul" numero="04" rotulo="RECÍBELA" codigo="PASO 4 DE 4" />
+        </g>
+      </svg>
     </div>
   );
 }

@@ -31,9 +31,7 @@ function Aparece({ children, delay = 0, className }: { children: React.ReactNode
 
 function Ilustrativa() {
   return (
-    <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-medium text-ink-2 backdrop-blur">
-      Imagen ilustrativa
-    </span>
+    <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-medium text-ink-2 backdrop-blur">Imagen ilustrativa</span>
   );
 }
 
@@ -73,7 +71,10 @@ function Nav() {
           <Link href="/entrar" className="hidden h-11 items-center rounded-full px-4 text-[15px] font-semibold text-ink hover:bg-line-2 sm:inline-flex">
             Entrar
           </Link>
-          <Link href="/app/traer" className="inline-flex h-11 items-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#2D5BFF]">
+          <Link
+            href="/app/traer"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#2D5BFF]"
+          >
             Cotizar
           </Link>
           <button
@@ -92,7 +93,12 @@ function Nav() {
       {abierto && (
         <nav className="border-t border-line bg-white px-5 pb-4 pt-2 md:hidden">
           {[...links, { href: "/entrar", label: "Entrar a mi cuenta" }].map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setAbierto(false)} className="flex h-12 items-center border-b border-line-2 text-[16px] font-medium text-ink last:border-0">
+            <a
+              key={l.href}
+              href={l.href}
+              onClick={() => setAbierto(false)}
+              className="flex h-12 items-center border-b border-line-2 text-[16px] font-medium text-ink last:border-0"
+            >
               {l.label}
             </a>
           ))}
@@ -128,15 +134,26 @@ function Hero() {
           </Aparece>
           <Aparece delay={0.15}>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/app/traer" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-action px-7 text-[17px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(0,64,255,0.7)] transition-colors hover:bg-[#2D5BFF]">
+              <Link
+                href="/app/traer"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-action px-7 text-[17px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(0,64,255,0.7)] transition-colors hover:bg-[#2D5BFF]"
+              >
                 Cotizar mi importación {flecha}
               </Link>
-              <a href="#como-funciona" className="inline-flex h-14 items-center justify-center rounded-full px-7 text-[17px] font-semibold text-ink ring-1 ring-inset ring-line hover:bg-line-2">
+              <a
+                href="#como-funciona"
+                className="inline-flex h-14 items-center justify-center rounded-full px-7 text-[17px] font-semibold text-ink ring-1 ring-inset ring-line hover:bg-line-2"
+              >
                 Ver cómo funciona
               </a>
             </div>
             <ul className="mt-7 grid gap-2.5 text-[15px] text-ink-2 sm:grid-cols-2">
-              {["No necesitas experiencia importando", "Un asesor te acompaña de principio a fin", "Ves todo desde tu celular", "Nada se mueve sin tu aprobación"].map((t) => (
+              {[
+                "No necesitas experiencia importando",
+                "Un asesor te acompaña de principio a fin",
+                "Ves todo desde tu celular",
+                "Nada se mueve sin tu aprobación",
+              ].map((t) => (
                 <li key={t} className="flex items-center gap-2.5">
                   <span className="grid size-5 shrink-0 place-items-center rounded-full bg-progress/20 text-progress-ink">{palomita}</span>
                   {t}
@@ -149,7 +166,14 @@ function Hero() {
         <Aparece delay={0.1} className="relative">
           <div className="relative overflow-hidden rounded-[28px] bg-[#F3F4F6] ring-1 ring-line">
             <div className="relative aspect-[5/4] sm:aspect-[16/11]">
-              <Image src="/visuales/v2/08-contenedor-manzanillo-960.webp" alt="Contenedor en un puerto mexicano" fill priority sizes="(min-width:1024px) 560px, 100vw" className="object-cover" />
+              <Image
+                src="/visuales/v2/08-contenedor-manzanillo-960.webp"
+                alt="Contenedor en un puerto mexicano"
+                fill
+                priority
+                sizes="(min-width:1024px) 560px, 100vw"
+                className="object-cover"
+              />
               <Ilustrativa />
             </div>
           </div>
@@ -185,10 +209,30 @@ function Hero() {
 }
 
 const PASOS = [
-  { n: "1", t: "Nos cuentas qué quieres", d: "Una foto, un enlace o una idea. Si no sabes algún dato, tu asesor lo resuelve contigo.", img: "/visuales/v2/05-muestra-kraft-960.webp" },
-  { n: "2", t: "Buscamos la fábrica", d: "Comparamos fábricas en China o Turquía y te mostramos las mejores opciones.", img: "/visuales/v2/02-fabrica-textil-960.webp" },
-  { n: "3", t: "Apruebas precio y muestra", d: "Ves la cotización completa. Solo avanzamos cuando tú dices que sí.", img: "/visuales/v2/06-manos-costuras-960.webp" },
-  { n: "4", t: "Lo enviamos a México", d: "Por barco o avión. Te avisamos en cada etapa: fábrica, envío, aduana y entrega.", img: "/visuales/v2/09-trailer-carretera-960.webp" },
+  {
+    n: "1",
+    t: "Nos cuentas qué quieres",
+    d: "Una foto, un enlace o una idea. Si no sabes algún dato, tu asesor lo resuelve contigo.",
+    img: "/visuales/v2/05-muestra-kraft-960.webp",
+  },
+  {
+    n: "2",
+    t: "Buscamos la fábrica",
+    d: "Comparamos fábricas en China o Turquía y te mostramos las mejores opciones.",
+    img: "/visuales/v2/02-fabrica-textil-960.webp",
+  },
+  {
+    n: "3",
+    t: "Apruebas precio y muestra",
+    d: "Ves la cotización completa. Solo avanzamos cuando tú dices que sí.",
+    img: "/visuales/v2/06-manos-costuras-960.webp",
+  },
+  {
+    n: "4",
+    t: "Lo enviamos a México",
+    d: "Por barco o avión. Te avisamos en cada etapa: fábrica, envío, aduana y entrega.",
+    img: "/visuales/v2/09-trailer-carretera-960.webp",
+  },
 ];
 
 function ComoFunciona() {
@@ -252,7 +296,10 @@ function QueTraemos() {
           {SERVICIOS.map((s, i) => (
             <Aparece key={s.t} delay={i * 0.05}>
               <li>
-                <Link href="/app/traer" className="group flex items-center gap-4 rounded-[20px] bg-[#F6F7F9] p-4 ring-1 ring-transparent transition hover:bg-white hover:ring-line sm:p-5">
+                <Link
+                  href="/app/traer"
+                  className="group flex items-center gap-4 rounded-[20px] bg-[#F6F7F9] p-4 ring-1 ring-transparent transition hover:bg-white hover:ring-line sm:p-5"
+                >
                   <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-white text-action ring-1 ring-line">
                     <Icono name={s.icon} size={24} />
                   </span>
@@ -328,7 +375,10 @@ function Seguimiento() {
               </li>
             ))}
           </ul>
-          <Link href="/entrar" className="mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 text-[16px] font-semibold text-ink ring-1 ring-inset ring-line hover:bg-white">
+          <Link
+            href="/entrar"
+            className="mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 text-[16px] font-semibold text-ink ring-1 ring-inset ring-line hover:bg-white"
+          >
             Entrar a mi cuenta {flecha}
           </Link>
         </Aparece>
@@ -345,7 +395,10 @@ function Cierre() {
           <div className="rounded-[32px] bg-action px-6 py-12 text-center text-white sm:px-12 sm:py-16">
             <h2 className="mx-auto max-w-[680px] text-[clamp(30px,4.4vw,46px)] font-bold leading-[1.1] tracking-[-0.02em]">¿Qué quieres traer?</h2>
             <p className="mx-auto mt-4 max-w-[520px] text-[17px] text-white/80">Cuéntanos en unos minutos. Un asesor te responde con los siguientes pasos.</p>
-            <Link href="/app/traer" className="mt-8 inline-flex h-14 items-center gap-2 rounded-full bg-white px-7 text-[17px] font-semibold text-action hover:bg-white/90">
+            <Link
+              href="/app/traer"
+              className="mt-8 inline-flex h-14 items-center gap-2 rounded-full bg-white px-7 text-[17px] font-semibold text-action hover:bg-white/90"
+            >
               Cotizar mi importación {flecha}
             </Link>
           </div>

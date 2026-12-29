@@ -3,7 +3,11 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export type Membership = { org_id: string; role: "propietario" | "autorizador" | "lector"; organizations: { name: string; kind: string; is_demo: boolean } | null };
+export type Membership = {
+  org_id: string;
+  role: "propietario" | "autorizador" | "lector";
+  organizations: { name: string; kind: string; is_demo: boolean } | null;
+};
 
 export const getSession = cache(async () => {
   const supabase = await supabaseServer();

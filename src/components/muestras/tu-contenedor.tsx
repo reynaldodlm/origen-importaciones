@@ -163,9 +163,7 @@ export function PortadaContenedor() {
           initial={{ x: -e.largo * 1.1 }}
           animate={quieto ? { x: 0, rotate: 0 } : { x: 0, rotate: [0, 0, 0.7, -0.25, 0] }}
           transition={
-            quieto
-              ? { duration: 0 }
-              : { x: { duration: 1.2, ease: [0.12, 0.8, 0.25, 1] }, rotate: { duration: 1.7, times: [0, 0.62, 0.78, 0.9, 1] } }
+            quieto ? { duration: 0 } : { x: { duration: 1.2, ease: [0.12, 0.8, 0.25, 1] }, rotate: { duration: 1.7, times: [0, 0.62, 0.78, 0.9, 1] } }
           }
         >
           <div className="relative">
@@ -225,7 +223,12 @@ export function PortadaContenedor() {
                           {"op" in preg ? (
                             <div className="mt-3 flex flex-wrap gap-2">
                               {preg.op.map((o) => (
-                                <button key={o} type="button" onClick={() => responder(o)} className="h-11 rounded-full bg-white/14 px-4 text-[15px] font-medium ring-1 ring-white/25 transition hover:bg-white hover:text-[#111]">
+                                <button
+                                  key={o}
+                                  type="button"
+                                  onClick={() => responder(o)}
+                                  className="h-11 rounded-full bg-white/14 px-4 text-[15px] font-medium ring-1 ring-white/25 transition hover:bg-white hover:text-[#111]"
+                                >
                                   {o}
                                 </button>
                               ))}
@@ -239,7 +242,11 @@ export function PortadaContenedor() {
                                 placeholder="Termos, sillas, ropa..."
                                 className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[16px] text-[#111] outline-none placeholder:text-[#111]/40"
                               />
-                              <button type="submit" className="h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold text-white" style={{ background: NARANJA }}>
+                              <button
+                                type="submit"
+                                className="h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold text-white"
+                                style={{ background: NARANJA }}
+                              >
                                 Meter
                               </button>
                             </div>

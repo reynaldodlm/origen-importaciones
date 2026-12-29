@@ -38,7 +38,18 @@ export function Bandera({ pais, className = "" }: { pais: Pais; className?: stri
 type IconName = "barco" | "avion" | "caja" | "ropa" | "lupa" | "sello" | "persona" | "ojo" | "recibo" | "flecha";
 
 export function Icono({ name, size = 22, className = "" }: { name: IconName; size?: number; className?: string }) {
-  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, className, "aria-hidden": true };
+  const p = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.6,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className,
+    "aria-hidden": true,
+  };
   switch (name) {
     case "barco":
       return (

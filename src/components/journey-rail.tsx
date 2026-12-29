@@ -23,7 +23,11 @@ export function JourneyRail({ status }: { status: string }) {
             <span className={cx("relative block h-1.5 overflow-hidden rounded-full bg-line", active && i === 1 && "sweep")}>
               {value > 0 && (
                 <motion.span
-                  className={cx("absolute inset-0 rounded-full", done ? "bg-progress" : status === "info_solicitada" ? "bg-pending" : "bg-action", active && "sweep")}
+                  className={cx(
+                    "absolute inset-0 rounded-full",
+                    done ? "bg-progress" : status === "info_solicitada" ? "bg-pending" : "bg-action",
+                    active && "sweep",
+                  )}
                   style={{ transformOrigin: "left" }}
                   initial={reduce ? false : { scaleX: 0 }}
                   animate={{ scaleX: value }}
@@ -31,7 +35,12 @@ export function JourneyRail({ status }: { status: string }) {
                 />
               )}
             </span>
-            <span className={cx("mt-2.5 hidden items-center gap-1.5 text-[12px] font-medium sm:flex", active ? "text-ink" : done ? "text-progress-ink" : "text-ink-2/70")}>
+            <span
+              className={cx(
+                "mt-2.5 hidden items-center gap-1.5 text-[12px] font-medium sm:flex",
+                active ? "text-ink" : done ? "text-progress-ink" : "text-ink-2/70",
+              )}
+            >
               <span className="figure text-[10.5px] opacity-60">0{i + 1}</span>
               {st}
             </span>

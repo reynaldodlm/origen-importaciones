@@ -15,7 +15,7 @@ export default async function Bitacora() {
   return (
     <>
       <Encabezado label="Ajustes · Bitácora" titulo="Todo lo que pasó, en orden" negocio={n} />
-      <Cuerpo>
+      <Cuerpo error={n.error}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {dias.map((d, i) => (
             <Reveal key={d} delay={Math.min(i, 6) * 0.03}>

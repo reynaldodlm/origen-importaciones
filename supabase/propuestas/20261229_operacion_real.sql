@@ -464,6 +464,9 @@ declare _po uuid; _id uuid;
 begin
   perform public._require_operation(_req, array['direccion','compras','finanzas']::public.staff_role[], true);
   select id into _po from public.purchase_orders where request_id = _req and status <> 'cancelada';
+  if _po is null and exists (select 1 from public.purchase_orders where request_id = _req) then
+    raise exception 'La orden de compra está cancelada: cámbiale el estado para programar pagos.' using errcode = 'P0001';
+  end if;
   if _po is null then raise exception 'Primero coloca la orden de compra.' using errcode = 'P0001'; end if;
   insert into public.supplier_payments(request_id, purchase_order_id, label, amount, currency, fx_rate, due_on, after_quality, created_by)
   values (_req, _po, public._text(_label, 'el nombre del pago', 2, 80), public._money(_amount), _currency, public._fx(_currency, _fx),
