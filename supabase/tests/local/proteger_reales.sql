@@ -75,5 +75,10 @@ begin
   perform pg_temp.prueba('Dirección real da de alta una cuenta (sin aprobarla)', rdir, 'select public.add_bank_account(''Titular'', ''Banco'', ''000000000000000000'')');
   perform pg_temp.ve('Y la ve', rdir, 'select count(*) from public.bank_accounts', 1);
   perform pg_temp.ve('Dirección demo no la ve', paula, 'select count(*) from public.bank_accounts', 0);
+  perform pg_temp.prueba('Dirección demo no aprueba la cuenta que dio de alta Dirección real', paula,
+    format('select public.approve_bank_account(%L)', (select id from public.bank_accounts limit 1)), 'cuentas de depósito');
+  perform pg_temp.ve('Y la cuenta sigue sin aprobar', rdir, 'select count(*) from public.bank_accounts where approved_by is not null', 0);
+  perform pg_temp.prueba('Dirección demo no le quita el papel a Dirección real', paula, format('select public.grant_staff_role(%L, ''direccion'', false)', rdir), 'solo da papeles a cuentas de prueba');
+  perform pg_temp.ve('Y Dirección real lo conserva', rdir, format('select count(*) from public.staff_roles where user_id = %L and active', rdir), 1);
 end $$;
 \ir resultado.sql
