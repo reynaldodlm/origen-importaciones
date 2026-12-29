@@ -37,7 +37,7 @@ export function Journey({
           style={{ top: size / 2 - 1.5 }}
           initial={{ width: reduce ? `${pct}%` : "0%" }}
           animate={{ width: `${pct}%` }}
-          transition={{ duration: 1.4, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         />
       </div>
       <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${JOURNEY.length}, minmax(0, 1fr))` }}>
@@ -64,7 +64,7 @@ export function Journey({
                 style={{ width: size, height: size }}
                 initial={reduce ? false : { scale: 0.4, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.15 + i * 0.12, type: "spring", stiffness: 300, damping: 20 }}
+                transition={{ delay: 0.1 + i * 0.05, type: "spring", stiffness: 340, damping: 22 }}
               >
                 {done && labels ? (
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

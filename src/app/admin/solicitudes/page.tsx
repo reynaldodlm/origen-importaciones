@@ -102,16 +102,15 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 truncate text-[14px] font-medium">{r.is_textile_kg && <Icon.Bale size={15} className="shrink-0 text-ink-2" />}<span className="truncate">{r.title}</span></span>
                     {(r.open > 0 || r.answered > 0) && (
-                      <span className="text-[12px] text-ink-2">
-                        {r.open > 0 && <span className="text-pending-ink">{r.open} abiertas</span>}
-                        {r.open > 0 && r.answered > 0 && " · "}
-                        {r.answered > 0 && <span className="text-review-ink">{r.answered} respondidas</span>}
+                      <span className="block text-[12px] text-ink-2">
+                        <span className="text-pending-ink">{r.open + r.answered} pendiente{r.open + r.answered === 1 ? "" : "s"}</span>
+                        {r.answered > 0 && <span className="text-review-ink">{` · ${r.answered} ya con respuesta`}</span>}
                       </span>
                     )}
                   </span>
-                  <span className="truncate text-[13px]">
-                    {r.organizations?.name}
-                    {r.organizations?.is_demo && <span className="ml-1.5 rounded bg-line-2 px-1 text-[10px] text-ink-2">DEMO</span>}
+                  <span className="flex min-w-0 items-center gap-1.5 text-[13px]">
+                    <span className="truncate">{r.organizations?.name}</span>
+                    {r.organizations?.is_demo && <span className="shrink-0 rounded-full bg-mist px-2 py-0.5 text-[11px] text-ink-2">Demo</span>}
                   </span>
                   <span><StatusPill status={r.status} /></span>
                   <span className="text-[12px] text-ink-2 md:text-right">{relTime(r.updated_at)}</span>
