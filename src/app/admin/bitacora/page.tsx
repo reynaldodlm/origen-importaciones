@@ -14,11 +14,11 @@ export default function Bitacora() {
     <>
       <Encabezado label="Ajustes · Bitácora" titulo="Todo lo que pasó, en orden" ejemplo />
       <Cuerpo>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {dias.map((d, i) => (
             <Reveal key={d} delay={Math.min(i, 6) * 0.03}>
               <Tarjeta titulo={`${fechaCorta(d)} · ${cuando(d)}`}>
-                <ol className="grid gap-2.5 px-1">
+                <ol className="grid grid-cols-[minmax(0,1fr)] gap-2.5 px-1">
                   {items
                     .filter((e) => e.fecha === d)
                     .map((e, j) => (

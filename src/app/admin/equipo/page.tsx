@@ -12,7 +12,7 @@ export default function Equipo() {
     <>
       <Encabezado label="Ajustes · Equipo y permisos" titulo={`${EQUIPO.length} personas, cada una con su parte`} ejemplo />
       <Cuerpo>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {EQUIPO.map((p, i) => {
             const pendientes = ops.filter((o) => o.siguiente?.quien === p.rol || o.siguiente?.quien === p.nombre.split(" ")[0]).length;
             return (

@@ -163,7 +163,7 @@ export function Fila({
 }
 
 export function Lista({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("grid divide-y divide-mist", className)}>{children}</div>;
+  return <div className={cx("grid grid-cols-[minmax(0,1fr)] divide-y divide-mist", className)}>{children}</div>;
 }
 
 export type Tono = "action" | "pending" | "review" | "progress" | "muted" | "ink";

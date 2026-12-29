@@ -34,7 +34,7 @@ export default function Dinero() {
     <>
       <Encabezado label="Dinero" titulo={`Te deben ${pesosCorto(r.teDeben)} hoy`} acento={`${pesosCorto(r.vencido)} ya vencido`} ejemplo />
       <Cuerpo>
-        <div className="grid gap-3 lg:grid-cols-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-12">
             <Tarjeta>
               <div className="grid grid-cols-2 gap-x-3 gap-y-4 px-1 py-1 sm:grid-cols-4">

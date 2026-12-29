@@ -17,10 +17,10 @@ export default function Envios() {
     <>
       <Encabezado label="Operación · Envíos" titulo={`${camino.length} envíos en camino`} acento={`${porSalir.length} por salir`} ejemplo />
       <Cuerpo>
-        <div className="grid gap-3 lg:grid-cols-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <Tarjeta titulo="En camino y en aduana">
-              <div className="grid gap-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
                 {camino.map((o) => (
                   <Link key={o.codigo} href={`/admin/operaciones/${o.codigo}`} className="rounded-[18px] bg-mist/50 p-4 transition-colors hover:bg-mist">
                     <span className="flex items-start justify-between gap-3">
@@ -56,7 +56,7 @@ export default function Envios() {
               </div>
             </Tarjeta>
           </Reveal>
-          <div className="grid content-start gap-3 lg:col-span-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3 lg:col-span-5">
             <Reveal delay={0.05}>
               <Tarjeta titulo="Por salir de fábrica">
                 <Lista>

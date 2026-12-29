@@ -94,7 +94,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
         </p>
       </Encabezado>
       <Cuerpo>
-        <div className="grid gap-3 lg:grid-cols-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           {o.siguiente && (
             <Reveal className="lg:col-span-12">
               <div className={cx("flex items-center gap-4 rounded-[24px] p-4 text-white sm:p-5", diasDesdeHoy(o.siguiente.fecha) < 0 ? "bg-action" : "bg-ink")}>
@@ -142,7 +142,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
             </Tarjeta>
           </Reveal>
 
-          <div className="grid content-start gap-3 lg:col-span-7">
+          <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3 lg:col-span-7">
             <Reveal delay={0.06}>
               <Tarjeta titulo="Costo y ganancia">
                 {p && o.costos ? (
@@ -248,7 +248,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
 
           {(o.calidad || o.envio || o.almacen) && (
             <Reveal delay={0.06} className="lg:col-span-12">
-              <div className="grid gap-3 md:grid-cols-3">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-3">
                 {o.calidad && (
                   <Tarjeta titulo="Calidad">
                     <div className="px-1">
@@ -305,7 +305,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
 
           <Reveal delay={0.06} className="lg:col-span-7">
             <Tarjeta titulo="Bitácora">
-              <ol className="grid gap-3 px-1">
+              <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 px-1">
                 {[...o.eventos].reverse().map((e, i) => (
                   <li key={i} className="flex gap-3 text-[13.5px]">
                     <span className="w-[54px] shrink-0 pt-px text-[12px] font-medium text-ink-2">{fechaCorta(e.fecha)}</span>

@@ -30,7 +30,7 @@ export default function Mas() {
     <>
       <Encabezado label="Panel" titulo="Todo en un lugar" />
       <Cuerpo>
-        <div className="grid gap-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
           {SPACES.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.03}>
               <p className="label px-1 text-ink-2/80">{s.label}</p>

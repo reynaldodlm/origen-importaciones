@@ -20,7 +20,7 @@ export default function Almacen() {
         ejemplo
       />
       <Cuerpo>
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
           <Reveal>
             <Tarjeta titulo="En bodega, por entregar">
               {dentro.length ? (

@@ -54,7 +54,7 @@ export default async function Mando() {
         ejemplo
       />
       <Cuerpo>
-        <div className="grid gap-3 lg:grid-cols-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-12">
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Kpi
@@ -109,7 +109,7 @@ export default async function Mando() {
             </Tarjeta>
           </Reveal>
 
-          <div className="grid content-start gap-3 lg:col-span-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3 lg:col-span-5">
             <Reveal delay={0.08}>
               <Tarjeta titulo="Quién te debe" accion={<VerTodo href="/admin/dinero#te-deben" />}>
                 <Lista>
@@ -129,7 +129,7 @@ export default async function Mando() {
 
             <Reveal delay={0.1}>
               <Tarjeta titulo="Viene en camino" accion={<VerTodo href="/admin/envios" />}>
-                <div className="grid gap-1">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
                   {r.enCamino.map((o) => (
                     <Link key={o.codigo} href={`/admin/operaciones/${o.codigo}`} className="group rounded-[16px] px-2 py-3 transition-colors hover:bg-mist/60">
                       <span className="flex items-center justify-between gap-3">
@@ -184,7 +184,7 @@ export default async function Mando() {
 
           <Reveal delay={0.06} className="lg:col-span-7">
             <Tarjeta titulo="Cuánto ganas en cada operación" accion={<VerTodo href="/admin/dinero#ganancia" />}>
-              <div className="grid gap-1">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 {ganancias.map((o) => (
                   <Link
                     key={o.codigo}

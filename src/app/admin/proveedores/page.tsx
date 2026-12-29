@@ -14,7 +14,7 @@ export default function Proveedores() {
     <>
       <Encabezado label="Red · Proveedores" titulo={`${PROVEEDORES.length} fábricas con las que trabajas`} acento="China y Turquía" ejemplo />
       <Cuerpo>
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
           {grupos.map((g, i) => (
             <Reveal key={g.pais} delay={i * 0.05}>
               <Tarjeta titulo={g.pais}>

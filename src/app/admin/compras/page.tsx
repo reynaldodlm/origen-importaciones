@@ -16,7 +16,7 @@ export default function Compras() {
     <>
       <Encabezado label="Operación · Compras" titulo={`${ordenes.length} órdenes con fábricas`} acento={`${buscando.length} por cotizar`} ejemplo />
       <Cuerpo>
-        <div className="grid gap-3 lg:grid-cols-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <Tarjeta titulo="Órdenes abiertas">
               <Lista>
@@ -46,7 +46,7 @@ export default function Compras() {
               </Lista>
             </Tarjeta>
           </Reveal>
-          <div className="grid content-start gap-3 lg:col-span-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3 lg:col-span-5">
             <Reveal delay={0.05}>
               <Tarjeta titulo="Pagos a fábricas por hacer">
                 {porPagar.length ? (
