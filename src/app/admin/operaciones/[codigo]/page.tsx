@@ -89,7 +89,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
         acento={etapaLabel(o.etapa)}
         ejemplo
       >
-        <p className="mt-3 text-[14px] text-ink-2">
+        <p className="relative mt-3 -ml-3 inline-flex rounded-full bg-[#F3F1E4]/90 px-3 py-1 text-[14px] text-ink-2 backdrop-blur-sm">
           {c.nombre} · {o.origen}, {o.pais} → {o.destino}
         </p>
       </Encabezado>

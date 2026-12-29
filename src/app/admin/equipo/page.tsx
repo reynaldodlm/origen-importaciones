@@ -24,7 +24,11 @@ export default function Equipo() {
                       <span className="block text-[15px] font-semibold">{p.nombre}</span>
                       <span className="block text-[12.5px] text-ink-2">{p.rol}</span>
                     </span>
-                    {pendientes > 0 && <Pill tono="pending">{pendientes} {pendientes === 1 ? "pendiente" : "pendientes"}</Pill>}
+                    {pendientes > 0 && (
+                      <Pill tono="pending">
+                        {pendientes} {pendientes === 1 ? "pendiente" : "pendientes"}
+                      </Pill>
+                    )}
                   </div>
                   <ul className="mt-3 grid gap-1.5 px-1 text-[13.5px]">
                     {p.puede.map((x) => (
