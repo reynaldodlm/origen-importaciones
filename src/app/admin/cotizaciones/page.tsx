@@ -75,9 +75,10 @@ export default async function Cotizaciones({ searchParams }: PageProps<"/admin/c
             <Cifra k="Aprobadas" v={count("aprobada")} />
           </dl>
         }
-      >
-        <div className="mt-7">
-          <div className="no-scrollbar -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1">
+      />
+      <Cuerpo>
+        <div className="mb-4">
+          <div className="no-scrollbar -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 lg:flex-wrap lg:overflow-visible">
             {FILTERS.map((f) => {
               const n = f.id ? count(f.id) : all.length - count("sustituida");
               return (
@@ -93,8 +94,6 @@ export default async function Cotizaciones({ searchParams }: PageProps<"/admin/c
             })}
           </div>
         </div>
-      </PageHeader>
-      <Cuerpo>
         <div className="card overflow-hidden">
           <div className="hidden grid-cols-[96px_minmax(0,1fr)_180px_150px_170px_190px] gap-4 border-b border-mist px-6 py-4 text-[11px] font-semibold text-ink-2 lg:grid">
             <span>Folio</span><span>Producto</span><span>Cliente</span><span className="text-right">Total</span><span>Fechas</span><span>Estado</span>

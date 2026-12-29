@@ -116,7 +116,7 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
                   <ul className="divide-y divide-mist">
                     {o.pedidos.map((p) => (
                       <li key={p.id}>
-                        <Link href={`/admin/solicitudes/${p.id}`} className="group grid gap-2 px-6 py-4 transition-colors duration-300 hover:bg-mist/50 sm:px-8 md:grid-cols-[96px_minmax(0,1fr)_minmax(0,1.1fr)_150px] md:items-center md:gap-4">
+                        <Link href={`/admin/solicitudes/${p.id}`} className="group grid gap-2 px-6 py-4 transition-colors duration-300 hover:bg-mist/50 sm:px-8 md:grid-cols-[96px_minmax(0,1fr)_minmax(0,1.1fr)_210px] md:items-center md:gap-4">
                           <span className="w-fit rounded-full bg-mist px-2.5 py-1 text-[12px] text-ink-2">{p.code}</span>
                           <span className="truncate text-[14px] font-medium">{p.title}</span>
                           <span className={cx("text-[13px]", p.espera.quien === "cliente" ? "text-pending-ink" : p.espera.quien === "equipo" ? "text-ink" : "text-ink-2")}>
