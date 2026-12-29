@@ -34,5 +34,13 @@ export function limpiarBrief(b: Brief): Brief {
 export function tituloDe(producto: string | undefined): string {
   const p = (producto ?? "").trim().split("\n")[0].trim();
   if (p.length < 2) return "";
-  return p.length > 60 ? `${p.slice(0, 57)}…` : p;
+  if (p.length <= 60) return p;
+  // Se corta en la última palabra completa y antes de un paréntesis o una coma que quedaría abierto.
+  const corte = p
+    .slice(0, 58)
+    .replace(/\s+\S*$/, "")
+    .replace(/[\s,;:(\-]+$/, "")
+    .replace(/\s+(y|e|o|u|de|del|con|sin|para|por|en|a|al|la|el|los|las)$/i, "");
+  const sinAbrir = corte.includes("(") && !corte.includes(")") ? corte.slice(0, corte.lastIndexOf("(")).trimEnd() : corte;
+  return `${sinAbrir || p.slice(0, 57)}…`;
 }
