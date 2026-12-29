@@ -52,7 +52,7 @@ begin
   perform pg_temp.prueba('No se envía sin fuente del tipo de cambio', daniel, format('select public.save_quote_draft(%L, %L, %L, 18.5, '''', %L, %L, null); select public.send_quote(%L)', ropa, items, partes, hoy, hoy + 5, q1), 'tipo de cambio');
   perform pg_temp.prueba('No se envía ya vencida', daniel, format('select public.save_quote_draft(%L, %L, %L, 18.5, ''DOF'', %L, %L, null); select public.send_quote(%L)', ropa, items, partes, hoy, hoy - 1, q1), 'vigencia');
   perform pg_temp.prueba('Otra asesora no la envía', eva, format('select public.send_quote(%L)', q1), 'no está asignada');
-  perform pg_temp.prueba('El asesor la envía y el total queda fijo', daniel, format('select public.send_quote(%L)', q1), null,
+  perform pg_temp.prueba('El asesor la envía y el total queda fijo', daniel, pg_temp.enviar(q1), null,
     format('(select total_mxn = 23510.18 and status = ''enviada'' from public.quotes where id = %L) and (select stage = ''cotizacion'' from public.requests where id = %L)', q1, ropa));
   perform pg_temp.prueba('No se envía dos veces', daniel, format('select public.send_quote(%L)', q1), 'ya se envió');
   perform pg_temp.ve('El cliente ya la ve', lucia, 'select count(*) from public.quotes', 1);
@@ -72,7 +72,7 @@ begin
   perform pg_temp.prueba('El cliente pide un cambio', lucia, format('select public.decide_quote(%L, false, null, ''Menos flete'')', q1), null, format('(select status = ''cambio_pedido'' from public.quotes where id = %L)', q1));
   perform pg_temp.prueba('Sale la versión 2', daniel, format('select public.save_quote_draft(%L, %L, %L, 18.5, ''DOF'', %L, %L, null)', ropa, items, partes, hoy, hoy + 5));
   select id into q2 from public.quotes where request_id = ropa and version = 2;
-  perform pg_temp.prueba('Se envía la 2 y la 1 queda sustituida', daniel, format('select public.send_quote(%L)', q2), null, format('(select status = ''sustituida'' from public.quotes where id = %L)', q1));
+  perform pg_temp.prueba('Se envía la 2 y la 1 queda sustituida', daniel, pg_temp.enviar(q2), null, format('(select status = ''sustituida'' from public.quotes where id = %L)', q1));
   perform pg_temp.prueba('La versión vieja ya no se aprueba', lucia, format('select public.decide_quote(%L, true, 23510.18)', q1), 'ya no está abierta');
   perform pg_temp.prueba('El cliente aprueba', lucia, format('select public.decide_quote(%L, true, 23510.18)', q2));
   perform pg_temp.prueba('Doble toque al aprobar no rompe nada', lucia, format('select public.decide_quote(%L, true, 23510.18)', q2), null,
@@ -149,12 +149,12 @@ begin
   update public.pending_items set status = 'descartado' where request_id = sud and status in ('abierto','respondido');
   perform pg_temp.prueba('Segunda importación: alcance y cotización', daniel, format('select public.define_scope(%L, ''CN'', ''Sudaderas 400 g, 1,200 piezas''), public.save_quote_draft(%L, %L, %L, 18.5, ''DOF'', %L, %L, null)', sud, sud, items, partes, hoy, hoy));
   select id into q3 from public.quotes where request_id = sud;
-  perform pg_temp.prueba('Se envía', daniel, format('select public.send_quote(%L)', q3));
+  perform pg_temp.prueba('Se envía', daniel, pg_temp.enviar(q3));
   perform pg_temp.prueba('Se reabre y se define otro alcance', daniel, format('select public.reopen_scope(%L, ''Cambió la cantidad''), public.define_scope(%L, ''CN'', ''Sudaderas 400 g, 2,000 piezas'')', sud, sud), null, format('(select stage = ''alcance'' from public.requests where id = %L)', sud));
   perform pg_temp.prueba('La cotización del alcance anterior no se aprueba', lucia, format('select public.decide_quote(%L, true, 23510.18)', q3), 'alcance cambió');
   perform pg_temp.prueba('Se cotiza el alcance nuevo', daniel, format('select public.save_quote_draft(%L, %L, %L, 18.5, ''DOF'', %L, %L, null)', sud, items, partes, hoy, hoy));
   select id into q3 from public.quotes where request_id = sud and version = 2;
-  perform pg_temp.prueba('Se envía la nueva', daniel, format('select public.send_quote(%L)', q3));
+  perform pg_temp.prueba('Se envía la nueva', daniel, pg_temp.enviar(q3));
   alter table public.quotes disable trigger quotes_frozen;
   update public.quotes set valid_until = hoy - 1 where id = q3;
   alter table public.quotes enable trigger quotes_frozen;

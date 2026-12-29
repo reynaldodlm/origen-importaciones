@@ -35,10 +35,10 @@ echo "== despues sobre la base de hoy"; (cd supabase/tests/local && psql -d "$ba
 # El candado de la demo (proteger_reales) cambia a propósito lo que pueden las cuentas demo: va al final.
 for f in $(ls supabase/propuestas/*.sql | grep -v proteger_reales); do correr -f "$f"; done
 echo "== Con las propuestas"; permisos
-for p in propuesta cotizar despues operacion_real; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
+for p in propuesta cotizar despues operacion_real cotizacion_completa; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
 correr -f supabase/propuestas/20261229_proteger_reales.sql
 echo "== Con todas las propuestas, candado incluido"; permisos
-for p in propuesta cotizar operacion_real proteger_reales; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
+for p in propuesta cotizar operacion_real proteger_reales cotizacion_completa; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
 # El avance abre el siguiente pago (propuesta sola sobre la base de hoy), y su reversa deja todo como estaba.
 base3="origen_pruebas_avance_$$"
 createdb "$base3"
@@ -81,3 +81,10 @@ psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/reversas/proteger_reales.sql
 psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/reversas/operacion_real.sql
 [[ "$(huella4)" == "$antes" ]] && echo "== reversa de operacion_real: base igual que antes" || { echo "FALLA | la reversa de operacion_real no deja la base igual"; exit 1; }
 echo "== avance_pago sobre la base de hoy, tras las reversas"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f avance_pago.sql | tail -2 | head -1)
+# Cotización completa (propuesta sola sobre la base de hoy): sus pruebas, las de antes, y su reversa deja todo como estaba.
+antes=$(huella4)
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/propuestas/20261229_cotizacion_completa.sql
+echo "== cotizacion_completa sobre la base de hoy"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f cotizacion_completa.sql | tail -2 | head -1)
+echo "== avance_pago con cotizacion_completa"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f avance_pago.sql | tail -2 | head -1)
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/reversas/cotizacion_completa.sql
+[[ "$(huella4)" == "$antes" ]] && echo "== reversa de cotizacion_completa: base igual que antes" || { echo "FALLA | la reversa de cotizacion_completa no deja la base igual"; exit 1; }

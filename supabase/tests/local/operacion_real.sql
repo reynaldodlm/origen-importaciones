@@ -83,7 +83,7 @@ begin
     'select public.add_supplier_option(%L, ''Fábrica Real A'', 2.5, ''USD'', null, 30, null); select public.save_quote_draft(%L, %L, %L, 18.5, ''DOF'', %L, %L, null)',
     real_req, real_req, items, partes, hoy, hoy + 5));
   select id into q from public.quotes where request_id = real_req;
-  perform pg_temp.prueba('Se envía', rase, format('select public.send_quote(%L)', q));
+  perform pg_temp.prueba('Se envía', rase, pg_temp.enviar(q));
   perform pg_temp.prueba('La clienta aprueba', rcli, format('select public.decide_quote(%L, true, (select total_mxn from public.quotes where id = %L))', q, q));
   insert into pg_temp.t(prueba, ok, detalle) select 'El precio es el total de la cotización: 112,500', total_mxn = 112500, total_mxn::text from public.quotes where id = q;
   perform pg_temp.ve('Ya aprobada, logística ve la operación', rlog, 'select count(*) from public.ops_board()', 1);

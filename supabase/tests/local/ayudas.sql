@@ -31,3 +31,9 @@ exception when others then
   perform pg_temp.como(null);
   insert into t(prueba, ok, detalle) values (nombre, false, sqlerrm);
 end $f$;
+-- SQL para enviar una cotización. Con la propuesta cotizacion_completa, antes elige el IVA y confirma lo que no incluye.
+create function pg_temp.enviar(q uuid) returns text language plpgsql as $f$
+begin
+  if to_regprocedure('public.save_quote_terms(uuid, text, text[])') is null then return format('select public.send_quote(%L)', q); end if;
+  return format('select public.save_quote_terms(%L, ''mas_iva'', ''{}''); select public.send_quote(%L, public.quote_missing(%L))', q, q, q);
+end $f$;

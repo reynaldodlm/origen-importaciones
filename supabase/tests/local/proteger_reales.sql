@@ -31,7 +31,7 @@ begin
     'select public.add_supplier_option(%L, ''Fábrica Real A'', 2.5, ''USD'', null, 30, null); select public.save_quote_draft(%L, %L, %L, 18.5, ''DOF'', %L, %L, null)',
     real_req, real_req, items, partes, hoy, hoy + 5));
   select id into q from public.quotes where request_id = real_req;
-  perform pg_temp.prueba('Se envía', rdir, format('select public.send_quote(%L)', q));
+  perform pg_temp.prueba('Se envía', rdir, pg_temp.enviar(q));
   perform pg_temp.prueba('La clienta aprueba', rcli, format('select public.decide_quote(%L, true, (select total_mxn from public.quotes where id = %L))', q, q));
   select id into i1 from public.installments where quote_id = q and position = 1;
   insert into storage.objects(bucket_id, name, metadata) values ('expedientes', rorg || '/' || real_req || '/c1.pdf', '{"mimetype":"application/pdf","size":10}');

@@ -35,7 +35,7 @@ begin
     'select public.add_supplier_option(%L, ''Fábrica X'', 2.5, ''USD'', null, 30, null); select public.save_quote_draft(%L, %L, %L, 18.5, ''DOF'', %L, %L, null)',
     ropa, ropa, items, partes, hoy, hoy + 5));
   select id into q from public.quotes where request_id = ropa;
-  perform pg_temp.prueba('Preparar: se envía', daniel, format('select public.send_quote(%L)', q));
+  perform pg_temp.prueba('Preparar: se envía', daniel, pg_temp.enviar(q));
   perform pg_temp.prueba('Preparar: el cliente aprueba', lucia, format('select public.decide_quote(%L, true, 23510.18)', q));
   select id into i1 from public.installments where quote_id = q and position = 1;
   select id into i2 from public.installments where quote_id = q and position = 2;
