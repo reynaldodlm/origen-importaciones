@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { SPACES } from "@/components/admin-shell";
+import { SPACES } from "@/lib/admin-nav";
 import { Encabezado, Flecha } from "@/components/negocio/piezas";
 
 export const metadata: Metadata = { title: "Todo el panel" };

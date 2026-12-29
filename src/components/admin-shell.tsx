@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { Logo, cx } from "@/components/ui";
 import { signOut } from "@/app/entrar/actions";
+import { SPACES } from "@/lib/admin-nav";
 
 const ROLE_LABEL: Record<string, string> = {
   direccion: "Dirección",
@@ -22,48 +23,6 @@ const ROLE_LABEL: Record<string, string> = {
 const roleText = (roles: string[]) => roles.map((r) => ROLE_LABEL[r] ?? r.replaceAll("_", " ")).join(", ");
 
 /** Todo el negocio en un solo menú. Lo marcado como ejemplo usa el negocio de src/lib/negocio-ejemplo.ts. */
-export const SPACES = [
-  { label: "Hoy", items: [{ href: "/admin", label: "Centro de comando" }] },
-  {
-    label: "Operación",
-    items: [
-      { href: "/admin/operaciones", label: "Operaciones" },
-      { href: "/admin/compras", label: "Compras" },
-      { href: "/admin/calidad", label: "Calidad" },
-      { href: "/admin/envios", label: "Envíos" },
-      { href: "/admin/almacen", label: "Almacén" },
-    ],
-  },
-  {
-    label: "Comercial",
-    items: [
-      { href: "/admin/solicitudes", label: "Solicitudes" },
-      { href: "/admin/clientes", label: "Clientes" },
-      { href: "/admin/cotizaciones", label: "Cotizaciones" },
-    ],
-  },
-  {
-    label: "Dinero",
-    items: [
-      { href: "/admin/dinero", label: "Cobros y ganancia" },
-      { href: "/admin/pagos", label: "Comprobantes" },
-    ],
-  },
-  {
-    label: "Red",
-    items: [
-      { href: "/admin/proveedores", label: "Proveedores" },
-      { href: "/admin/especialistas", label: "Especialistas" },
-    ],
-  },
-  {
-    label: "Ajustes",
-    items: [
-      { href: "/admin/equipo", label: "Equipo y permisos" },
-      { href: "/admin/bitacora", label: "Bitácora" },
-    ],
-  },
-];
 
 const TABS = [
   { href: "/admin", label: "Hoy", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
