@@ -1,16 +1,17 @@
 import Link from "next/link";
-import { STATUS_COPY } from "@/lib/brief";
+import { STAGE_COPY, STATUS_COPY } from "@/lib/brief";
 import { clientOrgIds, primaryOrg, requireClient } from "@/lib/session";
-import { cx, relTime } from "@/components/ui";
+import { cx, fmtMoney, relTime } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { Icon } from "@/components/icons";
 import { Mundo } from "@/components/origen/mundo";
 import { Ruta } from "@/components/origen/ruta";
 import { ContenedorLado } from "@/components/muestras/contenedor-lado";
 
-type Req = { id: string; code: string; title: string; status: string; stage: string; updated_at: string; is_textile_kg: boolean };
+type Req = { id: string; code: string; title: string; status: string; stage: string; updated_at: string; is_textile_kg: boolean; quote?: string };
 
-const hrefFor = (r: Req) => (r.status === "borrador" ? `/app/traer?id=${r.id}` : `/app/operaciones/${r.id}`);
+const hrefFor = (r: Req) =>
+  r.status === "borrador" ? `/app/traer?id=${r.id}` : r.quote === "enviada" ? `/app/operaciones/${r.id}#cotizacion` : `/app/operaciones/${r.id}`;
 
 /** Una frase corta que dice en qué va cada importación, sin jerga. */
 function enQueVa(r: Req) {
@@ -24,7 +25,8 @@ function enQueVa(r: Req) {
     case "info_solicitada":
       return "Tu asesor te hizo una pregunta.";
     case "alcance_definido":
-      return "Ya sabemos qué buscar. Lo siguiente es encontrar la fábrica.";
+      if (r.quote === "cambio_pedido") return "Pediste un cambio. Tu asesor prepara una versión nueva.";
+      return STAGE_COPY[r.stage]?.client ?? "Ya sabemos qué buscar. Lo siguiente es encontrar la fábrica.";
     default:
       return STATUS_COPY[r.status]?.client ?? "";
   }
@@ -46,16 +48,24 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
   const list = (reqs ?? []) as Req[];
 
   const ids = list.map((r) => r.id);
+  // La última cotización enviada de cada importación: si espera su decisión, es lo primero que ve.
+  const { data: qs } = ids.length
+    ? await s.supabase.from("quotes").select("request_id, status, total_mxn, version").in("request_id", ids).not("sent_at", "is", null).neq("status", "sustituida").order("version", { ascending: false })
+    : { data: [] as { request_id: string; status: string; total_mxn: number | null; version: number }[] };
+  const quoteOf = new Map<string, { status: string; total_mxn: number | null }>();
+  for (const q of qs ?? []) if (!quoteOf.has(q.request_id)) quoteOf.set(q.request_id, q);
+  for (const r of list) r.quote = quoteOf.get(r.id)?.status;
   const { data: openPend } = ids.length
     ? await s.supabase.from("pending_items").select("id, request_id, question").in("request_id", ids).eq("status", "abierto").eq("origin", "solicitud_equipo")
     : { data: [] as { id: string; request_id: string; question: string }[] };
 
   // Lo único que el cliente tiene que hacer hoy: responder preguntas, o terminar un borrador.
   const needsYou = list.filter((r) => r.status === "info_solicitada");
+  const quotes = list.filter((r) => r.quote === "enviada");
   const drafts = list.filter((r) => r.status === "borrador");
-  const todo = needsYou[0] ?? drafts[0] ?? null;
+  const todo = needsYou[0] ?? quotes[0] ?? drafts[0] ?? null;
   const todoQs = todo ? (openPend ?? []).filter((p) => p.request_id === todo.id) : [];
-  const pendientes = needsYou.length + drafts.length;
+  const pendientes = needsYou.length + quotes.length + drafts.length;
 
   const frase =
     list.length === 0
@@ -66,6 +76,8 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
           ? "Tienes 1 cosa pendiente."
           : `Tienes ${pendientes} cosas pendientes.`;
   const pregunta = todo?.status === "info_solicitada";
+  const cotiza = !pregunta && todo?.quote === "enviada";
+  const total = todo ? quoteOf.get(todo.id)?.total_mxn : null;
   // La de la tarjeta de arriba no se repite en la lista.
   const resto = list.filter((r) => r.id !== todo?.id);
 
@@ -94,8 +106,8 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
         {todo ? (
           <Reveal delay={0.08}>
             <section className="rounded-[28px] bg-white p-6 shadow-[0_30px_60px_-34px_rgba(20,32,30,0.45)] sm:p-8">
-              <p className={cx("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold", pregunta ? "bg-action/10 text-action-ink" : "bg-[#ECE8DA] text-ink-2")}>
-                {pregunta ? "Tu asesor necesita una respuesta" : "Tienes una solicitud sin enviar"}
+              <p className={cx("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold", pregunta || cotiza ? "bg-action/10 text-action-ink" : "bg-[#ECE8DA] text-ink-2")}>
+                {pregunta ? "Tu asesor necesita una respuesta" : cotiza ? "Tu cotización está lista" : "Tienes una solicitud sin enviar"}
               </p>
               <h2 className="cond-soft mt-3 text-[26px] leading-tight sm:text-[32px]">{todo.title}</h2>
               {todoQs.length > 0 ? (
@@ -107,6 +119,11 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
                   ))}
                   {todoQs.length > 2 && <li className="px-1 text-[14px] text-ink-2">y {todoQs.length - 2} más</li>}
                 </ul>
+              ) : cotiza ? (
+                <p className="mt-2 text-[16px] text-ink-2">
+                  {total != null && <span className="tabular font-semibold text-ink">{fmtMoney(Number(total))} en total. </span>}
+                  Apruébala o pide un cambio; aprobarla no cobra nada.
+                </p>
               ) : (
                 <p className="mt-2 text-[16px] text-ink-2">{enQueVa(todo)}</p>
               )}
@@ -114,7 +131,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
                 href={hrefFor(todo)}
                 className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:w-auto"
               >
-                {pregunta ? "Responder" : "Terminar y enviar"}
+                {pregunta ? "Responder" : cotiza ? "Revisar cotización" : "Terminar y enviar"}
                 <Icon.Arrow size={18} />
               </Link>
             </section>
@@ -164,7 +181,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[17px] font-semibold">{r.title}</span>
-                        <span className={cx("block text-[14px]", r.status === "info_solicitada" ? "font-medium text-action-ink" : "text-ink-2")}>{enQueVa(r)}</span>
+                        <span className={cx("block text-[14px]", r.status === "info_solicitada" || r.quote === "enviada" ? "font-medium text-action-ink" : "text-ink-2")}>{enQueVa(r)}</span>
                         {r.status !== "borrador" && (
                           <span className="mt-3 block max-w-[380px]">
                             <Ruta status={r.status} stage={r.stage} />

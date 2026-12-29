@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/session";
-import { FIELDS, TEXTILE_TYPES, eventsFor, type Brief, type FieldKey } from "@/lib/brief";
+import { FIELDS, TEXTILE_TYPES, eventsFor, shownStage, type Brief, type FieldKey } from "@/lib/brief";
 import { CertaintyTag, StatusPill, fmtDate, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
 import { Proveedores, type SupplierOption } from "./proveedores";
@@ -74,7 +74,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           <Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Todas las solicitudes
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} stage={r.stage} staff /></span>
+          <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} stage={shownStage(r.stage, (quotes ?? []).find((q) => q.sent_at)?.status)} staff /></span>
           {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink"><Icon.Bale size={14} /> Ropa por kilo</span>}
           {org?.is_demo && <span className="rounded-full bg-ink/10 px-2 py-1 text-[11px] font-semibold text-ink-2">Demo</span>}
         </div>

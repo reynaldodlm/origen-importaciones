@@ -160,6 +160,7 @@ export const STATUS_COPY: Record<string, { label: string; tone: "navy" | "action
 export const STAGE_COPY: Record<string, { label: string; staff: string; tone: "navy" | "action" | "pending" | "review" | "progress" | "muted"; client: string }> = {
   proveedores: { label: "Buscando fábrica", staff: "Comparando proveedores", tone: "progress", client: "Estamos comparando fábricas para tu producto." },
   cotizacion: { label: "Cotización lista", staff: "Cotización enviada", tone: "action", client: "Tu cotización está lista. Revísala y apruébala o pide un cambio." },
+  cambio: { label: "Cambio pedido", staff: "Cambio pedido", tone: "pending", client: "Pediste un cambio. Tu asesor prepara una versión nueva." },
   pago: { label: "Por pagar", staff: "Cotización aprobada", tone: "pending", client: "Aprobaste la cotización. Lo siguiente es el pago." },
 };
 
@@ -205,4 +206,9 @@ export function eventsFor<T extends Ev>(events: T[], who: "staff" | "client"): (
     }
   }
   return out;
+}
+
+/** Etapa para mostrar: si el cliente pidió un cambio a la cotización, se dice así y no "Cotización lista". */
+export function shownStage(stage: string | null | undefined, quoteStatus?: string | null) {
+  return stage === "cotizacion" && quoteStatus === "cambio_pedido" ? "cambio" : stage;
 }

@@ -13,7 +13,7 @@ import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
 import { CotizacionCliente } from "./cotizacion";
 import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
-import { STAGE_COPY } from "@/lib/brief";
+import { STAGE_COPY, shownStage } from "@/lib/brief";
 
 export const metadata: Metadata = { title: "Expediente" };
 
@@ -177,7 +177,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       >
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-white p-0.5">
-            <StatusPill status={r.status} stage={r.stage} />
+            <StatusPill status={r.status} stage={shownStage(r.stage, quote?.status)} />
           </span>
           {r.is_textile_kg && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink">
@@ -185,7 +185,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
             </span>
           )}
         </div>
-        <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{(r.status === "alcance_definido" && STAGE_COPY[r.stage]?.client) || STATUS_COPY[r.status]?.client}</p>
+        <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{(r.status === "alcance_definido" && STAGE_COPY[shownStage(r.stage, quote?.status) ?? ""]?.client) || STATUS_COPY[r.status]?.client}</p>
         <div className="mt-6 flex max-w-[520px] items-center gap-3 text-[14px]">
           <span className="flex items-center gap-2 font-semibold">
             {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-mist" />}
