@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { canWrite, requireClient } from "@/lib/session";
-import { FIELDS, STATUS_COPY, TEXTILE_TYPES, type Brief, type FieldKey } from "@/lib/brief";
+import { FIELDS, STATUS_COPY, TEXTILE_TYPES, eventsFor, type Brief, type FieldKey } from "@/lib/brief";
 import { StatusPill, fmtDate, cx } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { Flag, Icon } from "@/components/icons";
@@ -150,18 +150,19 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
     </div>
   );
 
+  const timeline = eventsFor(events ?? [], "client");
   const bitacora = (
     <div className="surface-lux rounded-[28px] p-6 sm:p-7">
       <ol className="relative grid gap-6 pl-6">
         <span className="absolute bottom-2 left-[5px] top-2 w-px bg-gradient-to-b from-action via-line to-transparent" aria-hidden />
-        {(events ?? []).map((e, i) => (
+        {timeline.map((e, i) => (
           <li key={e.id} className="relative">
             <span className={cx("absolute -left-6 top-1.5 size-[11px] rounded-full border-2 border-surface", i === 0 ? "bg-action shadow-[0_0_0_4px_rgba(226,87,27,0.15)]" : "bg-ink-2/40")} />
-            <p className="text-[15px]">{e.message}</p>
+            <p className="text-[15px]">{e.text}</p>
             <p className="tabular mt-0.5 text-[12px] text-ink-2">{fmtDate(e.created_at, true)}</p>
           </li>
         ))}
-        {(events ?? []).length === 0 && <li className="text-[14px] text-ink-2">Aún no hay movimientos.</li>}
+        {timeline.length === 0 && <li className="text-[14px] text-ink-2">Aún no hay movimientos.</li>}
       </ol>
     </div>
   );
@@ -241,7 +242,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
           tabs={[
             { id: "resumen", label: "Resumen", count: openTeam.length, tone: "pending", content: resumen },
             { id: "archivos", label: "Archivos", count: (files ?? []).length, content: <Uploader requestId={r.id} orgId={r.org_id} writable={writable} files={files ?? []} /> },
-            { id: "bitacora", label: "Bitácora", count: (events ?? []).length, content: bitacora },
+            { id: "bitacora", label: "Bitácora", count: timeline.length, content: bitacora },
           ]}
         />
 

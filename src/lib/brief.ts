@@ -176,8 +176,33 @@ export function staffEventText(message: string): string {
   if (message.startsWith("Respondiste: ")) return "El cliente respondió: " + message.slice(13);
   if (message === "Un asesor tomó tu solicitud") return "Un asesor tomó la solicitud";
   if (message === "Ya no hay preguntas para ti; vuelve a revisión") return "El cliente ya respondió todo; vuelve a revisión";
-  if (message === "Tu cotización está lista") return "La cotización quedó lista para el cliente";
   if (message === "Aprobaste la cotización") return "El cliente aprobó la cotización";
   if (message.startsWith("Pediste un cambio en la cotización")) return "El cliente pidió un cambio en la cotización" + message.slice(34);
   return message;
+}
+
+type Ev = { kind: string; message: string; created_at: string };
+const near = (a: Ev, b: Ev) => Math.abs(new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) < 5000;
+
+/**
+ * Enviar una cotización deja dos renglones (la etapa y el envío). El equipo lee
+ * el del envío, que dice la versión; el cliente lee el de la etapa, que le habla a él.
+ */
+export function eventsFor<T extends Ev>(events: T[], who: "staff" | "client"): (T & { text: string })[] {
+  const out: (T & { text: string })[] = [];
+  for (const e of events) {
+    if (who === "staff") {
+      if (e.kind === "etapa" && e.message === "Tu cotización está lista" && events.some((o) => o.kind === "cotizacion_enviada" && near(o, e))) continue;
+      out.push({ ...e, text: staffEventText(e.message) });
+    } else {
+      if (e.kind === "cotizacion_enviada") {
+        if (events.some((o) => o.kind === "etapa" && near(o, e))) continue;
+        const v = e.message.match(/versión (\d+)/)?.[1];
+        out.push({ ...e, text: v ? `Te enviamos la versión ${v} de tu cotización` : e.message });
+        continue;
+      }
+      out.push({ ...e, text: e.message });
+    }
+  }
+  return out;
 }

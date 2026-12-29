@@ -124,20 +124,20 @@ export function Cotizacion({
                 <p className="text-[12px] text-ink-2">El cliente ve cada concepto con su monto. No ve el proveedor ni su costo.</p>
                 <ul className="mt-3 grid gap-2">
                   {form.items.map((it, i) => (
-                    <li key={i} className="grid gap-2 rounded-[20px] bg-mist/50 p-3 sm:grid-cols-[150px_1fr_130px_84px_auto] sm:items-end">
-                      <Field label="Concepto">
+                    <li key={i} className="grid gap-2 rounded-[20px] bg-mist/50 p-3 sm:grid-cols-12 sm:items-end">
+                      <Field label="Concepto" className="sm:col-span-4">
                         <select className={inputCls} value={it.concept} onChange={(e) => setItem(i, { concept: e.target.value })}>
                           {CONCEPTS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                         </select>
                       </Field>
-                      <Field label="Descripción"><input className={inputCls} value={it.description} onChange={(e) => setItem(i, { description: e.target.value })} placeholder={it.concept === "producto" ? "Ej. 500 piezas según alcance v" + scopeVersion : "Qué incluye"} /></Field>
-                      <Field label="Monto"><input className={cx(inputCls, "tabular")} inputMode="decimal" value={it.amount} onChange={(e) => setItem(i, { amount: e.target.value })} placeholder="0.00" /></Field>
-                      <Field label="Moneda">
+                      <Field label="Descripción" className="sm:col-span-8"><input className={inputCls} value={it.description} onChange={(e) => setItem(i, { description: e.target.value })} placeholder={it.concept === "producto" ? "Ej. 500 piezas según alcance v" + scopeVersion : "Qué incluye"} /></Field>
+                      <Field label="Monto" className="sm:col-span-4"><input className={cx(inputCls, "tabular")} inputMode="decimal" value={it.amount} onChange={(e) => setItem(i, { amount: e.target.value })} placeholder="0.00" /></Field>
+                      <Field label="Moneda" className="sm:col-span-3">
                         <select className={inputCls} value={it.currency} onChange={(e) => setItem(i, { currency: e.target.value as "MXN" })}>
                           <option>MXN</option><option>USD</option>
                         </select>
                       </Field>
-                      <div className="flex items-center justify-between gap-3 sm:justify-end sm:pb-2">
+                      <div className="flex items-center justify-between gap-3 sm:col-span-5 sm:justify-end sm:pb-2">
                         <label className="flex items-center gap-1.5 text-[12px] text-ink-2">
                           <input type="checkbox" checked={it.estimated} onChange={(e) => setItem(i, { estimated: e.target.checked })} className="size-4 accent-[var(--color-action)]" /> Estimado
                         </label>

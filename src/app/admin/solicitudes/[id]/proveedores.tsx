@@ -32,9 +32,9 @@ function useRun() {
   return { pending, error, run };
 }
 
-export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+export function Field({ label, children, hint, className }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
   return (
-    <label className="grid min-w-0 gap-1">
+    <label className={"grid min-w-0 gap-1" + (className ? " " + className : "")}>
       <span className="text-[12px] font-medium text-ink-2">{label}</span>
       {children}
       {hint && <span className="text-[11px] text-ink-2">{hint}</span>}

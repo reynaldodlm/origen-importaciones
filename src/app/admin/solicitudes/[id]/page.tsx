@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/session";
-import { FIELDS, TEXTILE_TYPES, staffEventText, type Brief, type FieldKey } from "@/lib/brief";
+import { FIELDS, TEXTILE_TYPES, eventsFor, type Brief, type FieldKey } from "@/lib/brief";
 import { CertaintyTag, StatusPill, fmtDate, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
 import { Proveedores, type SupplierOption } from "./proveedores";
@@ -207,10 +207,10 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           <section className="card p-5">
             <h2 className="cond-soft text-[22px]">Bitácora</h2>
             <ol className="mt-3 grid gap-3 border-l border-line pl-4">
-              {(events ?? []).map((e) => (
+              {eventsFor(events ?? [], "staff").map((e) => (
                 <li key={e.id} className="relative text-[13px]">
                   <span className={cx("absolute -left-[21px] top-1.5 size-2 rounded-full", e.internal ? "bg-review" : "bg-action")} />
-                  {staffEventText(e.message)}
+                  {e.text}
                   {e.internal && <span className="ml-1.5 text-[11px] text-ink-2">· interno</span>}
                   <span className="block text-[11px] text-ink-2">{fmtDate(e.created_at, true)}</span>
                 </li>
