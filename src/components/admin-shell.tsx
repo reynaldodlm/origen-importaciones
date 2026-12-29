@@ -76,7 +76,7 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
           </Link>
           <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-semibold text-ink-2">Equipo</span>
         </div>
-        <nav className="mt-5 -mx-1 grid min-h-0 flex-1 content-start gap-3.5 overflow-y-auto px-1 pb-3 [scrollbar-width:none]">
+        <nav className="mt-4 -mx-1 grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto px-1 pb-3 [scrollbar-width:thin]">
           {SPACES.map((s) => (
             <div key={s.label}>
               <p className="label px-3 text-ink-2/70">{s.label}</p>
@@ -87,14 +87,14 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
                     href={it.href}
                     aria-current={active(it.href) ? "page" : undefined}
                     className={cx(
-                      "group relative flex h-10 items-center gap-2.5 rounded-[14px] px-4 text-[14px] font-semibold transition-colors duration-300",
+                      "group relative flex h-[34px] items-center gap-2.5 rounded-[12px] px-4 text-[14px] font-semibold transition-colors duration-300",
                       active(it.href) ? "text-ink" : "text-ink-2 hover:bg-mist/70 hover:text-ink",
                     )}
                   >
                     {active(it.href) && (
                       <motion.span
                         layoutId="admin-rail"
-                        className="absolute inset-0 rounded-[14px] bg-mist"
+                        className="absolute inset-0 rounded-[12px] bg-mist"
                         transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                       />
                     )}

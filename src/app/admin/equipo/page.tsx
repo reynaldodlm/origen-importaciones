@@ -14,7 +14,7 @@ export default function Equipo() {
       <Cuerpo>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {EQUIPO.map((p, i) => {
-            const pendientes = ops.filter((o) => o.siguiente?.quien === p.rol || o.siguiente?.quien === p.nombre.split(" ")[0]).length;
+            const pendientes = ops.filter((o) => o.siguiente && (o.siguiente.quien === p.nombre || p.rol.startsWith(o.siguiente.quien))).length;
             return (
               <Reveal key={p.id} delay={i * 0.03}>
                 <Tarjeta className="h-full">
@@ -24,7 +24,7 @@ export default function Equipo() {
                       <span className="block text-[15px] font-semibold">{p.nombre}</span>
                       <span className="block text-[12.5px] text-ink-2">{p.rol}</span>
                     </span>
-                    {pendientes > 0 && <Pill tono="pending">{pendientes} pendientes</Pill>}
+                    {pendientes > 0 && <Pill tono="pending">{pendientes} {pendientes === 1 ? "pendiente" : "pendientes"}</Pill>}
                   </div>
                   <ul className="mt-3 grid gap-1.5 px-1 text-[13.5px]">
                     {p.puede.map((x) => (
