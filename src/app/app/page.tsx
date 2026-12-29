@@ -9,7 +9,7 @@ import { Ruta } from "@/components/origen/ruta";
 import { payState, type InstallmentRow, type PaymentRow } from "@/lib/pagos";
 import { ContenedorLado } from "@/components/muestras/contenedor-lado";
 
-type Req = { id: string; code: string; title: string; status: string; stage: string; updated_at: string; is_textile_kg: boolean; quote?: string; pay?: { label: string; amount: number }; reviewing?: boolean };
+type Req = { id: string; code: string; title: string; status: string; stage: string; updated_at: string; is_textile_kg: boolean; quote?: string; pay?: { label: string; amount: number }; reviewing?: boolean; anticipo?: boolean };
 
 const hrefFor = (r: Req) =>
   r.status === "borrador" ? `/app/traer?id=${r.id}` : r.quote === "enviada" ? `/app/operaciones/${r.id}#cotizacion` : r.pay ? `/app/operaciones/${r.id}#pagos` : `/app/operaciones/${r.id}`;
@@ -28,6 +28,7 @@ function enQueVa(r: Req) {
     case "alcance_definido":
       if (r.quote === "cambio_pedido") return "Pediste un cambio. Tu asesor prepara una versión nueva.";
       if (r.reviewing) return "Subiste tu comprobante. Finanzas lo revisa.";
+      if (r.anticipo) return "Tu anticipo está confirmado.";
       return STAGE_COPY[r.stage]?.client ?? "Ya sabemos qué buscar. Lo siguiente es encontrar la fábrica.";
     default:
       return STATUS_COPY[r.status]?.client ?? "";
@@ -72,10 +73,12 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
   const demoOrg = Boolean((org?.organizations as { is_demo?: boolean } | null)?.is_demo);
   const nextPay = new Map<string, { label: string; amount: number }>();
   const reviewing = new Set<string>();
+  const anticipo = new Set<string>();
   for (const id of approvedIds) {
     const mine = ((parts ?? []) as unknown as (InstallmentRow & { request_id: string })[]).filter((p) => p.request_id === id).sort((a, b) => a.position - b.position);
     const rows = mine.map((i) => ({ i, ...payState(i, (pays ?? []) as PaymentRow[]) }));
     if (rows.some((r) => r.state === "en_revision")) { reviewing.add(id); continue; }
+    if (rows[0]?.state === "pagado") anticipo.add(id);
     const next = rows.find((r) => r.state === "por_pagar" || r.state === "rechazado");
     // Solo el anticipo se pide desde Inicio; los demás pagos tocan cuando el asesor avisa.
     if (!next || next.i.id !== rows[0]?.i.id) continue;
@@ -85,6 +88,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
   for (const r of list) {
     if (nextPay.has(r.id)) r.pay = nextPay.get(r.id);
     if (reviewing.has(r.id)) r.reviewing = true;
+    if (anticipo.has(r.id)) r.anticipo = true;
   }
 
   // Lo único que el cliente tiene que hacer hoy: responder preguntas, o terminar un borrador.
