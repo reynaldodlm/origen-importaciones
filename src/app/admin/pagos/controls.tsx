@@ -90,7 +90,7 @@ function ReviewItem({ r, me }: { r: ReviewRow; me: string }) {
             {r.is_demo && <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] text-white">Demo</span>}
           </p>
           <p className="text-[15px] font-semibold">{r.label}</p>
-          <p className="text-[12px] text-ink-2">Ref. {r.reference} · subido {fmtDate(r.reported_at, true).replace(/\.$/, "")}</p>
+          <p className="text-[12px] text-ink-2">Ref. {r.reference} · subido {fmtDate(r.reported_at, true)}</p>
         </div>
         <div className="text-right">
           <p className="figure text-[18px] font-semibold">{fmtMoney(r.amount_mxn)}</p>
