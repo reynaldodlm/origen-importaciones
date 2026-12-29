@@ -63,6 +63,7 @@ export function Cotizacion({
     else if (!pieces) missing = unit === "kilo" ? "Faltan los kilos objetivo en la solicitud para calcular el costo." : "Falta la cantidad de piezas en la solicitud para calcular el costo.";
     else if (!Number.isFinite(rate(chosenCost.currency))) missing = chosenCost.currency === "USD" ? "Escribe el tipo de cambio para pasar el costo de la fábrica a pesos." : `La fábrica cotiza en ${chosenCost.currency} y aquí solo hay tipo de cambio de dólares; no calculo la ganancia.`;
     else if (!Number.isFinite(prod) || !Number.isFinite(serv)) missing = "Escribe el tipo de cambio para calcular los montos en dólares.";
+    else if (prod <= 0 && serv <= 0) missing = "Escribe los montos de Producto o Nuestro servicio para ver la ganancia.";
     const cost = !missing && chosenCost && pieces ? chosenCost.unit * pieces * rate(chosenCost.currency) : null;
     return { prod, serv, cost, missing, inProd: cost !== null ? prod - cost : null };
   }, [chosenCost, pieces, unit, form.items, form.fx]);
