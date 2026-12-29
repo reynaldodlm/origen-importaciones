@@ -67,6 +67,8 @@ Van en orden de nombre, y cada una supone la anterior:
 
 1. `20261228_auditoria.sql`: cancelar y reabrir, respuestas a "no lo sé", reasignar y validar archivos. Lo de quién ve cada solicitud y la solicitud atorada ya se aplicó aparte, en `20261228223418_solicitud_y_visibilidad.sql`.
 2. `20261229_cotizar_sin_cuenta.sql`: cotizar sin cuenta, en una tabla aparte.
-3. `20261230_despues_del_alcance.sql`: proveedores, cotización, pago, avance y avisos.
+
+Proveedores, cotización, pago, avance y avisos ya se aplicaron el 29 dic 2026 en
+`20261229011853_proveedores_cotizacion_pago.sql` (reversa en `supabase/reversas/`).
 
 Al aplicarlas se mueven a `supabase/migrations/`.

@@ -1,4 +1,4 @@
--- Pruebas de supabase/propuestas/20261230_despues_del_alcance.sql. Solo en una base local de pruebas.
+-- Pruebas de supabase/migrations/20261229011853_proveedores_cotizacion_pago.sql, junto con las propuestas. Solo en una base local de pruebas.
 \ir ayudas.sql
 
 begin;
@@ -108,7 +108,7 @@ begin
   perform pg_temp.prueba('El cliente reporta su pago y no queda confirmado', lucia, format('select public.report_payment(%L, 10000, %L)', i1, rec), null, format('(select status = ''en_revision'' from public.payments where receipt_id = %L)', rec));
   perform pg_temp.prueba('El mismo comprobante no se usa dos veces', lucia, format('select public.report_payment(%L, 10000, %L)', i2, rec), 'ya se usó');
   select id into p1 from public.payments;
-  perform pg_temp.ve('Finanzas ya ve la solicitud', fin, format('select count(*) from public.requests where id = %L', ropa), 1);
+  perform pg_temp.ve('Finanzas ve el pago en su lista', fin, 'select count(*) from public.payments_to_review()', 1);
   perform pg_temp.ve('Otro cliente no ve el pago', marina, 'select count(*) from public.payments', 0);
   perform pg_temp.prueba('Sin pago confirmado no entra a fábrica', daniel, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'')', ropa, hoy), 'primer pago');
   perform pg_temp.prueba('El cliente no confirma su pago', lucia, format('select public.review_payment(%L, true, 10000, ''RASTREO1'')', p1), '.');

@@ -341,7 +341,8 @@ begin
   if not found then raise exception 'Solicitud no encontrada.' using errcode = 'P0002'; end if;
   if public.is_member(r.org_id) then perform public._require_writer(r.org_id);
   else perform public._require_staff_on(_req); end if;
-  if r.status in ('alcance_definido','cancelada') then
+  -- Con el alcance recién cerrado no entran archivos; con una cotización aprobada sí (comprobantes y documentos).
+  if r.status = 'cancelada' or (r.status = 'alcance_definido' and r.stage not in ('pago','en_fabrica','en_camino','aduana','entregada')) then
     raise exception 'Esta solicitud ya no recibe archivos.' using errcode = 'P0001';
   end if;
   if split_part(_path, '/', 1) <> r.org_id::text or split_part(_path, '/', 2) <> r.id::text then
@@ -349,8 +350,8 @@ begin
   end if;
   select * into o from storage.objects x where x.bucket_id = 'expedientes' and x.name = _path;
   if not found then raise exception 'El archivo no terminó de subir.' using errcode = 'P0002'; end if;
-  if (select count(*) from public.attachments a where a.request_id = r.id) >= 60 then
-    raise exception 'Esta solicitud ya tiene 60 archivos.' using errcode = 'P0001';
+  if (select count(*) from public.attachments a where a.request_id = r.id) >= 120 then
+    raise exception 'Esta importación ya tiene 120 archivos.' using errcode = 'P0001';
   end if;
   _type := o.metadata->>'mimetype';
   _bytes := (o.metadata->>'size')::bigint;

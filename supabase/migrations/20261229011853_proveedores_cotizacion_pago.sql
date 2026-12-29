@@ -1,4 +1,7 @@
--- PROPUESTA. NO ESTÁ APLICADA EN NINGUNA BASE. Va después de 20261229_cotizar_sin_cuenta.sql.
+-- Aprobado por el dueño del proyecto el 29 dic 2026 («Sí, agrégalas»): tablas de proveedores, cotización y pago.
+-- Solo agrega: no necesita 20261228_auditoria.sql ni 20261229_cotizar_sin_cuenta.sql, y no cambia funciones ni reglas que ya
+-- existen. Lo único que toca de antes es la tabla requests: una columna nueva (stage) y dos disparadores para esa columna.
+-- Reversa: supabase/reversas/proveedores_cotizacion_pago.sql.
 -- Lo que sigue al alcance: proveedores, cotización, pago, avance del envío y avisos.
 --
 -- Reglas que la base hace cumplir
@@ -12,7 +15,6 @@
 --   * El avance no se borra: se corrige con otro registro.
 --   * Cada aviso sale una sola vez por persona y por suceso.
 
-begin;
 
 -- ───────────────────────── etapa ─────────────────────────
 alter table public.requests add column stage text not null default 'solicitud'
@@ -235,18 +237,8 @@ end $$;
 create trigger payments_closed before update or delete on public.payments for each row execute function public.tg_payment_closed();
 
 -- ───────────────────────── quién ve qué ─────────────────────────
--- Finanzas ve las solicitudes que ya tienen un pago por revisar o revisado.
-create or replace function public.staff_sees(_req uuid, _advisor uuid, _status public.request_status)
-returns boolean language sql stable security definer set search_path = '' as $$
-  select _status <> 'borrador' and public.is_staff() and (
-    _advisor = auth.uid()
-    or public.has_staff_role(array['direccion','admin_tecnico']::public.staff_role[])
-    or (_advisor is null and public.has_staff_role(array['asesor','sourcing']::public.staff_role[]))
-    or exists (select 1 from public.request_staff x where x.request_id = _req and x.user_id = auth.uid())
-    or (public.has_staff_role(array['finanzas']::public.staff_role[])
-        and exists (select 1 from public.payments p where p.request_id = _req))
-  );
-$$;
+-- Finanzas no ve solicitudes completas: lee los pagos (abajo) y su lista con payments_to_review().
+-- Así la regla de quién ve qué solicitud (aplicada el 28 dic) queda igual.
 
 create function public.can_see_quote(_quote uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -267,7 +259,8 @@ create policy supplier_options_read on public.supplier_options for select to aut
 create policy quotes_read on public.quotes for select to authenticated using (public.can_see_quote(id));
 create policy quote_items_read on public.quote_items for select to authenticated using (public.can_see_quote(quote_id));
 create policy installments_read on public.installments for select to authenticated using (public.can_see_quote(quote_id));
-create policy payments_read on public.payments for select to authenticated using (public.can_see_request(request_id));
+create policy payments_read on public.payments for select to authenticated
+  using (public.can_see_request(request_id) or (select public.has_staff_role(array['finanzas','direccion']::public.staff_role[])));
 create policy bank_accounts_read on public.bank_accounts for select to authenticated
   using ((select public.has_staff_role(array['direccion','finanzas']::public.staff_role[])));
 create policy tracking_read on public.tracking_events for select to authenticated using (public.can_see_request(request_id));
@@ -594,14 +587,10 @@ begin
   return _id;
 end $$;
 
--- ───────────────────────── archivos después del alcance ─────────────────────────
--- Con el alcance recién cerrado no entran archivos nuevos; en cuanto la importación avanza, sí (comprobantes y documentos).
-create function public.accepts_files(_status public.request_status, _stage text) returns boolean
-language sql immutable set search_path = '' as $$
-  select _status <> 'cancelada' and not (_status = 'alcance_definido' and _stage = 'alcance');
-$$;
-drop policy expedientes_insert on storage.objects;
-create policy expedientes_insert on storage.objects for insert to authenticated
+-- ───────────────────────── comprobantes ─────────────────────────
+-- Solo se agregan reglas: las de archivos que ya existen no cambian.
+-- Con una cotización aprobada, el cliente (no lector) puede subir su comprobante a su expediente.
+create policy expedientes_comprobante_insert on storage.objects for insert to authenticated
   with check (
     bucket_id = 'expedientes'
     and array_length(storage.foldername(name), 1) = 2
@@ -609,41 +598,36 @@ create policy expedientes_insert on storage.objects for insert to authenticated
       select 1 from public.requests r
       where r.id::text = (storage.foldername(name))[2]
         and r.org_id::text = (storage.foldername(name))[1]
-        and public.accepts_files(r.status, r.stage)
-        and (public.staff_can_see_request(r.id) or coalesce(public.member_role(r.org_id)::text, 'lector') <> 'lector')));
+        and r.status = 'alcance_definido'
+        and r.stage in ('pago','en_fabrica','en_camino','aduana','entregada')
+        and coalesce(public.member_role(r.org_id)::text, 'lector') <> 'lector'));
+-- Finanzas y dirección abren el comprobante de un pago reportado, y nada más del expediente.
+create function public.is_receipt_path(_path text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.payments p join public.attachments a on a.id = p.receipt_id where a.storage_path = _path);
+$$;
+create policy expedientes_comprobante_read on storage.objects for select to authenticated
+  using (
+    bucket_id = 'expedientes'
+    and (select public.has_staff_role(array['finanzas','direccion']::public.staff_role[]))
+    and public.is_receipt_path(name));
 
-create or replace function public.register_attachment(_req uuid, _path text, _name text, _mime text, _size bigint)
-returns uuid language plpgsql security definer set search_path = '' as $$
-declare r public.requests; o storage.objects; _id uuid; _type text; _bytes bigint;
+-- Lista de pagos para finanzas: lo justo para revisar, sin abrir la solicitud completa.
+create function public.payments_to_review()
+returns table (payment_id uuid, request_id uuid, code text, label text, expected_mxn numeric, amount_mxn numeric,
+               reference text, status text, reported_at timestamptz, reported_by uuid, receipt_path text, receipt_name text,
+               confirmed_mxn numeric, bank_ref text, reviewed_at timestamptz, review_note text, is_demo boolean)
+language plpgsql stable security definer set search_path = '' as $$
 begin
-  select * into r from public.requests where id = _req for update;
-  if not found then raise exception 'Solicitud no encontrada.' using errcode = 'P0002'; end if;
-  if public.is_member(r.org_id) then perform public._require_writer(r.org_id);
-  else perform public._require_staff_on(_req); end if;
-  if not public.accepts_files(r.status, r.stage) then
-    raise exception 'Esta solicitud ya no recibe archivos.' using errcode = 'P0001';
-  end if;
-  if split_part(_path, '/', 1) <> r.org_id::text or split_part(_path, '/', 2) <> r.id::text then
-    raise exception 'Ruta de archivo inválida.' using errcode = '22023';
-  end if;
-  select * into o from storage.objects x where x.bucket_id = 'expedientes' and x.name = _path;
-  if not found then raise exception 'El archivo no terminó de subir.' using errcode = 'P0002'; end if;
-  if (select count(*) from public.attachments a where a.request_id = r.id) >= 120 then
-    raise exception 'Esta importación ya tiene 120 archivos.' using errcode = 'P0001';
-  end if;
-  _type := o.metadata->>'mimetype';
-  _bytes := (o.metadata->>'size')::bigint;
-  if _type is null or _bytes is null then raise exception 'El archivo no terminó de subir.' using errcode = 'P0002'; end if;
-  insert into public.attachments(request_id, org_id, storage_path, file_name, mime_type, size_bytes, uploaded_by)
-  values (r.id, r.org_id, _path, left(_name, 200), _type, _bytes, auth.uid())
-  on conflict (storage_path) do nothing
-  returning id into _id;
-  if _id is null then
-    select id into _id from public.attachments where storage_path = _path;
-    return _id;
-  end if;
-  perform public._log(r.id, 'adjunto', 'Archivo agregado: ' || left(_name, 120));
-  return _id;
+  perform public._require_staff(array['finanzas','direccion']::public.staff_role[]);
+  return query
+  select p.id, p.request_id, r.code, i.label, i.amount_mxn, p.amount_mxn, i.reference, p.status, p.reported_at, p.reported_by,
+         a.storage_path, a.file_name, p.confirmed_mxn, p.bank_ref, p.reviewed_at, p.review_note, o.is_demo
+  from public.payments p join public.installments i on i.id = p.installment_id
+  join public.requests r on r.id = p.request_id join public.organizations o on o.id = r.org_id
+  join public.attachments a on a.id = p.receipt_id
+  order by (p.status = 'en_revision') desc, p.reported_at desc
+  limit 200;
 end $$;
 
 -- ───────────────────────── bitácora y permisos ─────────────────────────
@@ -660,7 +644,7 @@ begin
     'decide_quote(uuid, boolean, numeric, text)', 'add_bank_account(text, text, text)', 'approve_bank_account(uuid)',
     'payment_instructions(uuid)', 'installment_paid(uuid)', 'report_payment(uuid, numeric, uuid)',
     'review_payment(uuid, boolean, numeric, text, text)', 'add_tracking(uuid, text, date, text, text, uuid, bigint)',
-    'can_see_quote(uuid)', 'accepts_files(public.request_status, text)'
+    'can_see_quote(uuid)', 'payments_to_review()', 'is_receipt_path(text)'
   ] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
@@ -673,5 +657,3 @@ begin
 end $$;
 grant execute on function public.take_notices(int) to service_role;
 grant execute on function public.close_notice(bigint, text) to service_role;
-
-commit;
