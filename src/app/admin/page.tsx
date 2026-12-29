@@ -102,8 +102,8 @@ export default async function Mando() {
                         <p className="truncate text-[14.5px] font-medium transition-transform duration-500 group-hover:translate-x-0.5">{r.title}</p>
                         <p className="tabular truncate text-[12px] text-ink-2">{r.code} · {r.organizations?.name} · {relTime(r.updated_at)}</p>
                       </div>
-                      <Journey status={r.status} labels={false} className="hidden w-[160px] md:grid" />
-                      <StatusPill status={r.status} staff />
+                      <Journey status={r.status} stage={r.stage} labels={false} className="hidden w-[160px] md:grid" />
+                      <StatusPill status={r.status} stage={r.stage} staff />
                     </Link>
                   </StaggerItem>
                 ))}

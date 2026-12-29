@@ -11,6 +11,9 @@ import { Cuerpo, PageHeader } from "@/components/page-header";
 import { Tabs } from "@/components/tabs";
 import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
+import { CotizacionCliente } from "./cotizacion";
+import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
+import { STAGE_COPY } from "@/lib/brief";
 
 export const metadata: Metadata = { title: "Expediente" };
 
@@ -31,7 +34,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
 
   const { data: r } = await s.supabase
     .from("requests")
-    .select("id, code, title, status, org_id, brief, unknown_fields, is_textile_kg, origin_country, scope_version, submitted_at, scope_defined_at, created_at")
+    .select("id, code, title, status, stage, org_id, brief, unknown_fields, is_textile_kg, origin_country, scope_version, submitted_at, scope_defined_at, created_at")
     .eq("id", id)
     .maybeSingle();
   if (!r || !s.memberships.some((m) => m.org_id === r.org_id)) notFound();
@@ -44,6 +47,20 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
     s.supabase.from("brief_versions").select("version, summary, origin_country, created_at").eq("request_id", id).order("version", { ascending: false }).limit(1),
   ]);
 
+  const { data: quotes } = await s.supabase
+    .from("quotes")
+    .select("id, version, scope_version, status, fx_rate, fx_source, fx_date, valid_until, notes, total_mxn, sent_at, decided_at, decision_note")
+    .eq("request_id", id)
+    .not("sent_at", "is", null)
+    .neq("status", "sustituida")
+    .order("version", { ascending: false })
+    .limit(1);
+  const quote = (quotes?.[0] ?? null) as QuoteRow | null;
+  const [{ data: qitems }, { data: qparts }, { data: org }] = await Promise.all([
+    quote ? s.supabase.from("quote_items").select("quote_id, position, concept, description, amount, currency, estimated").eq("quote_id", quote.id) : Promise.resolve({ data: [] }),
+    quote ? s.supabase.from("installments").select("id, quote_id, position, label, amount_mxn, reference").eq("quote_id", quote.id) : Promise.resolve({ data: [] }),
+    s.supabase.from("organizations").select("is_demo").eq("id", r.org_id).maybeSingle(),
+  ]);
   const membership = s.memberships.find((m) => m.org_id === r.org_id) ?? null;
   const writable = canWrite(membership) && !["alcance_definido", "cancelada"].includes(r.status);
   const team = (pend ?? []).filter((p) => p.origin === "solicitud_equipo");
@@ -52,8 +69,19 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   const brief = (r.brief ?? {}) as Brief;
   const latest = scope?.[0];
 
+  const quoteOpen = quote?.status === "enviada" && canWrite(membership);
   const resumen = (
     <div className="grid gap-10">
+      {quote && (
+        <CotizacionCliente
+          requestId={r.id}
+          quote={quote}
+          items={(qitems ?? []) as QuoteItem[]}
+          parts={(qparts ?? []) as Installment[]}
+          canDecide={canWrite(membership) && r.status === "alcance_definido"}
+          demo={Boolean(org?.is_demo)}
+        />
+      )}
       {team.length > 0 && (
         <section id="preguntas" className="scroll-mt-28">
           <div className="flex items-baseline justify-between">
@@ -109,7 +137,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       <section>
         <h2 className="cond-soft text-[26px]">Lo que viene</h2>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {JOURNEY.slice(journeyAt(r.status) + 1).map((t) => (
+          {JOURNEY.slice(journeyAt(r.status, r.stage) + 1).map((t) => (
             <li key={t} className="flex items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-3.5 text-[14px] text-ink-2">
               <Icon.Lock size={18} className="shrink-0" />
               <span className="figure text-[11px] opacity-60">0{JOURNEY.indexOf(t) + 1}</span>
@@ -148,7 +176,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
       >
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-white p-0.5">
-            <StatusPill status={r.status} />
+            <StatusPill status={r.status} stage={r.stage} />
           </span>
           {r.is_textile_kg && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink">
@@ -156,7 +184,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
             </span>
           )}
         </div>
-        <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{STATUS_COPY[r.status]?.client}</p>
+        <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{(r.status === "alcance_definido" && STAGE_COPY[r.stage]?.client) || STATUS_COPY[r.status]?.client}</p>
         <div className="mt-6 flex max-w-[520px] items-center gap-3 text-[14px]">
           <span className="flex items-center gap-2 font-semibold">
             {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-mist" />}
@@ -188,12 +216,17 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
         <Reveal>
           <section className="card p-6 sm:p-8">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="cond text-[28px] leading-[1] sm:text-[34px]">{JOURNEY[journeyAt(r.status)]}</p>
+              <p className="cond text-[28px] leading-[1] sm:text-[34px]">{JOURNEY[journeyAt(r.status, r.stage)]}</p>
               <span className="text-[13px] text-ink-2">
-                Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}
+                Etapa {journeyAt(r.status, r.stage) + 1} de {JOURNEY.length}
               </span>
             </div>
-            <Journey status={r.status} className="mt-6" />
+            <Journey status={r.status} stage={r.stage} className="mt-6" />
+            {quoteOpen && (
+              <a href="#cotizacion" className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:w-auto">
+                Revisar tu cotización <Icon.Arrow size={16} />
+              </a>
+            )}
             {openTeam.length > 0 && writable && (
               <a href="#preguntas" className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:w-auto">
                 Responder a tu asesor <Icon.Arrow size={16} />

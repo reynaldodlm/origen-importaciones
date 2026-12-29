@@ -5,6 +5,9 @@ import { requireStaff } from "@/lib/session";
 import { FIELDS, TEXTILE_TYPES, staffEventText, type Brief, type FieldKey } from "@/lib/brief";
 import { CertaintyTag, StatusPill, fmtDate, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
+import { Proveedores, type SupplierOption } from "./proveedores";
+import { Cotizacion } from "./cotizacion";
+import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
 import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
 import { Icon } from "@/components/icons";
@@ -27,7 +30,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
   const s = await requireStaff();
   const { data: r } = await s.supabase
     .from("requests")
-    .select("id, code, title, status, org_id, brief, unknown_fields, is_textile_kg, origin_country, scope_version, advisor_id, submitted_at, created_by, organizations(name, kind, is_demo)")
+    .select("id, code, title, status, stage, org_id, brief, unknown_fields, is_textile_kg, origin_country, scope_version, advisor_id, submitted_at, created_by, organizations(name, kind, is_demo)")
     .eq("id", id)
     .maybeSingle();
   if (!r) notFound();
@@ -40,6 +43,24 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
     s.supabase.from("brief_versions").select("version, summary, origin_country, created_at").eq("request_id", id).order("version", { ascending: false }),
     s.supabase.from("profiles").select("id, full_name"),
   ]);
+  const scoped = r.status === "alcance_definido";
+  const [{ data: opts }, { data: quotes }] = scoped
+    ? await Promise.all([
+        s.supabase.from("supplier_options").select("id, supplier_name, unit_cost, currency, min_quantity, lead_days, sample, notes, chosen, created_at").eq("request_id", id),
+        s.supabase.from("quotes").select("id, version, scope_version, status, fx_rate, fx_source, fx_date, valid_until, notes, total_mxn, sent_at, decided_at, decision_note").eq("request_id", id).order("version", { ascending: false }),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const qids = (quotes ?? []).map((q) => q.id);
+  const [{ data: qitems }, { data: qparts }] = qids.length
+    ? await Promise.all([
+        s.supabase.from("quote_items").select("quote_id, position, concept, description, amount, currency, estimated").in("quote_id", qids),
+        s.supabase.from("installments").select("id, quote_id, position, label, amount_mxn, reference").in("quote_id", qids),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const leads = s.staffRoles.includes("direccion");
+  const quoteEditor = leads || (s.staffRoles.includes("asesor") && r.advisor_id === s.uid);
+  const supplierEditor = quoteEditor || s.staffRoles.some((x) => x === "sourcing" || x === "compras");
+  const pastQuote = ["pago", "en_fabrica", "en_camino", "aduana", "entregada"].includes(r.stage);
   const nameOf = (uid?: string | null) => (people ?? []).find((p) => p.id === uid)?.full_name ?? "Alguien del equipo";
   const org = r.organizations as unknown as { name: string; kind: string; is_demo: boolean } | null;
   const brief = (r.brief ?? {}) as Brief;
@@ -53,7 +74,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           <Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Todas las solicitudes
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} staff /></span>
+          <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} stage={r.stage} staff /></span>
           {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink"><Icon.Bale size={14} /> Ropa por kilo</span>}
           {org?.is_demo && <span className="rounded-full bg-ink/10 px-2 py-1 text-[11px] font-semibold text-ink-2">Demo</span>}
         </div>
@@ -64,14 +85,29 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
       <Cuerpo>
       <section className="card p-6 sm:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="cond text-[28px] leading-[1] sm:text-[34px]">{JOURNEY[journeyAt(r.status)]}</p>
-          <span className="text-[13px] text-ink-2">Etapa {journeyAt(r.status) + 1} de {JOURNEY.length}</span>
+          <p className="cond text-[28px] leading-[1] sm:text-[34px]">{JOURNEY[journeyAt(r.status, r.stage)]}</p>
+          <span className="text-[13px] text-ink-2">Etapa {journeyAt(r.status, r.stage) + 1} de {JOURNEY.length}</span>
         </div>
-        <Journey status={r.status} className="mt-6" />
+        <Journey status={r.status} stage={r.stage} className="mt-6" />
       </section>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_380px]">
         <div className="grid min-w-0 gap-3">
+          {scoped && (
+            <>
+              <Proveedores requestId={r.id} options={(opts ?? []) as SupplierOption[]} canEdit={supplierEditor} locked={pastQuote} />
+              <Cotizacion
+                requestId={r.id}
+                quotes={(quotes ?? []) as QuoteRow[]}
+                items={(qitems ?? []) as QuoteItem[]}
+                parts={(qparts ?? []) as Installment[]}
+                canEdit={quoteEditor}
+                scopeVersion={r.scope_version}
+                hasChosen={(opts ?? []).some((o) => o.chosen)}
+              />
+            </>
+          )}
+
           <section className="card p-5 sm:p-7">
             <div className="flex items-center justify-between">
               <h2 className="cond text-[26px] leading-[1]">Lo que pidió el cliente</h2>
@@ -146,6 +182,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
             <AdminActions
               requestId={r.id}
               status={r.status}
+              stage={r.stage}
+              changeRequested={(quotes ?? []).find((q) => q.sent_at)?.status === "cambio_pedido"}
               hasAdvisor={Boolean(r.advisor_id)}
               mine={r.advisor_id === s.uid}
               liveCount={live.length}

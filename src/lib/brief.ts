@@ -156,6 +156,13 @@ export const STATUS_COPY: Record<string, { label: string; tone: "navy" | "action
   cancelada: { label: "Cancelada", tone: "muted", client: "Esta solicitud se canceló." },
 };
 
+/** Después del alcance manda la etapa: mismo tono de pastilla, otras palabras. */
+export const STAGE_COPY: Record<string, { label: string; staff: string; tone: "navy" | "action" | "pending" | "review" | "progress" | "muted"; client: string }> = {
+  proveedores: { label: "Buscando fábrica", staff: "Comparando proveedores", tone: "progress", client: "Estamos comparando fábricas para tu producto." },
+  cotizacion: { label: "Cotización lista", staff: "Cotización enviada", tone: "action", client: "Tu cotización está lista. Revísala y apruébala o pide un cambio." },
+  pago: { label: "Por pagar", staff: "Cotización aprobada", tone: "pending", client: "Aprobaste la cotización. Lo siguiente es el pago." },
+};
+
 /** Cómo lo lee el equipo: mismas etapas, sin hablarle de "tú" al cliente. */
 export const STAFF_STATUS_LABEL: Record<string, string> = {
   enviada: "Nueva, sin asesor",
@@ -169,5 +176,8 @@ export function staffEventText(message: string): string {
   if (message.startsWith("Respondiste: ")) return "El cliente respondió: " + message.slice(13);
   if (message === "Un asesor tomó tu solicitud") return "Un asesor tomó la solicitud";
   if (message === "Ya no hay preguntas para ti; vuelve a revisión") return "El cliente ya respondió todo; vuelve a revisión";
+  if (message === "Tu cotización está lista") return "La cotización quedó lista para el cliente";
+  if (message === "Aprobaste la cotización") return "El cliente aprobó la cotización";
+  if (message.startsWith("Pediste un cambio en la cotización")) return "El cliente pidió un cambio en la cotización" + message.slice(34);
   return message;
 }

@@ -7,6 +7,7 @@ export type AdminReq = {
   code: string;
   title: string;
   status: string;
+  stage: string;
   updated_at: string;
   submitted_at: string | null;
   scope_defined_at: string | null;
@@ -19,7 +20,7 @@ export type AdminReq = {
 export async function loadQueue(supabase: SupabaseClient) {
   const { data } = await supabase
     .from("requests")
-    .select("id, code, title, status, updated_at, submitted_at, scope_defined_at, advisor_id, is_textile_kg, org_id, organizations(name, is_demo)")
+    .select("id, code, title, status, stage, updated_at, submitted_at, scope_defined_at, advisor_id, is_textile_kg, org_id, organizations(name, is_demo)")
     .neq("status", "borrador")
     .order("updated_at", { ascending: false })
     .limit(500);

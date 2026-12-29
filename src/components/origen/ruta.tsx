@@ -7,10 +7,10 @@ import { JOURNEY, hechas, journeyAt } from "@/lib/journey";
  * Las 9 etapas como una ruta: puntos llenos lo que ya pasó, el contenedor naranja donde va,
  * y puntos huecos lo que sigue. Misma lista que todas las pantallas (src/lib/journey.ts).
  */
-export function Ruta({ status, conNombre = true }: { status: string; conNombre?: boolean }) {
+export function Ruta({ status, stage, conNombre = true }: { status: string; stage?: string | null; conNombre?: boolean }) {
   const quieto = useReducedMotion();
-  const at = journeyAt(status);
-  const listas = hechas(status);
+  const at = journeyAt(status, stage);
+  const listas = hechas(status, stage);
   const n = JOURNEY.length;
   const pos = (i: number) => `${(i / (n - 1)) * 100}%`;
   return (

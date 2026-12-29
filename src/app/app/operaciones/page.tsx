@@ -25,7 +25,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
   const f = FILTERS.find((x) => x.id === sp.filtro) ?? FILTERS[0];
   const { data } = await s.supabase
     .from("requests")
-    .select("id, code, title, status, updated_at, is_textile_kg, origin_country")
+    .select("id, code, title, status, stage, updated_at, is_textile_kg, origin_country")
     .in("org_id", clientOrgIds(s))
     .order("updated_at", { ascending: false })
     .limit(100);
@@ -78,7 +78,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {list.map((r, i) => {
             const draft = r.status === "borrador";
-            const at = journeyAt(r.status);
+            const at = journeyAt(r.status, r.stage);
             const from = PLACE[r.origin_country ?? ""];
             return (
               <li key={r.id}>
@@ -89,7 +89,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="tabular rounded-full bg-mist px-2.5 py-1 text-[12px] font-medium text-ink-2">{r.code}</span>
-                      <StatusPill status={r.status} />
+                      <StatusPill status={r.status} stage={r.stage} />
                     </div>
                     <p className="cond-soft mt-5 line-clamp-2 text-[26px] leading-[1.02]">{r.title}</p>
 
@@ -116,7 +116,7 @@ export default async function Operaciones({ searchParams }: PageProps<"/app/oper
                             {at + 1}/{JOURNEY.length} · {relTime(r.updated_at)}
                           </span>
                         </div>
-                        <Journey status={r.status} labels={false} className="mt-2" />
+                        <Journey status={r.status} stage={r.stage} labels={false} className="mt-2" />
                       </div>
                     )}
                     <span className="mt-5 flex items-center justify-between border-t border-mist pt-4 text-[13px] font-semibold">

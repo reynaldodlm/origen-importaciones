@@ -24,10 +24,17 @@ function ErrorLine({ error }: { error: string | null }) {
   return error ? <p role="alert" className="mt-2 text-[13px] text-pending-ink">{error}</p> : null;
 }
 
+const NEXT: Record<string, [string, string]> = {
+  alcance: ["Alcance definido", "Lo siguiente es registrar opciones de proveedor."],
+  proveedores: ["Comparando proveedores", "Elige una opción y arma la cotización."],
+  cotizacion: ["Cotización enviada", "Esperando que el cliente la apruebe o pida un cambio."],
+  pago: ["Cotización aprobada", "Lo siguiente es el pago del cliente."],
+};
+
 export function AdminActions({
-  requestId, status, hasAdvisor, mine, liveCount, hasProduct, suggestedOrigin,
+  requestId, status, stage, changeRequested, hasAdvisor, mine, liveCount, hasProduct, suggestedOrigin,
 }: {
-  requestId: string; status: string; hasAdvisor: boolean; mine: boolean; liveCount: number; hasProduct: boolean; suggestedOrigin: string;
+  requestId: string; status: string; stage: string; changeRequested?: boolean; hasAdvisor: boolean; mine: boolean; liveCount: number; hasProduct: boolean; suggestedOrigin: string;
 }) {
   const [panel, setPanel] = useState<"none" | "info" | "scope">("none");
   const [qs, setQs] = useState<string[]>([""]);
@@ -37,12 +44,13 @@ export function AdminActions({
   const reviewable = ["enviada", "en_revision", "info_solicitada"].includes(status);
   const canScope = reviewable && liveCount === 0 && hasProduct;
 
+  const next = changeRequested ? (["El cliente pidió un cambio", "Haz una versión nueva de la cotización."] as [string, string]) : NEXT[stage];
   if (!reviewable) {
     return (
       <section className="rounded-[28px] bg-progress/15 p-6">
-        <p className="text-[15px] font-semibold text-progress-ink">{status === "alcance_definido" ? "Alcance definido" : "Sin acciones"}</p>
+        <p className="text-[15px] font-semibold text-progress-ink">{status === "alcance_definido" ? (next?.[0] ?? "Alcance definido") : "Sin acciones"}</p>
         <p className="mt-1 text-[13px] text-ink-2">
-          {status === "alcance_definido" ? "Lo siguiente es buscar proveedores." : "Esta solicitud no admite cambios en este estado."}
+          {status === "alcance_definido" ? (next?.[1] ?? "") : "Esta solicitud no admite cambios en este estado."}
         </p>
       </section>
     );

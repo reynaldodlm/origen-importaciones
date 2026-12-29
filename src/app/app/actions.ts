@@ -120,3 +120,22 @@ export async function updateProfile(form: FormData): Promise<void> {
   });
   revalidatePath("/app/cuenta");
 }
+
+/** El cliente aprueba la cotización por el total que vio, o pide un cambio con su motivo. */
+export async function decideQuote(input: { requestId: string; quoteId: string; approve: boolean; seenTotal: string; note: string }): Promise<ActionResult> {
+  const p = z.object({
+    requestId: z.uuid(), quoteId: z.uuid(), approve: z.boolean(),
+    seenTotal: z.string().regex(/^\d{1,12}(\.\d{1,2})?$/), note: z.string().trim().max(2000),
+  }).safeParse(input);
+  if (!p.success) return { ok: false, error: "No pudimos leer la cotización. Vuelve a abrirla." };
+  if (!p.data.approve && p.data.note.length < 3) return { ok: false, error: "Escribe qué quieres cambiar." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("decide_quote", {
+    _quote: p.data.quoteId, _approve: p.data.approve, _seen_total: p.data.seenTotal, _note: p.data.note || null,
+  });
+  if (error) return fail(error);
+  revalidatePath(`/app/operaciones/${p.data.requestId}`);
+  revalidatePath("/app", "layout");
+  revalidatePath(`/admin/solicitudes/${p.data.requestId}`);
+  return { ok: true };
+}

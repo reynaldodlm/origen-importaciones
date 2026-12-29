@@ -10,18 +10,20 @@ import { cx } from "@/components/ui";
  */
 export function Journey({
   status,
+  stage,
   className,
   labels = true,
   tone = "light",
 }: {
   status: string;
+  stage?: string | null;
   className?: string;
   labels?: boolean;
   tone?: "light" | "dark";
 }) {
   const reduce = useReducedMotion();
-  const at = journeyAt(status);
-  const listas = hechas(status);
+  const at = journeyAt(status, stage);
+  const listas = hechas(status, stage);
   const waiting = status === "info_solicitada";
   const dark = tone === "dark";
   const pct = (at / (JOURNEY.length - 1)) * 100;

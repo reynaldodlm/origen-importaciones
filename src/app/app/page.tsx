@@ -8,7 +8,7 @@ import { Mundo } from "@/components/origen/mundo";
 import { Ruta } from "@/components/origen/ruta";
 import { ContenedorLado } from "@/components/muestras/contenedor-lado";
 
-type Req = { id: string; code: string; title: string; status: string; updated_at: string; is_textile_kg: boolean };
+type Req = { id: string; code: string; title: string; status: string; stage: string; updated_at: string; is_textile_kg: boolean };
 
 const hrefFor = (r: Req) => (r.status === "borrador" ? `/app/traer?id=${r.id}` : `/app/operaciones/${r.id}`);
 
@@ -38,7 +38,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
 
   const { data: reqs } = await s.supabase
     .from("requests")
-    .select("id, code, title, status, updated_at, is_textile_kg")
+    .select("id, code, title, status, stage, updated_at, is_textile_kg")
     .in("org_id", clientOrgIds(s))
     .neq("status", "cancelada")
     .order("updated_at", { ascending: false })
@@ -167,7 +167,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
                         <span className={cx("block text-[14px]", r.status === "info_solicitada" ? "font-medium text-action-ink" : "text-ink-2")}>{enQueVa(r)}</span>
                         {r.status !== "borrador" && (
                           <span className="mt-3 block max-w-[380px]">
-                            <Ruta status={r.status} />
+                            <Ruta status={r.status} stage={r.stage} />
                           </span>
                         )}
                       </span>

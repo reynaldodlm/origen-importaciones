@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { STATUS_COPY, STAFF_STATUS_LABEL } from "@/lib/brief";
+import { STAGE_COPY, STATUS_COPY, STAFF_STATUS_LABEL } from "@/lib/brief";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -37,9 +37,10 @@ const dotMap = {
   muted: "bg-ink-2/50",
 } as const;
 
-export function StatusPill({ status, className, staff }: { status: string; className?: string; staff?: boolean }) {
-  const base = STATUS_COPY[status] ?? { label: status, tone: "muted" as const };
-  const s = staff && STAFF_STATUS_LABEL[status] ? { ...base, label: STAFF_STATUS_LABEL[status] } : base;
+export function StatusPill({ status, stage, className, staff }: { status: string; stage?: string | null; className?: string; staff?: boolean }) {
+  const st = status === "alcance_definido" && stage ? STAGE_COPY[stage] : undefined;
+  const base = st ? { label: staff ? st.staff : st.label, tone: st.tone } : (STATUS_COPY[status] ?? { label: status, tone: "muted" as const });
+  const s = !st && staff && STAFF_STATUS_LABEL[status] ? { ...base, label: STAFF_STATUS_LABEL[status] } : base;
   return (
     <span
       className={cx(
@@ -121,4 +122,10 @@ export function relTime(iso?: string | null) {
   if (diff < 3600) return rtf.format(-Math.round(diff / 60), "minute");
   if (diff < 86400) return rtf.format(-Math.round(diff / 3600), "hour");
   return rtf.format(-Math.round(diff / 86400), "day");
+}
+
+/** Dinero con su moneda: 12500 → "12,500.00 MXN". */
+export function fmtMoney(n: number | string | null | undefined, currency = "MXN") {
+  if (n === null || n === undefined || n === "") return "";
+  return `${Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${currency}`;
 }
