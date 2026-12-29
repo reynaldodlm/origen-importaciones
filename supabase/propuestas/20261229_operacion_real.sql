@@ -439,7 +439,10 @@ begin
   values (_req, _supplier, public._money(_amount), _currency, public._fx(_currency, _fx), _placed_on, _ready_on,
           public._text(_notes, 'las notas', 0, 1000), auth.uid())
   on conflict (request_id) do update set supplier_id = excluded.supplier_id, amount = excluded.amount, currency = excluded.currency,
-    fx_rate = excluded.fx_rate, placed_on = excluded.placed_on, ready_on = excluded.ready_on, notes = excluded.notes, updated_at = now()
+    fx_rate = excluded.fx_rate, placed_on = excluded.placed_on, ready_on = excluded.ready_on, notes = excluded.notes,
+    -- Guardarla otra vez después de cancelarla la vuelve a colocar; si seguía viva, conserva su estado.
+    status = case when public.purchase_orders.status = 'cancelada' then 'colocada' else public.purchase_orders.status end,
+    updated_at = now()
   returning id into _id;
   perform public._log(_req, 'compra', 'Orden de compra a la fábrica', true);
   return _id;
@@ -479,10 +482,13 @@ begin
   perform public._require_operation(p.request_id, array['direccion','finanzas']::public.staff_role[], true);
   if p.voided_at is not null then raise exception 'Ese pago está anulado.' using errcode = 'P0001'; end if;
   if p.paid_on is not null then raise exception 'Ese pago ya estaba registrado.' using errcode = 'P0001'; end if;
+  if exists (select 1 from public.purchase_orders po where po.id = p.purchase_order_id and po.status = 'cancelada') then
+    raise exception 'La orden de compra está cancelada: este pago ya no se hace.' using errcode = 'P0001';
+  end if;
   if _paid_on is null or _paid_on > public._today_mx() then raise exception 'La fecha del pago tiene que ser de hoy o antes.' using errcode = '23514'; end if;
-  if p.after_quality and not exists (
-    select 1 from public.inspections i where i.request_id = p.request_id and i.result in ('aprobada','con_notas')
-      and not exists (select 1 from public.inspections j where j.request_id = i.request_id and j.scheduled_on > i.scheduled_on)) then
+  if p.after_quality and coalesce((
+    select i.result from public.inspections i where i.request_id = p.request_id
+    order by i.scheduled_on desc, i.created_at desc limit 1), 'ninguna') not in ('aprobada','con_notas') then
     raise exception 'Este pago va después de calidad, y la revisión todavía no está aprobada.' using errcode = 'P0001';
   end if;
   update public.supplier_payments set paid_on = _paid_on, paid_by = auth.uid(), reference = public._text(_reference, 'la referencia', 0, 120)
@@ -634,7 +640,10 @@ begin
   ), fab as (
     select sp.request_id, sum(sp.amount_mxn) as total, sum(sp.amount_mxn) filter (where sp.paid_on is not null) as paid,
            min(sp.due_on) filter (where sp.paid_on is null) as next_due
-    from public.supplier_payments sp where sp.voided_at is null and sp.request_id in (select id from ops) group by sp.request_id
+    from public.supplier_payments sp join public.purchase_orders po on po.id = sp.purchase_order_id
+    -- Lo ya pagado cuenta siempre; lo pendiente, solo si la orden sigue viva.
+    where sp.voided_at is null and (sp.paid_on is not null or po.status <> 'cancelada') and sp.request_id in (select id from ops)
+    group by sp.request_id
   ), sig as (
     select distinct on (n.request_id) n.* from public.next_steps n where n.done_at is null and n.request_id in (select id from ops)
     order by n.request_id, n.due_on, n.created_at
@@ -702,7 +711,7 @@ begin
         from public.purchase_orders po join public.suppliers s on s.id = po.supplier_id where po.request_id = _req) end,
     'supplier_payments', case when _money then coalesce((select jsonb_agg(to_jsonb(p) order by p.created_at) from public.supplier_payments p where p.request_id = _req), '[]') end,
     'inspections', coalesce((select jsonb_agg(to_jsonb(i) || jsonb_build_object('specialist', (select s.name from public.specialists s where s.id = i.specialist_id))
-        order by i.scheduled_on desc) from public.inspections i where i.request_id = _req), '[]'),
+        order by i.scheduled_on desc, i.created_at desc) from public.inspections i where i.request_id = _req), '[]'),
     'shipment', (select to_jsonb(sh) || jsonb_build_object(
         'forwarder', (select s.name from public.specialists s where s.id = sh.forwarder_id),
         'customs_agent', (select s.name from public.specialists s where s.id = sh.customs_agent_id))

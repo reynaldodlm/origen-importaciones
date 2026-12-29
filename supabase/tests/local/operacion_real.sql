@@ -130,6 +130,18 @@ begin
   perform pg_temp.prueba('Compras programa el anticipo (30%%)', rcom, format('select public.add_supplier_payment(%L, ''Anticipo 30%%'', 1200, ''USD'', 18.2, %L)', real_req, hoy));
   perform pg_temp.prueba('Y el saldo, después de calidad', rcom, format('select public.add_supplier_payment(%L, ''Saldo 70%%'', 2800, ''USD'', 18.2, %L, true)', real_req, hoy + 25));
   select id into sp1 from public.supplier_payments where label like 'Anticipo%'; select id into sp2 from public.supplier_payments where label like 'Saldo%';
+  perform pg_temp.ve('Lo programado a la fábrica cuenta como deuda', rdir, format('select supplier_due_mxn::bigint from public.ops_board() where request_id = %L', real_req), 72800);
+  -- Orden cancelada: lo pendiente deja de ser deuda, no se paga ni se programa más; guardarla otra vez la reactiva.
+  perform pg_temp.prueba('Compras cancela la orden', rcom, format('select public.set_purchase_status(%L, ''cancelada'')', real_req));
+  perform pg_temp.ve('Con la orden cancelada, lo pendiente ya no es deuda', rdir, format('select supplier_due_mxn::bigint from public.ops_board() where request_id = %L', real_req), 0);
+  perform pg_temp.prueba('Un pago de una orden cancelada no se marca pagado', rfin, format('select public.mark_supplier_paid(%L, %L, ''T0'')', sp1, hoy), 'está cancelada');
+  perform pg_temp.prueba('Ni se programan pagos nuevos', rcom, format('select public.add_supplier_payment(%L, ''Extra'', 100, ''USD'', 18.2)', real_req), 'Primero coloca');
+  perform pg_temp.prueba('Guardar la orden otra vez la vuelve a colocar', rcom, format('select public.save_purchase_order(%L, %L, 4000, ''USD'', 18.2, %L, %L)', real_req, fab, hoy, hoy + 25), null,
+    format('(select status = ''colocada'' from public.purchase_orders where request_id = %L)', real_req));
+  perform pg_temp.ve('Y sus pagos vuelven a contar', rdir, format('select supplier_due_mxn::bigint from public.ops_board() where request_id = %L', real_req), 72800);
+  perform pg_temp.prueba('Vuelve a producción', rcom, format('select public.set_purchase_status(%L, ''en_produccion'')', real_req));
+  perform pg_temp.prueba('Guardarla viva no le quita el estado', rcom, format('select public.save_purchase_order(%L, %L, 4000, ''USD'', 18.2, %L, %L)', real_req, fab, hoy, hoy + 25), null,
+    format('(select status = ''en_produccion'' from public.purchase_orders where request_id = %L)', real_req));
   perform pg_temp.prueba('Compras no registra un pago como hecho', rcom, format('select public.mark_supplier_paid(%L, %L, ''T1'')', sp1, hoy), 'Tu rol');
   perform pg_temp.prueba('La fecha del pago no es futura', rfin, format('select public.mark_supplier_paid(%L, %L, ''T1'')', sp1, hoy + 1), 'de hoy o antes');
   perform pg_temp.prueba('Finanzas registra el anticipo pagado', rfin, format('select public.mark_supplier_paid(%L, %L, ''SWIFT-001'')', sp1, hoy));
@@ -150,8 +162,22 @@ begin
   select id into insp from public.inspections where request_id = real_req and result = 'programada';
   perform pg_temp.prueba('Cerrarla con fecha futura no', rlog, format('select public.close_inspection(%L, ''aprobada'', %L)', insp, hoy + 1), 'de hoy o antes');
   perform pg_temp.prueba('Se aprueba', rlog, format('select public.close_inspection(%L, ''aprobada'', %L)', insp, hoy));
+  -- Mismo día: una revisión rechazada anotada después de la aprobada manda. (En la prueba todo va en una transacción:
+  -- se recorre su hora de anotado para que sea posterior, como pasa en la vida real.)
+  perform pg_temp.prueba('Otra revisión el mismo día', rlog, format('select public.schedule_inspection(%L, %L)', real_req, hoy + 1));
+  select id into insp from public.inspections where request_id = real_req and result = 'programada';
+  update public.inspections set created_at = now() + interval '1 minute' where id = insp;
+  perform pg_temp.prueba('Y sale rechazada', rlog, format('select public.close_inspection(%L, ''rechazada'', %L, ''Costuras abiertas en 12 piezas'')', insp, hoy));
+  perform pg_temp.prueba('Con la última del día rechazada, el saldo no se paga', rfin, format('select public.mark_supplier_paid(%L, %L, ''SWIFT-002'')', sp2, hoy), 'después de calidad');
+  perform pg_temp.como(rdir); d := public.op_detail(real_req); perform pg_temp.como(null);
+  insert into pg_temp.t(prueba, ok, detalle) values ('El detalle pone primero la última del día (la rechazada)', d->'inspections'->0->>'result' = 'rechazada', d->'inspections'->0->>'result');
+  perform pg_temp.ve('Y el tablero también', rdir, format('select count(*) from public.ops_board() where request_id = %L and inspection_result = ''rechazada''', real_req), 1);
+  perform pg_temp.prueba('Se revisa de nuevo ese día', rlog, format('select public.schedule_inspection(%L, %L)', real_req, hoy + 1));
+  select id into insp from public.inspections where request_id = real_req and result = 'programada';
+  update public.inspections set created_at = now() + interval '2 minutes' where id = insp;
+  perform pg_temp.prueba('Y ahora se aprueba', rlog, format('select public.close_inspection(%L, ''aprobada'', %L)', insp, hoy));
   perform pg_temp.prueba('Ahora sí se registra el saldo pagado', rfin, format('select public.mark_supplier_paid(%L, %L, ''SWIFT-002'')', sp2, hoy));
-  perform pg_temp.ve('Logística ve la calidad', rlog, 'select count(*) from public.inspections', 2);
+  perform pg_temp.ve('Logística ve la calidad', rlog, 'select count(*) from public.inspections', 4);
   perform pg_temp.ve('Logística no ve los pagos a fábrica', rlog, 'select count(*) from public.supplier_payments', 0);
   perform pg_temp.ve('Ni la orden con su monto', rlog, 'select count(*) from public.purchase_orders', 0);
 
@@ -211,14 +237,14 @@ begin
     ('Logística ve la operación sin montos', not b.sees_money and b.price_mxn is null and b.cost_mxn is null and b.collected_mxn is null and b.supplier_paid_mxn is null
       and b.supplier_name is null and b.ship_mode = 'maritimo', ''),
     ('Y el detalle tampoco le da montos', d->'costs' = 'null'::jsonb and d->'price_mxn' = 'null'::jsonb and d->'supplier_payments' = 'null'::jsonb
-      and d->'purchase_order' = 'null'::jsonb and d->'installments' = 'null'::jsonb and jsonb_array_length(d->'inspections') = 2, '');
+      and d->'purchase_order' = 'null'::jsonb and d->'installments' = 'null'::jsonb and jsonb_array_length(d->'inspections') = 4, '');
 
   -- ── Lo que ve la clienta no cambió ──
   perform pg_temp.ve('La clienta sigue viendo su solicitud', rcli, 'select count(*) from public.requests', 1);
   perform pg_temp.ve('Pero no la bitácora interna (fábrica, pagos a fábrica, calidad)', rcli,
     format('select count(*) from public.request_events where request_id = %L and kind in (''compra'',''pago_fabrica'',''calidad'',''envio'',''almacen'',''sigue'')', real_req), 0);
   perform pg_temp.ve('El equipo sí la ve', rdir,
-    format('select count(*) from public.request_events where request_id = %L and kind in (''compra'',''pago_fabrica'',''calidad'',''envio'',''almacen'',''sigue'')', real_req), 12);
+    format('select count(*) from public.request_events where request_id = %L and kind in (''compra'',''pago_fabrica'',''calidad'',''envio'',''almacen'',''sigue'')', real_req), 18);
   perform pg_temp.ve('La clienta no ve el nombre de la fábrica en ningún lado', rcli,
     'select count(*) from public.request_events where message like ''%Fábrica Real%''', 0);
   insert into pg_temp.t(prueba, ok, detalle) select 'Cada cambio queda en la bitácora de auditoría', count(*) >= 15, count(*) || ' registros'
