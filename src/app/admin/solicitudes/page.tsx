@@ -26,6 +26,7 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
   const estado = typeof sp.estado === "string" ? sp.estado : "";
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
   const mias = sp.mias === "1";
+  const veTodo = s.staffRoles.some((r) => r === "direccion" || r === "admin_tecnico");
 
   let list = all.filter((r) => r.status !== "cancelada");
   if (cola) list = list.filter(cola.test);
@@ -43,7 +44,7 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
 
   return (
     <>
-      <PageHeader label="Comercial · todas las solicitudes" title="Solicitudes" accent={`${list.length} en vista`} right={<div className="w-full lg:w-auto">
+      <PageHeader label={veTodo ? "Todas las solicitudes" : "Las tuyas y las nuevas sin asesor"} title="Solicitudes" accent={`${list.length} en vista`} right={<div className="w-full lg:w-auto">
         <form className="relative flex gap-2" action="/admin/solicitudes">
           <Icon.Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-ink-2" />
           {estado && <input type="hidden" name="estado" value={estado} />}

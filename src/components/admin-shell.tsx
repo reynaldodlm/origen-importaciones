@@ -36,16 +36,16 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
-    <div className="flex min-h-dvh flex-1 bg-[#ECE8DA]">
-      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-white/[0.06] bg-[#0B0C0E] px-3 py-5 text-white lg:flex">
+    <div className="flex min-h-dvh flex-1 bg-[#F3F1E4]">
+      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-[#E3DDC8] bg-white/70 px-3 py-5 text-ink backdrop-blur-xl lg:flex">
         <div className="flex items-center justify-between px-3">
-          <Link href="/admin" aria-label="Centro de comando"><Logo tone="white" /></Link>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold tracking-wider text-ink">EQUIPO</span>
+          <Link href="/admin" aria-label="Centro de comando"><Logo /></Link>
+          <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-semibold text-ink-2">Equipo</span>
         </div>
         <nav className="mt-5 -mx-1 grid min-h-0 flex-1 content-start gap-3.5 overflow-y-auto px-1 pb-3 [scrollbar-width:none]">
           {SPACES.map((s) => (
             <div key={s.label}>
-              <p className="label px-3 text-white/35">{s.label}</p>
+              <p className="label px-3 text-ink-2/70">{s.label}</p>
               <div className="mt-1 grid gap-0.5">
                 {s.items.map((it) =>
                   "href" in it && it.href ? (
@@ -54,23 +54,23 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
                       href={it.href}
                       className={cx(
                         "group relative flex h-10 items-center gap-2.5 rounded-[14px] px-4 text-[14px] font-semibold transition-colors duration-300",
-                        active(it.href) ? "text-ink" : "text-white/65 hover:bg-white/[0.06] hover:text-white",
+                        active(it.href) ? "text-ink" : "text-ink-2 hover:bg-mist/70 hover:text-ink",
                       )}
                     >
                       {active(it.href) && (
                         <motion.span
                           layoutId="admin-rail"
-                          className="absolute inset-0 rounded-[14px] bg-white"
+                          className="absolute inset-0 rounded-[14px] bg-mist"
                           transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                         />
                       )}
-                      <span className={cx("relative size-1.5 rounded-full", active(it.href) ? "bg-action" : "bg-white/30")} />
+                      <span className={cx("relative size-1.5 rounded-full", active(it.href) ? "bg-action" : "bg-ink-2/30")} />
                       <span className="relative">{it.label}</span>
                     </Link>
                   ) : (
-                    <span key={it.label} className="flex h-8 items-center justify-between gap-2 rounded-full px-4 text-[13.5px] text-white/28">
+                    <span key={it.label} className="flex h-8 items-center justify-between gap-2 rounded-full px-4 text-[13.5px] text-ink-2/45">
                       <span className="flex min-w-0 items-center gap-2.5"><Icon.Lock size={13} className="shrink-0" /><span className="truncate">{it.label}</span></span>
-                      <span className="shrink-0 text-[9px] font-semibold tracking-[0.12em]">PRÓXIMO</span>
+                      <span className="shrink-0 text-[10px] font-medium">Pronto</span>
                     </span>
                   ),
                 )}
@@ -78,36 +78,36 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
             </div>
           ))}
         </nav>
-        <div className="mt-2 flex shrink-0 items-center gap-3 rounded-[18px] bg-white/[0.06] px-3 py-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[14px] font-bold text-ink">{name.slice(0, 1).toUpperCase()}</span>
+        <div className="mt-2 flex shrink-0 items-center gap-3 rounded-[18px] bg-mist px-3 py-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-action text-[14px] font-bold text-white">{name.replace(/^Demo · /, "").slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold">{name}</p>
-            <p className="truncate text-[12px] text-white/50">{roleText(roles)}</p>
+            <p className="truncate text-[12px] text-ink-2">{roleText(roles)}</p>
           </div>
           <form action={signOut} className="ml-auto shrink-0">
-            <button type="submit" aria-label="Cerrar sesión" title="Cerrar sesión" className="grid size-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white">
+            <button type="submit" aria-label="Cerrar sesión" title="Cerrar sesión" className="grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-white hover:text-ink">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h11" /></svg>
             </button>
           </form>
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0B0C0E]/95 text-white backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-[#E3DDC8]/70 bg-[#F3F1E4]/85 text-ink backdrop-blur-xl lg:hidden">
           <div className="flex h-16 items-center gap-2 px-5 pr-3">
-            <Link href="/admin" aria-label="Centro de comando"><Logo tone="white" /></Link>
-            <nav className="ml-auto flex gap-1 rounded-full bg-white/[0.07] p-1 text-[13px] font-semibold">
+            <Link href="/admin" aria-label="Centro de comando"><Logo /></Link>
+            <nav className="ml-auto flex gap-1 rounded-full bg-mist p-1 text-[13px] font-semibold">
               {[
                 { href: "/admin", label: "Mando", on: path === "/admin" },
                 { href: "/admin/solicitudes", label: "Solicitudes", on: path.startsWith("/admin/solicitudes") },
               ].map((l) => (
-                <Link key={l.href} href={l.href} className={cx("relative rounded-full px-3.5 py-2 transition-colors", l.on ? "text-ink" : "text-white/60")}>
-                  {l.on && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-full bg-white" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
+                <Link key={l.href} href={l.href} className={cx("relative rounded-full px-3.5 py-2 transition-colors", l.on ? "text-ink" : "text-ink-2")}>
+                  {l.on && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
                   <span className="relative">{l.label}</span>
                 </Link>
               ))}
             </nav>
             <form action={signOut}>
-              <button type="submit" aria-label="Cerrar sesión" className="grid size-10 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white">
+              <button type="submit" aria-label="Cerrar sesión" className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-mist hover:text-ink">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h11" /></svg>
               </button>
             </form>

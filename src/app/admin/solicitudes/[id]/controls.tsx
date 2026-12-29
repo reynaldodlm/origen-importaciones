@@ -49,8 +49,8 @@ export function AdminActions({
   }
 
   return (
-    <section className="rounded-[28px] bg-navy p-6 text-white shadow-[0_24px_48px_-28px_rgba(3,13,28,0.9)]">
-      <p className="label text-white/50">Siguiente paso</p>
+    <section className="card p-6">
+      <p className="label text-ink-2">Siguiente paso</p>
       {!hasAdvisor || (status === "enviada") ? (
         <>
           <p className="mt-2 text-[15px]">{hasAdvisor && !mine ? "Otra persona del equipo la tiene asignada." : "Nadie la ha tomado todavía."}</p>
@@ -67,7 +67,7 @@ export function AdminActions({
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button
           onClick={() => setPanel(panel === "info" ? "none" : "info")}
-          className={cx("h-10 rounded-full text-[13px] font-medium transition", panel === "info" ? "bg-white text-navy" : "bg-white/10 hover:bg-white/15")}
+          className={cx("h-10 rounded-full text-[13px] font-medium transition", panel === "info" ? "bg-ink text-white" : "bg-mist text-ink hover:bg-mist-2")}
         >
           Pedir información
         </button>
@@ -75,7 +75,7 @@ export function AdminActions({
           onClick={() => setPanel(panel === "scope" ? "none" : "scope")}
           disabled={!canScope}
           title={!canScope ? "Cierra los pendientes primero" : undefined}
-          className={cx("h-10 rounded-full text-[13px] font-medium transition disabled:opacity-40", panel === "scope" ? "bg-progress text-navy" : "bg-white/10 hover:bg-white/15")}
+          className={cx("h-10 rounded-full text-[13px] font-medium transition disabled:opacity-40", panel === "scope" ? "bg-progress text-white" : "bg-mist text-ink hover:bg-mist-2")}
         >
           Definir alcance
         </button>
@@ -92,11 +92,11 @@ export function AdminActions({
                   value={q}
                   onChange={(e) => setQs((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
                   placeholder={`Pregunta ${i + 1} para el cliente`}
-                  className="w-full resize-none rounded-xl bg-white/10 px-3 py-2.5 text-[14px] text-white outline-none placeholder:text-white/40 focus:bg-white/15"
+                  className="w-full resize-none rounded-xl bg-mist/70 px-3 py-2.5 text-[14px] text-ink outline-none shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-2/60 focus:shadow-[inset_0_0_0_2px_var(--color-action)]"
                 />
               ))}
               <div className="flex items-center justify-between">
-                <button onClick={() => setQs((a) => (a.length < 10 ? [...a, ""] : a))} className="text-[13px] text-white/70 hover:text-white">+ Otra pregunta</button>
+                <button onClick={() => setQs((a) => (a.length < 10 ? [...a, ""] : a))} className="text-[13px] font-medium text-ink-2 hover:text-ink">+ Otra pregunta</button>
                 <Button disabled={pending} onClick={() => run(() => requestInfo(requestId, qs), () => { setQs([""]); setPanel("none"); })}>
                   {pending ? "Enviando…" : "Enviar al cliente"}
                 </Button>
@@ -109,7 +109,7 @@ export function AdminActions({
             <div className="mt-4 grid gap-3">
               <div className="grid grid-cols-2 gap-2">
                 {(["CN", "TR"] as const).map((o) => (
-                  <button key={o} onClick={() => setOrigin(o)} aria-pressed={origin === o} className={cx("h-11 rounded-xl text-[14px] font-medium", origin === o ? "bg-white text-navy" : "bg-white/10")}>
+                  <button key={o} onClick={() => setOrigin(o)} aria-pressed={origin === o} className={cx("h-11 rounded-xl text-[14px] font-medium", origin === o ? "bg-ink text-white" : "bg-mist text-ink")}>
                     <span className="inline-flex items-center gap-1.5"><Flag c={o} size={16} />{o === "CN" ? "China" : "Turquía"}</span>
                   </button>
                 ))}
@@ -119,9 +119,9 @@ export function AdminActions({
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Qué vamos a buscar, con qué especificación, cantidad objetivo y criterios de aceptación."
-                className="w-full resize-none rounded-xl bg-white/10 px-3 py-2.5 text-[14px] text-white outline-none placeholder:text-white/40 focus:bg-white/15"
+                className="w-full resize-none rounded-xl bg-mist/70 px-3 py-2.5 text-[14px] text-ink outline-none shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-2/60 focus:shadow-[inset_0_0_0_2px_var(--color-action)]"
               />
-              <p className="text-[12px] text-white/50">Al confirmar se guarda una versión que ya no se puede editar. El cliente la verá en su expediente.</p>
+              <p className="text-[12px] text-ink-2">Al confirmar se guarda una versión que ya no se puede editar. El cliente la verá en su expediente.</p>
               <Button disabled={pending || !origin} onClick={() => run(() => defineScope(requestId, origin, summary), () => setPanel("none"))}>
                 {pending ? "Guardando…" : "Confirmar alcance"}
               </Button>

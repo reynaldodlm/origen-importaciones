@@ -130,8 +130,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
               <h2 className="cond text-[26px] leading-[1]">Versiones de alcance</h2>
               <ul className="mt-3 grid gap-2">
                 {(versions ?? []).map((v) => (
-                  <li key={v.version} className="rounded-[22px] bg-navy p-5 text-white">
-                    <p className="text-[12px] font-semibold text-progress">Versión {v.version} · {v.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(v.created_at, true)}</p>
+                  <li key={v.version} className="rounded-[22px] bg-mist/70 p-5 text-ink">
+                    <p className="text-[12px] font-semibold text-progress-ink">Versión {v.version} · {v.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(v.created_at, true)}</p>
                     <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{v.summary}</p>
                   </li>
                 ))}

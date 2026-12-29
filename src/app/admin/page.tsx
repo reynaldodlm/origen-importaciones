@@ -95,7 +95,7 @@ export default async function Mando() {
                 {mine.map((r) => (
                   <StaggerItem as="li" key={r.id}>
                     <Link href={`/admin/solicitudes/${r.id}`} className="group flex items-center gap-3 py-3.5">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-mist transition duration-500 group-hover:bg-ink group-hover:text-white">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-mist transition duration-500 group-hover:bg-action group-hover:text-white">
                         {r.is_textile_kg ? <Icon.Bale size={19} /> : <Icon.Container size={19} />}
                       </span>
                       <div className="min-w-0 flex-1">
