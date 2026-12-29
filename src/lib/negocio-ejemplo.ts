@@ -41,13 +41,14 @@ export function diasDesdeHoy(iso: string) {
 }
 
 export type Cliente = { id: string; nombre: string; ciudad: string; contacto: string };
-export type Proveedor = { id: string; nombre: string; pais: "China" | "Turquía"; ciudad: string; giro: string; desde: string };
+export type Proveedor = { id: string; nombre: string; pais: string; ciudad: string; giro: string; desde: string };
 export type Especialista = { id: string; nombre: string; papel: string; donde: string; nota: string };
 export type Persona = { id: string; nombre: string; rol: string; puede: string[] };
 
-export type Cobro = { concepto: string; monto: number; fecha: string; estado: "cobrado" | "pendiente" };
-export type PagoFabrica = { concepto: string; monto: number; fecha: string; estado: "pagado" | "pendiente" };
-export type Costos = { producto: number; flete: number; aduana: number; entrega: number; inspeccion: number };
+/** `cuando` reemplaza la fecha cuando no hay una (en el negocio real los pagos se abren al avanzar). */
+export type Cobro = { concepto: string; monto: number; fecha: string; estado: "cobrado" | "pendiente"; cuando?: string; nota?: string };
+export type PagoFabrica = { concepto: string; monto: number; fecha: string; estado: "pagado" | "pendiente"; cuando?: string; id?: string };
+export type Costos = { producto: number; flete: number; aduana: number; entrega: number; inspeccion: number; otros?: number };
 export type Evento = { fecha: string; texto: string; quien: string };
 
 export type Operacion = {
@@ -64,19 +65,25 @@ export type Operacion = {
   /** Cuántas fábricas se comparan cuando aún no hay una elegida. */
   comparando?: number;
   costos?: Costos;
+  /** Algún costo todavía es estimado. */
+  costoEstimado?: boolean;
+  /** Precio aprobado por el cliente (negocio real). En el ejemplo sale de costo + ganancia. */
+  precioCliente?: number;
   ganancia?: number;
   /** Rey dijo «Las dos»: la ganancia puede ir dentro del precio o cobrarse como servicio aparte. */
   modoGanancia?: "precio" | "servicio";
   cobros: Cobro[];
   pagosFabrica: PagoFabrica[];
   produccion?: { inicio: string; lista: string };
-  calidad?: { fecha: string; estado: "programada" | "aprobada" | "con_notas"; quien: string; nota: string };
-  envio?: { modo: "Marítimo" | "Aéreo"; salida: string; llegada: string; puerto: string; referencia: string };
+  calidad?: { fecha: string; estado: "programada" | "aprobada" | "con_notas" | "rechazada"; quien: string; nota: string };
+  envio?: { modo: "Marítimo" | "Aéreo" | "Terrestre"; salida: string; llegada: string; puerto: string; referencia: string };
   aduana?: { desde: string; agente: string; falta?: string };
   almacen?: { bodega: string; entrada: string; bultos: string };
   entrega?: { fecha: string; recibio?: string };
   siguiente?: { texto: string; quien: string; fecha: string };
   eventos: Evento[];
+  /** Solo en el negocio real: el id de la solicitud en la base. */
+  id?: string;
 };
 
 export const CLIENTES: Cliente[] = [
@@ -130,8 +137,8 @@ export const EQUIPO: Persona[] = [
 const mitad = (n: number) => Math.round(n / 2);
 
 /** Precio al cliente = costo total + ganancia. */
-export const costoTotal = (c?: Costos) => (c ? c.producto + c.flete + c.aduana + c.entrega + c.inspeccion : 0);
-export const precio = (o: Operacion) => (o.costos && o.ganancia !== undefined ? costoTotal(o.costos) + o.ganancia : undefined);
+export const costoTotal = (c?: Costos) => (c ? c.producto + c.flete + c.aduana + c.entrega + c.inspeccion + (c.otros ?? 0) : 0);
+export const precio = (o: Operacion) => o.precioCliente ?? (o.costos && o.ganancia !== undefined ? costoTotal(o.costos) + o.ganancia : undefined);
 export const margen = (o: Operacion) => {
   const p = precio(o);
   return p && o.ganancia !== undefined ? o.ganancia / p : undefined;
@@ -471,11 +478,11 @@ export function pagosFabricaPendientes(ops = operaciones()): PagoDe[] {
 export const suma = (xs: { monto: number }[]) => xs.reduce((a, x) => a + x.monto, 0);
 
 /** Quién debe, por cliente: lo vencido y lo que vence hoy. */
-export function deudores(ops = operaciones()) {
+export function deudores(ops = operaciones(), quien: (id: string) => Cliente = cliente) {
   const m = new Map<string, { cliente: Cliente; monto: number; peor: number; ops: string[] }>();
   for (const c of teDeben(ops)) {
     const k = c.op.clienteId;
-    const cur = m.get(k) ?? { cliente: cliente(k), monto: 0, peor: 0, ops: [] };
+    const cur = m.get(k) ?? { cliente: quien(k), monto: 0, peor: 0, ops: [] };
     cur.monto += c.monto;
     cur.peor = Math.min(cur.peor, c.dias);
     if (!cur.ops.includes(c.op.codigo)) cur.ops.push(c.op.codigo);

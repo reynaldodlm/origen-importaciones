@@ -4,16 +4,14 @@ import { loadQueue } from "@/lib/admin-data";
 import { BUCKETS } from "@/lib/colas";
 import { Reveal } from "@/components/reveal";
 import { Cuerpo } from "@/components/page-header";
-import { Barra, Encabezado, EtapaPill, Fila, Kpi, Lista, NotaEjemplo, Pill, Tarjeta, VerTodo } from "@/components/negocio/piezas";
+import { Barra, Encabezado, EtapaPill, Fila, Kpi, Lista, NotaFuente, Pill, Tarjeta, VerTodo } from "@/components/negocio/piezas";
 import { cx } from "@/components/ui";
 import {
   avanceEnvio,
-  cliente,
   cuando,
   deudores,
   fechaCorta,
   margen,
-  operaciones,
   pct,
   pendientesHoy,
   pesos,
@@ -23,20 +21,22 @@ import {
   proximos,
   resumen,
 } from "@/lib/negocio-ejemplo";
+import { negocio } from "@/lib/negocio-real";
 
 const toneBg = { action: "bg-action", review: "bg-review", pending: "bg-pending", progress: "bg-progress" } as const;
 
 export default async function Mando() {
+  const n = await negocio();
   const s = await requireStaff();
   const first = (s.profile?.full_name ?? "").split(" ")[0];
   const fecha = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Mexico_City" }).format(new Date());
 
-  const ops = operaciones();
+  const ops = n.ops;
   const r = resumen(ops);
   const hoy = pendientesHoy(ops);
   const atrasadas = hoy.filter((p) => p.dias < 0).length;
   const luego = proximos(ops).slice(0, 3);
-  const quien = deudores(ops);
+  const quien = deudores(ops, n.cliente);
   const etapas = porEtapa(ops);
   const ganancias = ops.filter((o) => precio(o) && o.etapa !== "cotizacion").sort((a, b) => (b.ganancia ?? 0) - (a.ganancia ?? 0));
   const maxG = Math.max(...ganancias.map((o) => o.ganancia ?? 0));
@@ -51,7 +51,7 @@ export default async function Mando() {
         label={`${fecha[0].toUpperCase()}${fecha.slice(1)}${first ? ` · Hola, ${first}` : ""}`}
         titulo={hoy.length ? `${hoy.length} cosas por mover hoy` : "Todo al día"}
         acento={atrasadas ? `${atrasadas} ${atrasadas === 1 ? "ya atrasada" : "ya atrasadas"}` : undefined}
-        ejemplo
+        negocio={n}
       />
       <Cuerpo>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
@@ -85,7 +85,7 @@ export default async function Mando() {
                     href={`/admin/operaciones/${p.op.codigo}`}
                     tono={p.dias < 0 ? "action" : "pending"}
                     titulo={p.texto}
-                    sub={`${p.op.codigo} · ${p.op.producto} · ${cliente(p.op.clienteId).nombre}`}
+                    sub={`${p.op.codigo} · ${p.op.producto} · ${n.cliente(p.op.clienteId).nombre}`}
                     derecha={<Pill tono={p.dias < 0 ? "action" : "muted"}>{p.dias < 0 ? `${-p.dias} días tarde` : p.quien}</Pill>}
                   />
                 ))}
@@ -192,7 +192,7 @@ export default async function Mando() {
                     className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-[14px] px-2 py-2.5 transition-colors hover:bg-mist/60"
                   >
                     <span className="truncate text-[14px] font-semibold">
-                      {o.producto} <span className="font-normal text-ink-2">· {cliente(o.clienteId).nombre}</span>
+                      {o.producto} <span className="font-normal text-ink-2">· {n.cliente(o.clienteId).nombre}</span>
                     </span>
                     <span className="tabular text-right text-[14px] font-semibold">
                       {pesos(o.ganancia ?? 0)} <span className="text-[12px] font-medium text-ink-2">{pct(margen(o) ?? 0)}</span>
@@ -202,7 +202,7 @@ export default async function Mando() {
                 ))}
               </div>
               <p className="mt-3 px-2 text-[12px] leading-snug text-ink-2">
-                Márgenes de ejemplo. Tú decides si la ganancia va dentro del precio o como servicio aparte.
+                {n.fuente === "ejemplo" ? "Márgenes de ejemplo. " : ""}Tú decides si la ganancia va dentro del precio o como servicio aparte.
               </p>
             </Tarjeta>
           </Reveal>
@@ -226,10 +226,10 @@ export default async function Mando() {
             </Tarjeta>
           </Reveal>
         </div>
-        <NotaEjemplo>
+        <NotaFuente n={n}>
           Lo marcado como negocio de ejemplo usa clientes, fábricas, montos y márgenes inventados para enseñar cómo se lleva el negocio completo. «Solicitudes
           que llegan» sí sale de la base de datos.
-        </NotaEjemplo>
+        </NotaFuente>
       </Cuerpo>
     </>
   );

@@ -2,20 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { Barra, Encabezado, EtapaPill, Fila, Lista, NotaEjemplo, Tarjeta } from "@/components/negocio/piezas";
-import { avanceEnvio, cliente, cuando, fechaCorta, operaciones } from "@/lib/negocio-ejemplo";
+import { Barra, Encabezado, EtapaPill, Fila, Lista, NotaFuente, Tarjeta } from "@/components/negocio/piezas";
+import { avanceEnvio, cuando, fechaCorta } from "@/lib/negocio-ejemplo";
+import { negocio } from "@/lib/negocio-real";
 
 export const metadata: Metadata = { title: "Envíos" };
 
-export default function Envios() {
-  const ops = operaciones();
+export default async function Envios() {
+  const n = await negocio();
+  const ops = n.ops;
   const camino = ops.filter((o) => o.etapa === "transito" || o.etapa === "aduana");
   const porSalir = ops.filter((o) => o.etapa === "produccion" || o.etapa === "calidad");
   const llegados = ops.filter((o) => o.envio && (o.etapa === "almacen" || o.etapa === "entregada"));
 
   return (
     <>
-      <Encabezado label="Operación · Envíos" titulo={`${camino.length} envíos en camino`} acento={`${porSalir.length} por salir`} ejemplo />
+      <Encabezado label="Operación · Envíos" titulo={`${camino.length} envíos en camino`} acento={`${porSalir.length} por salir`} negocio={n} />
       <Cuerpo>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
@@ -27,7 +29,7 @@ export default function Envios() {
                       <span className="min-w-0">
                         <span className="block text-[15px] font-semibold">{o.producto}</span>
                         <span className="block text-[12.5px] text-ink-2">
-                          {o.codigo} · {cliente(o.clienteId).nombre}
+                          {o.codigo} · {n.cliente(o.clienteId).nombre}
                         </span>
                       </span>
                       <EtapaPill etapa={o.etapa} />
@@ -91,7 +93,7 @@ export default function Envios() {
             </Reveal>
           </div>
         </div>
-        <NotaEjemplo />
+        <NotaFuente n={n} />
       </Cuerpo>
     </>
   );

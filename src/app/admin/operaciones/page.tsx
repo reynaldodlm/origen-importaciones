@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { Encabezado, EtapaPill, Fila, Filtros, Lista, NotaEjemplo, Tarjeta, Vacio } from "@/components/negocio/piezas";
-import { ETAPAS, cliente, cuando, etapaIdx, operaciones, pesos, precio, type EtapaId } from "@/lib/negocio-ejemplo";
+import { Encabezado, EtapaPill, Fila, Filtros, Lista, NotaFuente, Tarjeta, Vacio } from "@/components/negocio/piezas";
+import { ETAPAS, cuando, etapaIdx, pesos, precio, type EtapaId } from "@/lib/negocio-ejemplo";
+import { negocio } from "@/lib/negocio-real";
 
 export const metadata: Metadata = { title: "Operaciones" };
 
 export default async function Operaciones({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const n = await negocio();
   const sp = await searchParams;
   const etapa = typeof sp.etapa === "string" && ETAPAS.some((e) => e.id === sp.etapa) ? (sp.etapa as EtapaId) : null;
-  const todas = operaciones();
+  const todas = n.ops;
   const ops = (etapa ? todas.filter((o) => o.etapa === etapa) : todas).sort((a, b) => etapaIdx(a.etapa) - etapaIdx(b.etapa));
   const activas = todas.filter((o) => o.etapa !== "entregada").length;
 
   return (
     <>
-      <Encabezado label="Operación" titulo={`${activas} operaciones activas`} acento={`${todas.length - activas} entregadas`} ejemplo />
+      <Encabezado label="Operación" titulo={`${activas} operaciones activas`} acento={`${todas.length - activas} entregadas`} negocio={n} />
       <Cuerpo>
         <Reveal>
           <Tarjeta>
@@ -54,7 +56,7 @@ export default async function Operaciones({ searchParams }: { searchParams: Prom
                         }
                         sub={
                           <>
-                            {o.codigo} · {cliente(o.clienteId).nombre} · {o.origen} → {o.destino}
+                            {o.codigo} · {n.cliente(o.clienteId).nombre} · {o.origen} → {o.destino}
                             {o.siguiente && (
                               <span className="mt-1 block font-medium text-ink">
                                 Sigue: {o.siguiente.texto} <span className="font-normal text-ink-2">({cuando(o.siguiente.fecha)})</span>
@@ -80,7 +82,7 @@ export default async function Operaciones({ searchParams }: { searchParams: Prom
             </div>
           </Tarjeta>
         </Reveal>
-        <NotaEjemplo />
+        <NotaFuente n={n} />
       </Cuerpo>
     </>
   );

@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { Encabezado, NotaEjemplo, Tarjeta } from "@/components/negocio/piezas";
+import { Encabezado, NotaFuente, Tarjeta } from "@/components/negocio/piezas";
 import { bitacora, cuando, fechaCorta } from "@/lib/negocio-ejemplo";
+import { negocio } from "@/lib/negocio-real";
 
 export const metadata: Metadata = { title: "Bitácora" };
 
-export default function Bitacora() {
-  const items = bitacora().slice(0, 40);
+export default async function Bitacora() {
+  const n = await negocio();
+  const items = bitacora(n.ops).slice(0, 40);
   const dias = [...new Set(items.map((e) => e.fecha))];
   return (
     <>
-      <Encabezado label="Ajustes · Bitácora" titulo="Todo lo que pasó, en orden" ejemplo />
+      <Encabezado label="Ajustes · Bitácora" titulo="Todo lo que pasó, en orden" negocio={n} />
       <Cuerpo>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {dias.map((d, i) => (
@@ -34,7 +36,7 @@ export default function Bitacora() {
             </Reveal>
           ))}
         </div>
-        <NotaEjemplo />
+        <NotaFuente n={n} />
       </Cuerpo>
     </>
   );

@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { Encabezado, NotaEjemplo, Pill, Tarjeta } from "@/components/negocio/piezas";
-import { EQUIPO, operaciones } from "@/lib/negocio-ejemplo";
+import { Encabezado, NotaFuente, Pill, Tarjeta } from "@/components/negocio/piezas";
+import { negocio } from "@/lib/negocio-real";
 
 export const metadata: Metadata = { title: "Equipo y permisos" };
 
-export default function Equipo() {
-  const ops = operaciones();
+export default async function Equipo() {
+  const n = await negocio();
+  const ops = n.ops;
   return (
     <>
-      <Encabezado label="Ajustes · Equipo y permisos" titulo={`${EQUIPO.length} personas, cada una con su parte`} ejemplo />
+      <Encabezado label="Ajustes · Equipo y permisos" titulo={`${n.equipo.length} personas, cada una con su parte`} negocio={n} />
       <Cuerpo>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {EQUIPO.map((p, i) => {
+          {n.equipo.map((p, i) => {
             const pendientes = ops.filter((o) => o.siguiente && (o.siguiente.quien === p.nombre || p.rol.startsWith(o.siguiente.quien))).length;
             return (
               <Reveal key={p.id} delay={i * 0.03}>
@@ -24,7 +25,7 @@ export default function Equipo() {
                       <span className="block text-[15px] font-semibold">{p.nombre}</span>
                       <span className="block text-[12.5px] text-ink-2">{p.rol}</span>
                     </span>
-                    {pendientes > 0 && (
+                    {n.fuente === "ejemplo" && pendientes > 0 && (
                       <Pill tono="pending">
                         {pendientes} {pendientes === 1 ? "pendiente" : "pendientes"}
                       </Pill>
@@ -43,9 +44,9 @@ export default function Equipo() {
             );
           })}
         </div>
-        <NotaEjemplo>
+        <NotaFuente n={n}>
           Equipo de ejemplo. En la versión real, los permisos los guarda la base de datos: hoy existen los papeles Dirección, Asesor y Finanzas.
-        </NotaEjemplo>
+        </NotaFuente>
       </Cuerpo>
     </>
   );

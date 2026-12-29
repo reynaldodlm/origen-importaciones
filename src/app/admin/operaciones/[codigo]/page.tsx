@@ -4,42 +4,45 @@ import { notFound } from "next/navigation";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { cx } from "@/components/ui";
-import { Barra, Dato, Encabezado, Fila, Flecha, Lista, NotaEjemplo, Pill, Tarjeta, Vacio } from "@/components/negocio/piezas";
+import { Barra, Dato, Encabezado, Fila, Flecha, Lista, NotaFuente, Pill, Tarjeta, Vacio } from "@/components/negocio/piezas";
 import {
   ETAPAS,
   avanceEnvio,
-  buscar,
-  cliente,
   costoTotal,
   cuando,
   diasDesdeHoy,
   etapaIdx,
   etapaLabel,
   fechaCorta,
+  hoyIso,
   margen,
   pct,
   pesos,
   precio,
-  proveedor,
   type EtapaId,
   type Operacion,
 } from "@/lib/negocio-ejemplo";
+import { negocio, detalleReal } from "@/lib/negocio-real";
+import type { Negocio } from "@/lib/negocio";
+import { requireStaff } from "@/lib/session";
+import { Acciones } from "@/components/negocio/acciones";
 
 export async function generateMetadata({ params }: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
+  const n = await negocio();
   const { codigo } = await params;
-  const o = buscar(codigo);
+  const o = n.buscar(codigo);
   return { title: o ? `${o.codigo} · ${o.producto}` : "Operación" };
 }
 
 /** Lo que se sabe de cada paso, en una línea. */
-function detalle(o: Operacion, e: EtapaId): string | null {
-  const c = cliente(o.clienteId);
+function detalle(n: Negocio, o: Operacion, e: EtapaId): string | null {
+  const c = n.cliente(o.clienteId);
   switch (e) {
     case "solicitud":
-      return `${c.nombre} · ${o.cantidad}`;
+      return o.cantidad ? `${c.nombre} · ${o.cantidad}` : c.nombre;
     case "proveedores":
       return o.proveedorId
-        ? `${proveedor(o.proveedorId)?.nombre} · ${proveedor(o.proveedorId)?.ciudad}`
+        ? `${n.proveedor(o.proveedorId)?.nombre} · ${n.proveedor(o.proveedorId)?.ciudad}`
         : o.comparando
           ? `Comparando ${o.comparando} fábricas`
           : null;
@@ -47,13 +50,13 @@ function detalle(o: Operacion, e: EtapaId): string | null {
       return precio(o) ? `${pesos(precio(o)!)} al cliente` : null;
     case "anticipo": {
       const a = o.cobros[0];
-      return a ? `${pesos(a.monto)} · ${a.estado === "cobrado" ? `cobrado ${fechaCorta(a.fecha)}` : `por confirmar (${cuando(a.fecha)})`}` : null;
+      return a ? `${pesos(a.monto)} · ${a.estado === "cobrado" ? `cobrado ${fechaCorta(a.fecha)}` : `por confirmar (${a.cuando ?? cuando(a.fecha)})`}` : null;
     }
     case "produccion":
       return o.produccion ? `${fechaCorta(o.produccion.inicio)} a ${fechaCorta(o.produccion.lista)}` : null;
     case "calidad":
       return o.calidad
-        ? `${o.calidad.estado === "programada" ? "Programada" : o.calidad.estado === "aprobada" ? "Aprobada" : "Aprobada con notas"} · ${fechaCorta(o.calidad.fecha)}`
+        ? `${o.calidad.estado === "programada" ? "Programada" : o.calidad.estado === "aprobada" ? "Aprobada" : o.calidad.estado === "rechazada" ? "Rechazada" : "Aprobada con notas"} · ${fechaCorta(o.calidad.fecha)}`
         : null;
     case "transito":
       return o.envio ? `${o.envio.modo} · sale ${fechaCorta(o.envio.salida)}, llega ${fechaCorta(o.envio.llegada)}` : null;
@@ -62,20 +65,39 @@ function detalle(o: Operacion, e: EtapaId): string | null {
     case "almacen":
       return o.almacen ? `${o.almacen.bodega} · ${o.almacen.bultos}` : null;
     case "entregada":
-      return o.entrega ? `${fechaCorta(o.entrega.fecha)}${o.entrega.recibio ? ` · recibió ${o.entrega.recibio}` : ""}` : `En ${c.ciudad}`;
+      return o.entrega ? `${fechaCorta(o.entrega.fecha)}${o.entrega.recibio ? ` · recibió ${o.entrega.recibio}` : ""}` : c.ciudad ? `En ${c.ciudad}` : null;
   }
 }
 
 export default async function OperacionDetalle({ params }: { params: Promise<{ codigo: string }> }) {
+  const n = await negocio();
   const { codigo } = await params;
-  const o = buscar(codigo);
+  const o = n.buscar(codigo);
   if (!o) notFound();
-  const c = cliente(o.clienteId);
-  const prov = proveedor(o.proveedorId);
+  const c = n.cliente(o.clienteId);
+  const prov = n.proveedor(o.proveedorId);
   const at = etapaIdx(o.etapa);
   const p = precio(o);
   const costo = costoTotal(o.costos);
   const cobrado = o.cobros.filter((x) => x.estado === "cobrado").reduce((a, x) => a + x.monto, 0);
+  // Negocio real: los datos crudos para los formularios (cada uno vuelve a revisar permisos en la base).
+  const real = n.fuente === "real" && o.id ? await detalleReal(o.id) : null;
+  const s = real ? await requireStaff() : null;
+  const veDinero = n.fuente === "ejemplo" || Boolean(real?.sees_money);
+  const sugerida = (
+    {
+      solicitud: "siguiente",
+      proveedores: "siguiente",
+      cotizacion: "siguiente",
+      anticipo: real?.purchase_order ? "pago" : "orden",
+      produccion: "calidad",
+      calidad: "envio",
+      transito: "aduana",
+      aduana: "almacen",
+      almacen: "entrega",
+      entregada: "siguiente",
+    } as Record<EtapaId, string>
+  )[o.etapa];
 
   return (
     <>
@@ -85,12 +107,12 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
             ← Operaciones · {o.codigo}
           </Link>
         }
-        titulo={`${o.producto}, ${o.cantidad}`}
+        titulo={o.cantidad ? `${o.producto}, ${o.cantidad}` : o.producto}
         acento={etapaLabel(o.etapa)}
         ejemplo
       >
         <p className="relative mt-3 -ml-3 inline-flex rounded-full bg-[#F3F1E4]/90 px-3 py-1 text-[14px] text-ink-2 backdrop-blur-sm">
-          {c.nombre} · {o.origen}, {o.pais} → {o.destino}
+          {c.nombre} · {o.origen === o.pais ? o.pais : `${o.origen}, ${o.pais}`} → {o.destino}
         </p>
       </Encabezado>
       <Cuerpo>
@@ -111,13 +133,28 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
             </Reveal>
           )}
 
+          {real && s && o.id && (
+            <Reveal delay={0.02} className="lg:col-span-12">
+              <Acciones
+                req={o.id}
+                roles={s.staffRoles}
+                d={real}
+                hoy={hoyIso()}
+                sugerida={p && !o.costos && real.sees_money ? "costo" : sugerida}
+                proveedores={n.proveedores.map((x) => ({ id: x.id, nombre: x.nombre, ciudad: x.ciudad }))}
+                especialistas={n.especialistas.map((x) => ({ id: x.id, nombre: x.nombre, papel: x.papel }))}
+                equipo={n.equipo.map((x) => ({ id: x.id, nombre: x.nombre, roles: [] }))}
+              />
+            </Reveal>
+          )}
+
           <Reveal delay={0.04} className="lg:col-span-5">
             <Tarjeta titulo="Paso a paso">
               <ol className="relative grid gap-0.5 px-1">
                 {ETAPAS.map((e, i) => {
                   const hecho = i < at || o.etapa === "entregada";
                   const ahora = i === at && o.etapa !== "entregada";
-                  const d = i <= at ? detalle(o, e.id) : null;
+                  const d = i <= at ? detalle(n, o, e.id) : null;
                   return (
                     <li key={e.id} className="relative flex gap-3 pb-3 last:pb-0">
                       {i < ETAPAS.length - 1 && (
@@ -143,107 +180,132 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
           </Reveal>
 
           <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3 lg:col-span-7">
-            <Reveal delay={0.06}>
-              <Tarjeta titulo="Costo y ganancia">
-                {p && o.costos ? (
-                  <>
-                    <div className="grid grid-cols-3 gap-2 px-1">
-                      <Dato k="Cobras" v={pesos(p)} />
-                      <Dato k="Te cuesta" v={pesos(costo)} />
-                      <Dato k="Ganas" v={<span className="text-progress-ink">{pesos(o.ganancia ?? 0)}</span>} />
-                    </div>
-                    <Barra valor={(o.ganancia ?? 0) / p} className="mx-1 mt-3" />
-                    <p className="mt-1.5 px-1 text-[12px] text-ink-2">
-                      Margen {pct(margen(o) ?? 0)} · {o.modoGanancia === "servicio" ? "cobrada como servicio aparte" : "dentro del precio"} · el cliente nunca
-                      ve esta parte
-                    </p>
-                    <dl className="mt-3 grid gap-0 divide-y divide-mist rounded-[16px] bg-mist/50 px-3">
-                      {[
-                        ["Producto en fábrica", o.costos.producto],
-                        ["Flete internacional", o.costos.flete],
-                        ["Impuestos y agente aduanal", o.costos.aduana],
-                        ["Entrega en México", o.costos.entrega],
-                        ["Inspección de calidad", o.costos.inspeccion],
-                      ].map(([k, v]) => (
-                        <div key={k} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
-                          <dt className="text-ink-2">{k}</dt>
-                          <dd className="tabular font-semibold">{pesos(v as number)}</dd>
+            {!veDinero && (
+              <Reveal delay={0.06}>
+                <Tarjeta titulo="Dinero">
+                  <Vacio>Costos, cobros y pagos a fábrica los ven Dirección, Finanzas, Compras y el asesor de la operación.</Vacio>
+                </Tarjeta>
+              </Reveal>
+            )}
+            {veDinero && (
+              <>
+                <Reveal delay={0.06}>
+                  <Tarjeta titulo="Costo y ganancia">
+                    {p && o.costos ? (
+                      <>
+                        <div className="grid grid-cols-3 gap-2 px-1">
+                          <Dato k="Cobras" v={pesos(p)} />
+                          <Dato k="Te cuesta" v={pesos(costo)} />
+                          <Dato k="Ganas" v={<span className="text-progress-ink">{pesos(o.ganancia ?? 0)}</span>} />
                         </div>
-                      ))}
-                    </dl>
-                  </>
-                ) : (
-                  <Vacio>Todavía sin costo: falta elegir fábrica y cotizar.</Vacio>
-                )}
-              </Tarjeta>
-            </Reveal>
+                        <Barra valor={(o.ganancia ?? 0) / p} className="mx-1 mt-3" />
+                        <p className="mt-1.5 px-1 text-[12px] text-ink-2">
+                          Margen {pct(margen(o) ?? 0)} ·{" "}
+                          {o.modoGanancia === "servicio"
+                            ? "cobrada como servicio aparte"
+                            : o.modoGanancia === "precio"
+                              ? "dentro del precio"
+                              : "falta elegir cómo se cobra"}
+                          {o.costoEstimado ? " · con costos estimados" : ""} · el cliente nunca ve esta parte
+                        </p>
+                        <dl className="mt-3 grid gap-0 divide-y divide-mist rounded-[16px] bg-mist/50 px-3">
+                          {[
+                            ["Producto en fábrica", o.costos.producto],
+                            ["Flete internacional", o.costos.flete],
+                            ["Impuestos y agente aduanal", o.costos.aduana],
+                            ["Entrega en México", o.costos.entrega],
+                            ["Inspección de calidad", o.costos.inspeccion],
+                            ...(o.costos.otros ? [["Comisiones y otros", o.costos.otros]] : []),
+                          ]
+                            .filter(([, v]) => n.fuente === "ejemplo" || (v as number) > 0)
+                            .map(([k, v]) => (
+                              <div key={k} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
+                                <dt className="text-ink-2">{k}</dt>
+                                <dd className="tabular font-semibold">{pesos(v as number)}</dd>
+                              </div>
+                            ))}
+                        </dl>
+                      </>
+                    ) : (
+                      <Vacio>
+                        {n.fuente === "real" && !p
+                          ? "Se calcula cuando el cliente apruebe la cotización y anotes los costos."
+                          : n.fuente === "real"
+                            ? `El cliente aprobó ${pesos(p!)}. Anota los costos para ver tu ganancia.`
+                            : "Todavía sin costo: falta elegir fábrica y cotizar."}
+                      </Vacio>
+                    )}
+                  </Tarjeta>
+                </Reveal>
 
-            <Reveal delay={0.08}>
-              <Tarjeta
-                titulo="Cobros al cliente"
-                accion={
-                  p ? (
-                    <span className="text-[12.5px] font-medium text-ink-2">
-                      {pesos(cobrado)} de {pesos(p)}
-                    </span>
-                  ) : undefined
-                }
-              >
-                {o.cobros.length ? (
-                  <Lista>
-                    {o.cobros.map((x) => {
-                      const d = diasDesdeHoy(x.fecha);
-                      const tono = x.estado === "cobrado" ? "progress" : d < 0 ? "action" : d === 0 ? "pending" : "muted";
-                      return (
-                        <Fila
-                          key={x.concepto}
-                          tono={tono}
-                          titulo={x.concepto}
-                          sub={
-                            x.estado === "cobrado"
-                              ? `Cobrado ${fechaCorta(x.fecha)}`
-                              : d < 0
-                                ? `Vencido hace ${-d} días`
-                                : d === 0
-                                  ? "Vence hoy"
-                                  : `Vence ${fechaCorta(x.fecha)}`
-                          }
-                          derecha={<span className="tabular text-[14.5px] font-semibold">{pesos(x.monto)}</span>}
-                        />
-                      );
-                    })}
-                  </Lista>
-                ) : (
-                  <Vacio>Se cobra cuando el cliente apruebe la cotización.</Vacio>
-                )}
-              </Tarjeta>
-            </Reveal>
+                <Reveal delay={0.08}>
+                  <Tarjeta
+                    titulo="Cobros al cliente"
+                    accion={
+                      p ? (
+                        <span className="text-[12.5px] font-medium text-ink-2">
+                          {pesos(cobrado)} de {pesos(p)}
+                        </span>
+                      ) : undefined
+                    }
+                  >
+                    {o.cobros.length ? (
+                      <Lista>
+                        {o.cobros.map((x, k) => {
+                          const d = diasDesdeHoy(x.fecha);
+                          const tono = x.estado === "cobrado" ? "progress" : d < 0 ? "action" : d === 0 ? "pending" : "muted";
+                          return (
+                            <Fila
+                              key={`${x.concepto}-${k}`}
+                              tono={tono}
+                              titulo={x.concepto}
+                              sub={
+                                x.estado === "cobrado"
+                                  ? `Cobrado ${fechaCorta(x.fecha)}`
+                                  : d < 0
+                                    ? `Vencido hace ${-d} días`
+                                    : d === 0
+                                      ? (x.cuando ?? "Vence hoy")
+                                      : (x.cuando ?? `Vence ${fechaCorta(x.fecha)}`)
+                              }
+                              derecha={<span className="tabular text-[14.5px] font-semibold">{pesos(x.monto)}</span>}
+                            />
+                          );
+                        })}
+                      </Lista>
+                    ) : (
+                      <Vacio>Se cobra cuando el cliente apruebe la cotización.</Vacio>
+                    )}
+                  </Tarjeta>
+                </Reveal>
 
-            <Reveal delay={0.1}>
-              <Tarjeta titulo="Pagos a la fábrica" accion={prov ? <span className="text-[12.5px] font-medium text-ink-2">{prov.ciudad}</span> : undefined}>
-                {o.pagosFabrica.length ? (
-                  <Lista>
-                    {o.pagosFabrica.map((x) => (
-                      <Fila
-                        key={x.concepto}
-                        tono={x.estado === "pagado" ? "progress" : "review"}
-                        titulo={x.concepto}
-                        sub={x.estado === "pagado" ? `Pagado ${fechaCorta(x.fecha)}` : `Toca ${cuando(x.fecha)}`}
-                        derecha={<span className="tabular text-[14.5px] font-semibold">{pesos(x.monto)}</span>}
-                      />
-                    ))}
-                  </Lista>
-                ) : (
-                  <Vacio>
-                    {prov
-                      ? "Se ordena a la fábrica cuando llegue el anticipo."
-                      : o.comparando
-                        ? `Compras compara ${o.comparando} fábricas.`
-                        : "Primero hay que definir qué se busca."}
-                  </Vacio>
-                )}
-              </Tarjeta>
-            </Reveal>
+                <Reveal delay={0.1}>
+                  <Tarjeta titulo="Pagos a la fábrica" accion={prov ? <span className="text-[12.5px] font-medium text-ink-2">{prov.ciudad}</span> : undefined}>
+                    {o.pagosFabrica.length ? (
+                      <Lista>
+                        {o.pagosFabrica.map((x, k) => (
+                          <Fila
+                            key={`${x.concepto}-${k}`}
+                            tono={x.estado === "pagado" ? "progress" : "review"}
+                            titulo={x.concepto}
+                            sub={x.estado === "pagado" ? `Pagado ${fechaCorta(x.fecha)}` : (x.cuando ?? `Toca ${cuando(x.fecha)}`)}
+                            derecha={<span className="tabular text-[14.5px] font-semibold">{pesos(x.monto)}</span>}
+                          />
+                        ))}
+                      </Lista>
+                    ) : (
+                      <Vacio>
+                        {prov
+                          ? "Se ordena a la fábrica cuando llegue el anticipo."
+                          : o.comparando
+                            ? `Compras compara ${o.comparando} fábricas.`
+                            : "Primero hay que definir qué se busca."}
+                      </Vacio>
+                    )}
+                  </Tarjeta>
+                </Reveal>
+              </>
+            )}
           </div>
 
           {(o.calidad || o.envio || o.almacen) && (
@@ -252,12 +314,24 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
                 {o.calidad && (
                   <Tarjeta titulo="Calidad">
                     <div className="px-1">
-                      <Pill tono={o.calidad.estado === "programada" ? "pending" : o.calidad.estado === "aprobada" ? "progress" : "review"}>
+                      <Pill
+                        tono={
+                          o.calidad.estado === "programada"
+                            ? "pending"
+                            : o.calidad.estado === "aprobada"
+                              ? "progress"
+                              : o.calidad.estado === "rechazada"
+                                ? "action"
+                                : "review"
+                        }
+                      >
                         {o.calidad.estado === "programada"
                           ? `Programada ${cuando(o.calidad.fecha)}`
                           : o.calidad.estado === "aprobada"
                             ? "Aprobada"
-                            : "Aprobada con notas"}
+                            : o.calidad.estado === "rechazada"
+                              ? "Rechazada"
+                              : "Aprobada con notas"}
                       </Pill>
                       <p className="mt-2.5 text-[13.5px] leading-snug">{o.calidad.nota}</p>
                       <p className="mt-1 text-[12px] text-ink-2">{o.calidad.quien}</p>
@@ -292,7 +366,8 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
                       )}
                       {o.entrega && (
                         <p>
-                          Entregada {fechaCorta(o.entrega.fecha)} en {c.ciudad}
+                          {o.etapa === "entregada" ? "Entregada" : "Entrega agendada"} {fechaCorta(o.entrega.fecha)}
+                          {c.ciudad ? ` en ${c.ciudad}` : ""}
                           {o.entrega.recibio ? `. Recibió ${o.entrega.recibio}.` : "."}
                         </p>
                       )}
@@ -321,7 +396,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
           <Reveal delay={0.08} className="lg:col-span-5">
             <Tarjeta titulo="Datos">
               <dl className="grid grid-cols-2 gap-4 px-1">
-                <Dato k="Cliente" v={`${c.nombre} (${c.contacto})`} />
+                <Dato k="Cliente" v={c.contacto ? `${c.nombre} (${c.contacto})` : c.nombre} />
                 <Dato k="Asesor" v={o.asesor} />
                 <Dato k="Fábrica" v={prov ? `${prov.nombre}, ${prov.ciudad}` : "Por elegir"} />
                 <Dato k="Entrega en" v={o.destino} />
@@ -329,7 +404,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
             </Tarjeta>
           </Reveal>
         </div>
-        <NotaEjemplo />
+        <NotaFuente n={n} />
       </Cuerpo>
     </>
   );

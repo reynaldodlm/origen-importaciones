@@ -2,28 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cuerpo } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { Barra, Dato, Encabezado, Fila, Lista, NotaEjemplo, Tarjeta, VerTodo } from "@/components/negocio/piezas";
-import {
-  aprobada,
-  cliente,
-  cobrosPendientes,
-  costoTotal,
-  cuando,
-  margen,
-  operaciones,
-  pagosFabricaPendientes,
-  pct,
-  pesos,
-  pesosCorto,
-  precio,
-  proveedor,
-  resumen,
-} from "@/lib/negocio-ejemplo";
+import { Barra, Dato, Encabezado, Fila, Lista, NotaFuente, Tarjeta, VerTodo } from "@/components/negocio/piezas";
+import { aprobada, cobrosPendientes, costoTotal, cuando, margen, pagosFabricaPendientes, pct, pesos, pesosCorto, precio, resumen } from "@/lib/negocio-ejemplo";
+import { negocio } from "@/lib/negocio-real";
 
 export const metadata: Metadata = { title: "Cobros y ganancia" };
 
-export default function Dinero() {
-  const ops = operaciones();
+export default async function Dinero() {
+  const n = await negocio();
+  const ops = n.ops;
   const r = resumen(ops);
   const cobros = cobrosPendientes(ops).sort((a, b) => a.dias - b.dias);
   const pagos = pagosFabricaPendientes(ops).sort((a, b) => a.dias - b.dias);
@@ -32,7 +19,7 @@ export default function Dinero() {
 
   return (
     <>
-      <Encabezado label="Dinero" titulo={`Te deben ${pesosCorto(r.teDeben)} hoy`} acento={`${pesosCorto(r.vencido)} ya vencido`} ejemplo />
+      <Encabezado label="Dinero" titulo={`Te deben ${pesosCorto(r.teDeben)} hoy`} acento={`${pesosCorto(r.vencido)} ya vencido`} negocio={n} />
       <Cuerpo>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12">
           <Reveal className="lg:col-span-12">
@@ -54,8 +41,8 @@ export default function Dinero() {
                     key={c.op.codigo + c.concepto}
                     href={`/admin/operaciones/${c.op.codigo}`}
                     tono={c.dias < 0 ? "action" : c.dias === 0 ? "pending" : "muted"}
-                    titulo={`${cliente(c.op.clienteId).nombre} · ${c.concepto}`}
-                    sub={`${c.op.codigo} · ${c.op.producto} · ${c.dias < 0 ? `vencido hace ${-c.dias} días` : c.dias === 0 ? "vence hoy" : `vence ${cuando(c.fecha)}`}`}
+                    titulo={`${n.cliente(c.op.clienteId).nombre} · ${c.concepto}`}
+                    sub={`${c.op.codigo} · ${c.op.producto} · ${c.cuando ? c.cuando.toLowerCase() : c.dias < 0 ? `vencido hace ${-c.dias} días` : c.dias === 0 ? "vence hoy" : `vence ${cuando(c.fecha)}`}`}
                     derecha={<span className="tabular text-[14.5px] font-semibold">{pesos(c.monto)}</span>}
                   />
                 ))}
@@ -74,8 +61,8 @@ export default function Dinero() {
                     key={p.op.codigo + p.concepto}
                     href={`/admin/operaciones/${p.op.codigo}`}
                     tono="review"
-                    titulo={`${proveedor(p.op.proveedorId)?.nombre} · ${p.concepto}`}
-                    sub={`${p.op.codigo} · ${p.op.producto} · toca ${cuando(p.fecha)}`}
+                    titulo={`${n.proveedor(p.op.proveedorId)?.nombre} · ${p.concepto}`}
+                    sub={`${p.op.codigo} · ${p.op.producto} · ${p.cuando ? p.cuando.toLowerCase() : `toca ${cuando(p.fecha)}`}`}
                     derecha={<span className="tabular text-[14.5px] font-semibold">{pesos(p.monto)}</span>}
                   />
                 ))}
@@ -117,7 +104,7 @@ export default function Dinero() {
                             {o.producto}
                           </Link>
                           <span className="block text-[12px] text-ink-2">
-                            {o.codigo} · {cliente(o.clienteId).nombre}
+                            {o.codigo} · {n.cliente(o.clienteId).nombre}
                           </span>
                         </td>
                         <td className="tabular py-2.5 text-right">{pesos(precio(o)!)}</td>
@@ -135,12 +122,12 @@ export default function Dinero() {
                 </table>
               </div>
               <p className="mt-3 px-2 text-[12px] leading-snug text-ink-2">
-                Los márgenes son de ejemplo, no una recomendación. El cliente nunca ve costo ni ganancia.
+                {n.fuente === "ejemplo" ? "Los márgenes son de ejemplo, no una recomendación. " : ""}El cliente nunca ve costo ni ganancia.
               </p>
             </Tarjeta>
           </Reveal>
         </div>
-        <NotaEjemplo />
+        <NotaFuente n={n} />
       </Cuerpo>
     </>
   );

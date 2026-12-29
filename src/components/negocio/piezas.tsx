@@ -4,6 +4,8 @@ import { Reveal } from "@/components/reveal";
 import { Mundo } from "@/components/origen/mundo";
 import { cx } from "@/components/ui";
 import { etapaLabel, type EtapaId } from "@/lib/negocio-ejemplo";
+import type { Negocio } from "@/lib/negocio";
+import { elegirFuente } from "@/app/admin/operacion-actions";
 
 /** Banda de arriba del sistema del equipo: más baja que la de la app para que lo importante quede a la vista en el celular. */
 export function Encabezado({
@@ -11,12 +13,15 @@ export function Encabezado({
   titulo,
   acento,
   ejemplo,
+  negocio,
   children,
 }: {
   label?: ReactNode;
   titulo: ReactNode;
   acento?: ReactNode;
   ejemplo?: boolean;
+  /** Muestra de qué negocio es la pantalla y deja cambiar entre el real y el de ejemplo. */
+  negocio?: Pick<Negocio, "fuente" | "prueba" | "faltaBase">;
   children?: ReactNode;
 }) {
   return (
@@ -29,8 +34,13 @@ export function Encabezado({
         <Reveal>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {label && <p className="text-[13px] font-medium text-ink-2">{label}</p>}
-            {ejemplo && <Ejemplo />}
+            {negocio ? <Fuente n={negocio} /> : ejemplo && <Ejemplo />}
           </div>
+          {negocio?.fuente === "real" && negocio.faltaBase && (
+            <p className="mt-3 max-w-[46ch] rounded-[14px] bg-white/85 px-3 py-2 text-[13px] leading-snug text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]">
+              Tu negocio todavía no tiene dónde guardarse: falta aplicar el cambio en la base. Mientras, puedes ver el ejemplo.
+            </p>
+          )}
           <h1 className="cond mt-2 max-w-[18ch] text-[clamp(30px,7.6vw,56px)] leading-[1.02] break-words">
             {titulo}
             {acento && (
@@ -44,6 +54,54 @@ export function Encabezado({
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/** Tu negocio o el de ejemplo: nunca se ven juntos ni se suman. */
+export function Fuente({ n }: { n: Pick<Negocio, "fuente" | "prueba"> }) {
+  const op = (f: "real" | "ejemplo", label: ReactNode) => (
+    <form action={elegirFuente.bind(null, f)}>
+      <button
+        type="submit"
+        aria-pressed={n.fuente === f}
+        className={cx(
+          "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition",
+          n.fuente === f ? "bg-ink text-white" : "text-ink-2 hover:text-ink",
+        )}
+      >
+        {label}
+      </button>
+    </form>
+  );
+  return (
+    <span className="inline-flex items-center gap-0.5 rounded-full bg-white/85 p-0.5 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-sm">
+      {op(
+        "real",
+        <>
+          <span className={cx("size-1.5 rounded-full", n.prueba ? "bg-pending" : "bg-progress")} />
+          {n.prueba ? "Tu negocio · prueba" : "Tu negocio"}
+        </>,
+      )}
+      {op(
+        "ejemplo",
+        <>
+          <span className="size-1.5 rounded-full bg-review" />
+          Ejemplo
+        </>,
+      )}
+    </span>
+  );
+}
+
+/** Aviso al pie: qué es lo que se ve y si se guarda. */
+export function NotaFuente({ n, children }: { n: Pick<Negocio, "fuente" | "prueba">; children?: ReactNode }) {
+  if (n.fuente === "ejemplo") return <NotaEjemplo>{children}</NotaEjemplo>;
+  return (
+    <p className="mx-auto mt-8 max-w-[640px] px-4 text-center text-[12.5px] leading-relaxed text-ink-2">
+      {n.prueba
+        ? "Estás con una cuenta de prueba: lo que guardas aquí queda en operaciones de prueba y nunca se mezcla ni se suma con el negocio real."
+        : "Tu negocio: lo que ves sale de lo guardado. El cliente nunca ve costos, ganancia, fábricas ni pagos a fábrica."}
+    </p>
   );
 }
 

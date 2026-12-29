@@ -7,20 +7,9 @@ import type { ReactNode } from "react";
 import { Logo, cx } from "@/components/ui";
 import { signOut } from "@/app/entrar/actions";
 import { SPACES } from "@/lib/admin-nav";
+import { rolTexto } from "@/lib/roles";
 
-const ROLE_LABEL: Record<string, string> = {
-  direccion: "Dirección",
-  finanzas: "Finanzas",
-  especialista: "Especialista",
-  soporte: "Soporte",
-  admin_tecnico: "Administración técnica",
-  asesor: "Asesor comercial",
-  sourcing: "Búsqueda de proveedores",
-  compras: "Compras",
-  logistica: "Logística",
-  almacen: "Almacén",
-};
-const roleText = (roles: string[]) => roles.map((r) => ROLE_LABEL[r] ?? r.replaceAll("_", " ")).join(", ");
+const roleText = (roles: string[]) => roles.map(rolTexto).join(", ");
 
 /** Todo el negocio en un solo menú. Lo marcado como ejemplo usa el negocio de src/lib/negocio-ejemplo.ts. */
 
