@@ -6,15 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { Button, cx } from "@/components/ui";
 import { ENTRY_ICON, Flag, Icon } from "@/components/icons";
-import {
-  ENTRY_KINDS,
-  FIELDS,
-  TEXTILE_TYPES,
-  clarity,
-  type Brief,
-  type EntryKind,
-  type FieldKey,
-} from "@/lib/brief";
+import { ENTRY_KINDS, FIELDS, TEXTILE_TYPES, clarity, type Brief, type EntryKind, type FieldKey } from "@/lib/brief";
 import { decimal, limpiarBrief, tituloDe } from "@/lib/limpiar";
 import { createDraft, saveDraft, submitDraft } from "../actions";
 import { Cuerpo, PageHeader } from "@/components/page-header";
@@ -206,17 +198,19 @@ export function Wizard({
       <PageHeader
         compact
         mundo="franja"
-        label={`Cotizar · ${kind.title}`}
-        title={STEPS[step]}
-        accent={`Paso ${step + 1} de ${STEPS.length}`}
-        right={
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5">
-            <KindIcon size={16} />
-            <SaveBadge state={save} />
+        label={
+          <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <span className="inline-flex items-center gap-1.5">
+              <KindIcon size={15} /> Cotizar · Paso {step + 1} de {STEPS.length}
+            </span>
+            <span className="inline-flex items-center rounded-full bg-white px-3 py-1">
+              <SaveBadge state={save} />
+            </span>
           </span>
         }
+        title={kind.title}
       >
-        <div className="mt-6 grid max-w-[640px] grid-cols-4 gap-1.5">
+        <div className="mt-5 grid max-w-[640px] grid-cols-4 gap-1.5">
           {STEPS.map((st, i) => (
             <button key={st} onClick={() => go(i)} className="text-left" aria-current={i === step ? "step" : undefined}>
               <span className="relative block h-[3px] overflow-hidden rounded-full bg-ink/12">
@@ -234,227 +228,303 @@ export function Wizard({
       </PageHeader>
 
       <Cuerpo>
-      <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
-        <div className="card min-w-0 p-5 sm:p-8">
-          <AnimatePresence mode="wait" custom={dir} initial={false}>
-            <motion.div
-              key={step}
-              custom={dir}
-              initial={{ opacity: 0, x: dir * 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: dir * -24 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {step === 0 && (
-                <section className="grid gap-6">
-                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">¿Qué quieres traer?</h2>
-                  {dePortada && step === 0 && (
-                    <p className="flex items-start gap-3 rounded-2xl bg-[#F3F1E4] px-4 py-3 text-[15px] leading-snug text-ink">
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-action" aria-hidden />
-                      <span>
-                        Ya pusimos lo que contestaste en la portada
-                        {origin !== "sin_definir" ? `, desde ${origin === "CN" ? "China" : "Turquía"}` : ""}
-                        {brief.destino ? ` hasta ${brief.destino}` : ""}. Cámbialo si quieres y sigue.
-                      </span>
-                    </p>
-                  )}
-                  <label className="block">
-                    <span className="sr-only">Producto</span>
-                    <textarea
-                      autoFocus
-                      rows={4}
-                      value={brief.producto ?? ""}
-                      onChange={(e) => set("producto", e.target.value)}
-                      placeholder="Ej. Termos de acero inoxidable de 500 ml con tapa de bambú, para vender en mi tienda."
-                      className="w-full resize-none rounded-[1.25rem] bg-surface p-5 text-[17px] leading-relaxed shadow-[inset_0_0_0_1px_var(--color-line)] outline-none transition placeholder:text-ink-2/60 field"
-                    />
-                    <span className="mt-2 block text-[13px] text-ink-2">Con tus palabras. Entre más detalle, mejor, pero no es obligatorio.</span>
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() => setTextile((t) => !t)}
-                    className={cx(
-                      "flex items-center gap-4 rounded-[1.25rem] p-4 text-left transition",
-                      textile ? "bg-navy text-white" : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]",
+        <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
+          <div className="card min-w-0 p-5 sm:p-8">
+            <AnimatePresence mode="wait" custom={dir} initial={false}>
+              <motion.div
+                key={step}
+                custom={dir}
+                initial={{ opacity: 0, x: dir * 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: dir * -24 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {step === 0 && (
+                  <section className="grid gap-6">
+                    <h2 className="cond text-[34px] leading-[1.02] sm:text-[52px]">¿Qué quieres traer?</h2>
+                    {dePortada && step === 0 && (
+                      <p className="flex items-start gap-3 rounded-2xl bg-[#F3F1E4] px-4 py-3 text-[15px] leading-snug text-ink">
+                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-action" aria-hidden />
+                        <span>
+                          Ya pusimos lo que contestaste en la portada
+                          {origin !== "sin_definir" ? `, desde ${origin === "CN" ? "China" : "Turquía"}` : ""}
+                          {brief.destino ? ` hasta ${brief.destino}` : ""}. Cámbialo si quieres y sigue.
+                        </span>
+                      </p>
                     )}
-                    aria-pressed={textile}
-                  >
-                    <span className={cx("grid size-11 shrink-0 place-items-center rounded-2xl transition", textile ? "bg-white/10" : "bg-canvas shadow-[0_0_0_1px_var(--color-line)]")}><Icon.Bale size={22} /></span>
-                    <span className="flex-1">
-                      <span className="block text-[15px] font-semibold">Es ropa por kilogramo</span>
-                      <span className={cx("block text-[13px]", textile ? "text-white/60" : "text-ink-2")}>
-                        Pacas o lotes que se compran por peso.
-                      </span>
-                    </span>
-                    <span className={cx("relative h-7 w-12 rounded-full transition", textile ? "bg-progress" : "bg-line")}>
-                      <motion.span layout className={cx("absolute top-1 size-5 rounded-full bg-white shadow", textile ? "right-1" : "left-1")} />
-                    </span>
-                  </button>
-
-                  <TextField
-                    k="referencia"
-                    value={brief.referencia}
-                    onChange={(v) => set("referencia", v)}
-                    unknown={unknown.includes("referencia")}
-                    onUnknown={() => toggleUnknown("referencia")}
-                    placeholder="Pega un enlace. Las fotos las subes en el expediente."
-                  />
-                </section>
-              )}
-
-              {step === 1 && (
-                <section className="grid gap-6">
-                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">Cuéntanos un poco más</h2>
-                  <ChipField
-                    k="uso"
-                    value={brief.uso}
-                    options={[
-                      { id: "reventa", label: "Para vender" },
-                      { id: "uso_propio", label: "Para mi negocio" },
-                      { id: "marca_propia", label: "Con mi marca" },
-                    ]}
-                    onChange={(v) => set("uso", v as Brief["uso"])}
-                    unknown={unknown.includes("uso")}
-                    onUnknown={() => toggleUnknown("uso")}
-                  />
-                  <TextField k="cantidad" value={brief.cantidad} onChange={(v) => set("cantidad", v)} unknown={unknown.includes("cantidad")} onUnknown={() => toggleUnknown("cantidad")} placeholder="Ej. 2,000 piezas, o un contenedor" />
-                  <TextField k="especificaciones" multiline value={brief.especificaciones} onChange={(v) => set("especificaciones", v)} unknown={unknown.includes("especificaciones")} onUnknown={() => toggleUnknown("especificaciones")} placeholder="Material, medidas, colores, empaque…" />
-                  <TextField k="normas" value={brief.normas} onChange={(v) => set("normas", v)} unknown={unknown.includes("normas")} onUnknown={() => toggleUnknown("normas")} placeholder="Si sabes de alguna norma o etiqueta que deba cumplir" />
-                  {textile && (
-                    <div className="grid gap-6 rounded-[1.5rem] bg-navy p-5 text-white sm:p-6">
-                      <p className="flex items-center gap-2 text-[13px] font-semibold text-white/60"><Icon.Bale size={16} /> Lote por kilo</p>
-                      <ChipField
-                        dark
-                        k="textil_tipo"
-                        value={brief.textil_tipo}
-                        options={TEXTILE_TYPES.map((t) => ({ id: t.id, label: t.label }))}
-                        onChange={(v) => set("textil_tipo", v as Brief["textil_tipo"])}
-                        unknown={unknown.includes("textil_tipo")}
-                        onUnknown={() => toggleUnknown("textil_tipo")}
+                    <label className="block">
+                      <span className="sr-only">Producto</span>
+                      <textarea
+                        autoFocus
+                        rows={4}
+                        value={brief.producto ?? ""}
+                        onChange={(e) => set("producto", e.target.value)}
+                        placeholder="Ej. Termos de acero inoxidable de 500 ml con tapa de bambú, para vender en mi tienda."
+                        className="w-full resize-none rounded-[1.25rem] bg-surface p-5 text-[17px] leading-relaxed shadow-[inset_0_0_0_1px_var(--color-line)] outline-none transition placeholder:text-ink-2/60 field"
                       />
-                      <TextField dark k="textil_kg" inputMode="decimal" value={brief.textil_kg} onChange={(v) => set("textil_kg", decimal(v, 7, 3))} unknown={unknown.includes("textil_kg")} onUnknown={() => toggleUnknown("textil_kg")} placeholder="Kilos por envío, ej. 1200" suffix="kg" />
-                      <TextField dark k="textil_calidad" value={brief.textil_calidad} onChange={(v) => set("textil_calidad", v)} unknown={unknown.includes("textil_calidad")} onUnknown={() => toggleUnknown("textil_calidad")} placeholder="Grado, temporada, mezcla de tallas…" />
-                    </div>
-                  )}
-                </section>
-              )}
+                      <span className="mt-2 block text-[13px] text-ink-2">Con tus palabras. Entre más detalle, mejor, pero no es obligatorio.</span>
+                    </label>
 
-              {step === 2 && (
-                <section className="grid gap-6">
-                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">Números y fechas</h2>
-                  <MoneyField
-                    value={brief.precio_objetivo}
-                    onChange={(v) => set("precio_objetivo", v)}
-                    unknown={unknown.includes("precio_objetivo")}
-                    onUnknown={() => toggleUnknown("precio_objetivo")}
-                    perKg={textile}
-                  />
-                  <TextField k="fecha_deseada" type="date" value={brief.fecha_deseada} onChange={(v) => set("fecha_deseada", v || undefined)} unknown={unknown.includes("fecha_deseada")} onUnknown={() => toggleUnknown("fecha_deseada")} />
-                  <TextField k="destino" value={brief.destino} onChange={(v) => set("destino", v)} unknown={unknown.includes("destino")} onUnknown={() => toggleUnknown("destino")} placeholder="Ej. Guadalajara, Jalisco" />
-                  <div>
-                    <p className="text-[14px] font-medium">¿De dónde prefieres traerlo?</p>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
-                      {([
-                        ["CN", "CN", "China"],
-                        ["TR", "TR", "Turquía"],
-                        ["sin_definir", "", "Que me recomienden"],
-                      ] as const).map(([v, f, l]) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() => setOrigin(v)}
-                          aria-pressed={origin === v}
-                          className={cx(
-                            "rounded-2xl p-3 text-center text-[13px] font-medium transition",
-                            origin === v ? "bg-action text-white shadow-[0_12px_24px_-12px_rgba(0,64,255,0.8)]" : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]",
-                          )}
-                        >
-                          <span className="mb-1.5 flex h-7 items-center justify-center">{f ? <Flag c={f} size={22} /> : <Icon.Pin size={22} />}</span>
-                          {l}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              )}
+                    <button
+                      type="button"
+                      onClick={() => setTextile((t) => !t)}
+                      className={cx(
+                        "flex items-center gap-4 rounded-[1.25rem] p-4 text-left transition",
+                        textile ? "bg-navy text-white" : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]",
+                      )}
+                      aria-pressed={textile}
+                    >
+                      <span
+                        className={cx(
+                          "grid size-11 shrink-0 place-items-center rounded-2xl transition",
+                          textile ? "bg-white/10" : "bg-canvas shadow-[0_0_0_1px_var(--color-line)]",
+                        )}
+                      >
+                        <Icon.Bale size={22} />
+                      </span>
+                      <span className="flex-1">
+                        <span className="block text-[15px] font-semibold">Es ropa por kilogramo</span>
+                        <span className={cx("block text-[13px]", textile ? "text-white/60" : "text-ink-2")}>Pacas o lotes que se compran por peso.</span>
+                      </span>
+                      <span className={cx("relative h-7 w-12 rounded-full transition", textile ? "bg-progress" : "bg-line")}>
+                        <motion.span layout className={cx("absolute top-1 size-5 rounded-full bg-white shadow", textile ? "right-1" : "left-1")} />
+                      </span>
+                    </button>
 
-              {step === 3 && (
-                <section className="grid gap-5">
-                  <h2 className="cond text-[40px] leading-[1] sm:text-[56px]">Así lo entendimos</h2>
-                  <div className="rounded-[22px] bg-mist/60 p-5 sm:p-6">
-                    <p className="text-[18px] font-semibold">{title || "Aún sin producto"}</p>
-                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-                      {c.answered.filter((k) => k !== "producto").map((k) => (
-                        <div key={k} className="rounded-xl bg-white px-3 py-2.5">
-                          <dt className="text-[12px] text-ink-2">{label(k)}</dt>
-                          <dd className="text-[14px] font-medium break-words">{display(brief, k)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                  {c.unknown.length > 0 && (
-                    <div className="rounded-[1.5rem] bg-review/20 p-5">
-                      <p className="text-[14px] font-semibold text-review-ink">Tu asesor lo resolverá contigo</p>
-                      <ul className="mt-2 flex flex-wrap gap-2">
-                        {c.unknown.map((k) => (
-                          <li key={k} className="rounded-full bg-white/70 px-3 py-1 text-[13px]">{label(k)}</li>
+                    <TextField
+                      k="referencia"
+                      value={brief.referencia}
+                      onChange={(v) => set("referencia", v)}
+                      unknown={unknown.includes("referencia")}
+                      onUnknown={() => toggleUnknown("referencia")}
+                      placeholder="https://…"
+                      hint="Un enlace de la tienda o de una foto. Las fotos las puedes subir después de mandarla."
+                    />
+                  </section>
+                )}
+
+                {step === 1 && (
+                  <section className="grid gap-6">
+                    <h2 className="cond text-[34px] leading-[1.02] sm:text-[52px]">Cuéntanos un poco más</h2>
+                    <ChipField
+                      k="uso"
+                      value={brief.uso}
+                      options={[
+                        { id: "reventa", label: "Para vender" },
+                        { id: "uso_propio", label: "Para mi negocio" },
+                        { id: "marca_propia", label: "Con mi marca" },
+                      ]}
+                      onChange={(v) => set("uso", v as Brief["uso"])}
+                      unknown={unknown.includes("uso")}
+                      onUnknown={() => toggleUnknown("uso")}
+                    />
+                    <TextField
+                      k="cantidad"
+                      value={brief.cantidad}
+                      onChange={(v) => set("cantidad", v)}
+                      unknown={unknown.includes("cantidad")}
+                      onUnknown={() => toggleUnknown("cantidad")}
+                      placeholder="Ej. 2,000 piezas, o un contenedor"
+                    />
+                    <TextField
+                      k="especificaciones"
+                      multiline
+                      value={brief.especificaciones}
+                      onChange={(v) => set("especificaciones", v)}
+                      unknown={unknown.includes("especificaciones")}
+                      onUnknown={() => toggleUnknown("especificaciones")}
+                      placeholder="Material, medidas, colores, empaque…"
+                    />
+                    <TextField
+                      k="normas"
+                      value={brief.normas}
+                      onChange={(v) => set("normas", v)}
+                      unknown={unknown.includes("normas")}
+                      onUnknown={() => toggleUnknown("normas")}
+                      placeholder="Ej. NOM de etiquetado"
+                      hint="Solo si sabes de alguna norma o etiqueta que deba cumplir."
+                    />
+                    {textile && (
+                      <div className="grid gap-6 rounded-[1.5rem] bg-navy p-5 text-white sm:p-6">
+                        <p className="flex items-center gap-2 text-[13px] font-semibold text-white/60">
+                          <Icon.Bale size={16} /> Lote por kilo
+                        </p>
+                        <ChipField
+                          dark
+                          k="textil_tipo"
+                          value={brief.textil_tipo}
+                          options={TEXTILE_TYPES.map((t) => ({ id: t.id, label: t.label }))}
+                          onChange={(v) => set("textil_tipo", v as Brief["textil_tipo"])}
+                          unknown={unknown.includes("textil_tipo")}
+                          onUnknown={() => toggleUnknown("textil_tipo")}
+                        />
+                        <TextField
+                          dark
+                          k="textil_kg"
+                          inputMode="decimal"
+                          value={brief.textil_kg}
+                          onChange={(v) => set("textil_kg", decimal(v, 7, 3))}
+                          unknown={unknown.includes("textil_kg")}
+                          onUnknown={() => toggleUnknown("textil_kg")}
+                          placeholder="Kilos por envío, ej. 1200"
+                          suffix="kg"
+                        />
+                        <TextField
+                          dark
+                          k="textil_calidad"
+                          value={brief.textil_calidad}
+                          onChange={(v) => set("textil_calidad", v)}
+                          unknown={unknown.includes("textil_calidad")}
+                          onUnknown={() => toggleUnknown("textil_calidad")}
+                          placeholder="Grado, temporada, mezcla de tallas…"
+                        />
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {step === 2 && (
+                  <section className="grid gap-6">
+                    <h2 className="cond text-[34px] leading-[1.02] sm:text-[52px]">Números y fechas</h2>
+                    <MoneyField
+                      value={brief.precio_objetivo}
+                      onChange={(v) => set("precio_objetivo", v)}
+                      unknown={unknown.includes("precio_objetivo")}
+                      onUnknown={() => toggleUnknown("precio_objetivo")}
+                      perKg={textile}
+                    />
+                    <TextField
+                      k="fecha_deseada"
+                      type="date"
+                      value={brief.fecha_deseada}
+                      onChange={(v) => set("fecha_deseada", v || undefined)}
+                      unknown={unknown.includes("fecha_deseada")}
+                      onUnknown={() => toggleUnknown("fecha_deseada")}
+                    />
+                    <TextField
+                      k="destino"
+                      value={brief.destino}
+                      onChange={(v) => set("destino", v)}
+                      unknown={unknown.includes("destino")}
+                      onUnknown={() => toggleUnknown("destino")}
+                      placeholder="Ej. Guadalajara, Jalisco"
+                    />
+                    <div>
+                      <p className="text-[14px] font-medium">¿De dónde prefieres traerlo?</p>
+                      <div className="mt-2 grid grid-cols-3 gap-2">
+                        {(
+                          [
+                            ["CN", "CN", "China"],
+                            ["TR", "TR", "Turquía"],
+                            ["sin_definir", "", "Que me recomienden"],
+                          ] as const
+                        ).map(([v, f, l]) => (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() => setOrigin(v)}
+                            aria-pressed={origin === v}
+                            className={cx(
+                              "rounded-2xl p-3 text-center text-[13px] font-medium transition",
+                              origin === v ? "bg-ink text-white shadow-[0_0_0_2px_var(--color-ink)]" : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]",
+                            )}
+                          >
+                            <span className="mb-1.5 flex h-7 items-center justify-center">{f ? <Flag c={f} size={22} /> : <Icon.Pin size={22} />}</span>
+                            {l}
+                          </button>
                         ))}
-                      </ul>
+                      </div>
                     </div>
-                  )}
-                  {c.missing.length > 0 && (
-                    <p className="text-[13px] text-ink-2">
-                      Sin contestar: {c.missing.map(label).join(", ")}. Puedes enviarla así; tu asesor te preguntará si hace falta.
-                    </p>
-                  )}
-                </section>
-              )}
-            </motion.div>
-          </AnimatePresence>
+                  </section>
+                )}
 
-          {error && (
-            <p role="alert" className="mt-6 rounded-xl bg-pending/12 px-4 py-3 text-[14px] text-pending-ink">
-              {error}
-            </p>
-          )}
+                {step === 3 && (
+                  <section className="grid gap-5">
+                    <h2 className="cond text-[34px] leading-[1.02] sm:text-[52px]">Así lo entendimos</h2>
+                    <div className="rounded-[22px] bg-mist/60 p-5 sm:p-6">
+                      <p className="text-[18px] font-semibold">{title || "Aún sin producto"}</p>
+                      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {c.answered
+                          .filter((k) => k !== "producto")
+                          .map((k) => (
+                            <div key={k} className="rounded-xl bg-white px-3 py-2.5">
+                              <dt className="text-[12px] text-ink-2">{label(k)}</dt>
+                              <dd className="text-[14px] font-medium break-words">{display(brief, k)}</dd>
+                            </div>
+                          ))}
+                        <div className="rounded-xl bg-white px-3 py-2.5">
+                          <dt className="text-[12px] text-ink-2">Desde dónde</dt>
+                          <dd className="flex items-center gap-2 text-[14px] font-medium">
+                            {origin === "CN" || origin === "TR" ? <Flag c={origin} size={16} /> : null}
+                            {origin === "CN" ? "China" : origin === "TR" ? "Turquía" : "Que me recomienden"}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                    {c.unknown.length > 0 && (
+                      <div className="rounded-[1.5rem] bg-review/20 p-5">
+                        <p className="text-[14px] font-semibold text-review-ink">Tu asesor lo resolverá contigo</p>
+                        <ul className="mt-2 flex flex-wrap gap-2">
+                          {c.unknown.map((k) => (
+                            <li key={k} className="rounded-full bg-white/70 px-3 py-1 text-[13px]">
+                              {label(k)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {c.missing.length > 0 && (
+                      <p className="text-[13px] text-ink-2">
+                        Sin contestar: {c.missing.map(label).join(", ")}. Puedes enviarla así; tu asesor te preguntará si hace falta.
+                      </p>
+                    )}
+                  </section>
+                )}
+              </motion.div>
+            </AnimatePresence>
 
-          <div className="sticky bottom-3 z-20 -mx-3 mt-8 flex items-center justify-between gap-3 rounded-[22px] bg-white/85 p-3 shadow-[0_0_0_1px_rgba(16,17,20,0.06),0_18px_40px_-24px_rgba(3,13,28,0.45)] backdrop-blur-xl lg:bottom-6">
-            <Button variant="soft" onClick={() => (step === 0 ? setEntry(null) : go(step - 1))} disabled={submitting}>
-              ← Atrás
-            </Button>
-            {step < STEPS.length - 1 ? (
-              <Button onClick={() => go(step + 1)} disabled={step === 0 && !c.canSubmit}>
-                Seguir →
-              </Button>
-            ) : (
-              <Button onClick={submit} disabled={!c.canSubmit || !id || submitting || save === "saving"}>
-                {submitting ? "Enviando…" : "Enviar a mi asesor"}
-              </Button>
+            {error && (
+              <p role="alert" className="mt-6 rounded-xl bg-pending/12 px-4 py-3 text-[14px] text-pending-ink">
+                {error}
+              </p>
             )}
-          </div>
-        </div>
 
-        <aside className="hidden lg:block">
-          <div className="card sticky top-24 p-6">
-            <ClarityRing percent={c.percent} />
-            <p className="mt-4 text-[13px] leading-relaxed text-ink-2">
-              Claridad del encargo. Sube con cada dato que conoces. “No lo sé” no resta: se vuelve pregunta para tu asesor.
-            </p>
-            <ul className="mt-4 grid gap-1.5 text-[13px]">
-              {FIELDS.filter((f) => textile || !f.textileOnly).map((f) => {
-                const st = c.answered.includes(f.key) ? "ok" : c.unknown.includes(f.key) ? "q" : "none";
-                return (
-                  <li key={f.key} className="flex items-center gap-2">
-                    <span className={cx("size-2 rounded-full", st === "ok" ? "bg-progress" : st === "q" ? "bg-review" : "bg-line")} />
-                    <span className={st === "none" ? "text-ink-2" : ""}>{f.label}</span>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="sticky bottom-3 z-20 -mx-3 mt-8 flex items-center justify-between gap-3 rounded-[22px] bg-white/85 p-3 shadow-[0_0_0_1px_rgba(16,17,20,0.06),0_18px_40px_-24px_rgba(3,13,28,0.45)] backdrop-blur-xl lg:bottom-6">
+              <Button variant="soft" onClick={() => (step === 0 ? setEntry(null) : go(step - 1))} disabled={submitting}>
+                ← Atrás
+              </Button>
+              {step < STEPS.length - 1 ? (
+                <Button onClick={() => go(step + 1)} disabled={step === 0 && !c.canSubmit}>
+                  Seguir →
+                </Button>
+              ) : (
+                <Button onClick={submit} disabled={!c.canSubmit || !id || submitting || save === "saving"}>
+                  {submitting ? "Enviando…" : "Enviar a mi asesor"}
+                </Button>
+              )}
+            </div>
           </div>
-        </aside>
-      </div>
+
+          <aside className="hidden lg:block">
+            <div className="card sticky top-24 p-6">
+              <ClarityRing percent={c.percent} />
+              <p className="mt-4 text-[13px] leading-relaxed text-ink-2">
+                Claridad del encargo. Sube con cada dato que conoces. “No lo sé” no resta: se vuelve pregunta para tu asesor.
+              </p>
+              <ul className="mt-4 grid gap-1.5 text-[13px]">
+                {FIELDS.filter((f) => textile || !f.textileOnly).map((f) => {
+                  const st = c.answered.includes(f.key) ? "ok" : c.unknown.includes(f.key) ? "q" : "none";
+                  return (
+                    <li key={f.key} className="flex items-center gap-2">
+                      <span className={cx("size-2 rounded-full", st === "ok" ? "bg-progress" : st === "q" ? "bg-review" : "bg-line")} />
+                      <span className={st === "none" ? "text-ink-2" : ""}>{f.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </aside>
+        </div>
       </Cuerpo>
     </>
   );
@@ -464,7 +534,8 @@ function display(b: Brief, k: FieldKey): string {
   const v = b[k];
   if (!v) return "";
   if (k === "precio_objetivo" && typeof v === "object") return `${v.monto} ${v.moneda}`;
-  if (k === "uso") return ({ reventa: "Para vender", uso_propio: "Para mi negocio", marca_propia: "Con mi marca" } as Record<string, string>)[v as string] ?? String(v);
+  if (k === "uso")
+    return ({ reventa: "Para vender", uso_propio: "Para mi negocio", marca_propia: "Con mi marca" } as Record<string, string>)[v as string] ?? String(v);
   if (k === "textil_tipo") return TEXTILE_TYPES.find((t) => t.id === v)?.label ?? String(v);
   if (k === "textil_kg") return `${v} kg`;
   return String(v);
@@ -479,7 +550,13 @@ function SaveBadge({ state }: { state: SaveState }) {
   }[state];
   return (
     <span className={cx("inline-flex items-center gap-1.5 text-[12px] font-medium", map.c)} aria-live="polite">
-      <span className={cx("size-1.5 rounded-full", state === "saved" ? "bg-progress" : state === "error" ? "bg-pending" : "bg-ink-2/40", state === "saving" && "animate-pulse")} />
+      <span
+        className={cx(
+          "size-1.5 rounded-full",
+          state === "saved" ? "bg-progress" : state === "error" ? "bg-pending" : "bg-ink-2/40",
+          state === "saving" && "animate-pulse",
+        )}
+      />
       {map.t}
     </span>
   );
@@ -496,7 +573,13 @@ function UnknownChip({ on, onClick, dark }: { on: boolean; onClick: () => void; 
         on ? "bg-review text-ink" : dark ? "bg-white/10 text-white/70 hover:text-white" : "bg-line-2 text-ink-2 hover:text-ink",
       )}
     >
-      {on ? <span className="inline-flex items-center gap-1"><Icon.Check size={12} /> No lo sé</span> : "No lo sé"}
+      {on ? (
+        <span className="inline-flex items-center gap-1">
+          <Icon.Check size={12} /> No lo sé
+        </span>
+      ) : (
+        "No lo sé"
+      )}
     </button>
   );
 }
@@ -520,10 +603,31 @@ const inputCls = (dark?: boolean) =>
   );
 
 function TextField({
-  k, value, onChange, unknown, onUnknown, placeholder, multiline, type = "text", dark, inputMode, suffix,
+  k,
+  value,
+  onChange,
+  unknown,
+  onUnknown,
+  placeholder,
+  multiline,
+  type = "text",
+  dark,
+  inputMode,
+  suffix,
+  hint,
 }: {
-  k: FieldKey; value?: string; onChange: (v: string) => void; unknown: boolean; onUnknown: () => void;
-  placeholder?: string; multiline?: boolean; type?: string; dark?: boolean; inputMode?: "decimal"; suffix?: string;
+  k: FieldKey;
+  value?: string;
+  onChange: (v: string) => void;
+  unknown: boolean;
+  onUnknown: () => void;
+  placeholder?: string;
+  multiline?: boolean;
+  type?: string;
+  dark?: boolean;
+  inputMode?: "decimal";
+  suffix?: string;
+  hint?: string;
 }) {
   return (
     <div>
@@ -533,22 +637,51 @@ function TextField({
           Lo vemos con tu asesor.
         </p>
       ) : multiline ? (
-        <textarea rows={3} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={cx(inputCls(dark), "resize-none py-3")} />
+        <textarea
+          rows={3}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={cx(inputCls(dark), "resize-none py-3")}
+        />
       ) : (
         <div className="relative">
-          <input type={type} inputMode={inputMode} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={cx(inputCls(dark), "h-12", suffix && "pr-12")} />
-          {suffix && <span className={cx("pointer-events-none absolute right-4 top-1/2 mt-1 -translate-y-1/2 text-[14px]", dark ? "text-white/50" : "text-ink-2")}>{suffix}</span>}
+          <input
+            type={type}
+            inputMode={inputMode}
+            value={value ?? ""}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className={cx(inputCls(dark), "h-12", suffix && "pr-12")}
+          />
+          {suffix && (
+            <span className={cx("pointer-events-none absolute right-4 top-1/2 mt-1 -translate-y-1/2 text-[14px]", dark ? "text-white/50" : "text-ink-2")}>
+              {suffix}
+            </span>
+          )}
         </div>
       )}
+      {hint && !unknown && <p className={cx("mt-2 text-[13px] leading-snug", dark ? "text-white/55" : "text-ink-2")}>{hint}</p>}
     </div>
   );
 }
 
 function ChipField({
-  k, value, options, onChange, unknown, onUnknown, dark,
+  k,
+  value,
+  options,
+  onChange,
+  unknown,
+  onUnknown,
+  dark,
 }: {
-  k: FieldKey; value?: string; options: { id: string; label: string }[]; onChange: (v: string) => void;
-  unknown: boolean; onUnknown: () => void; dark?: boolean;
+  k: FieldKey;
+  value?: string;
+  options: { id: string; label: string }[];
+  onChange: (v: string) => void;
+  unknown: boolean;
+  onUnknown: () => void;
+  dark?: boolean;
 }) {
   return (
     <div>
@@ -565,8 +698,12 @@ function ChipField({
               className={cx(
                 "h-10 rounded-full px-4 text-[14px] font-medium transition",
                 on
-                  ? dark ? "bg-white text-navy" : "bg-ink text-white"
-                  : dark ? "bg-white/10 text-white/80 hover:bg-white/15" : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-ink-2)]",
+                  ? dark
+                    ? "bg-white text-navy"
+                    : "bg-ink text-white"
+                  : dark
+                    ? "bg-white/10 text-white/80 hover:bg-white/15"
+                    : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-ink-2)]",
               )}
             >
               {o.label}
@@ -579,10 +716,17 @@ function ChipField({
 }
 
 function MoneyField({
-  value, onChange, unknown, onUnknown, perKg,
+  value,
+  onChange,
+  unknown,
+  onUnknown,
+  perKg,
 }: {
-  value?: { monto: string; moneda: "MXN" | "USD" }; onChange: (v: { monto: string; moneda: "MXN" | "USD" } | undefined) => void;
-  unknown: boolean; onUnknown: () => void; perKg: boolean;
+  value?: { monto: string; moneda: "MXN" | "USD" };
+  onChange: (v: { monto: string; moneda: "MXN" | "USD" } | undefined) => void;
+  unknown: boolean;
+  onUnknown: () => void;
+  perKg: boolean;
 }) {
   const moneda = value?.moneda ?? "MXN";
   return (
@@ -632,7 +776,13 @@ function ClarityRing({ percent }: { percent: number }) {
       <svg viewBox="0 0 100 100" className="size-24 -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-line)" strokeWidth="8" />
         <motion.circle
-          cx="50" cy="50" r={r} fill="none" stroke="url(#cg)" strokeWidth="8" strokeLinecap="round"
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="url(#cg)"
+          strokeWidth="8"
+          strokeLinecap="round"
           strokeDasharray={C}
           animate={{ strokeDashoffset: C - (C * percent) / 100 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}

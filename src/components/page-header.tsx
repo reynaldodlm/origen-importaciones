@@ -41,14 +41,14 @@ export function PageHeader({
         className={cx(
           "relative z-[1] mx-auto grid max-w-[1280px] gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
           mundo === "franja"
-            ? "pb-[148px] pt-6 sm:pt-8 lg:pb-[170px]"
+            ? "pb-[92px] pt-5 sm:pt-7 lg:pb-[130px]"
             : compact
               ? "pb-[220px] pt-6 sm:pt-8 lg:pb-[270px]"
               : "pb-[236px] pt-8 sm:pt-12 lg:pb-[290px]",
         )}
       >
         <Reveal className="min-w-0">
-          {label && <p className="text-[13px] font-medium text-ink-2">{label}</p>}
+          {label && <div className="text-[13px] font-medium text-ink-2">{label}</div>}
           <h1 className={cx("cond mt-2 break-words", compact ? "text-[clamp(32px,7vw,56px)]" : "text-[clamp(36px,8vw,72px)]")}>
             {title}
             {accent && (

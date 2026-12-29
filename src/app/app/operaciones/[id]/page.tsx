@@ -20,7 +20,7 @@ import { STAGE_COPY, shownStage } from "@/lib/brief";
 import { SeguimientoCliente, type TuTurno } from "./seguimiento";
 import type { TrackEvent } from "@/lib/seguimiento";
 
-export const metadata: Metadata = { title: "Expediente" };
+export const metadata: Metadata = { title: "Tu pedido" };
 
 function show(b: Brief, k: FieldKey) {
   const v = b[k];
@@ -187,12 +187,12 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
             <span className="grid size-6 place-items-center rounded-full bg-progress text-white">
               <Icon.Check size={13} />
             </span>
-            Alcance definido · versión {latest.version}
+            Lo que acordamos buscar{latest.version > 1 ? ` · versión ${latest.version}` : ""}
           </p>
           <p className="mt-4 whitespace-pre-line text-[17px] leading-relaxed">{latest.summary}</p>
           <p className="mt-5 flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
             <Flag c={latest.origin_country ?? ""} size={16} /> Búsqueda en {latest.origin_country === "CN" ? "China" : "Turquía"} · {fmtDate(latest.created_at)}
-            . Esta versión ya no cambia; si algo se ajusta, se crea una nueva.
+            . Si algo cambia, tu asesor lo actualiza aquí.
           </p>
         </section>
       )}
@@ -271,7 +271,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   const origen = r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "Por definir";
   return (
     <>
-      <PageHeader compact label={`Expediente ${r.code} · ${origen} → México`} title={r.title}>
+      <PageHeader compact label={`Pedido ${r.code} · ${origen} → México`} title={r.title}>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-white p-0.5">
             <StatusPill status={r.status} stage={shownStage(r.stage, quote?.status)} />
@@ -365,7 +365,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
                 count: (files ?? []).length,
                 content: <Uploader requestId={r.id} orgId={r.org_id} writable={writable} files={files ?? []} />,
               },
-              { id: "bitacora", label: "Bitácora", count: timeline.length, content: bitacora },
+              { id: "bitacora", label: "Historial", count: timeline.length, content: bitacora },
             ]}
           />
 
@@ -390,11 +390,6 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-ink-2">Enviada</dt>
                     <dd className="tabular font-medium">{r.submitted_at ? fmtDate(r.submitted_at) : "No aún"}</dd>
-                  </div>
-                  <div className="hairline" />
-                  <div className="flex items-center justify-between gap-3">
-                    <dt className="text-ink-2">Versión de alcance</dt>
-                    <dd className="tabular font-medium">{r.scope_version ? `v${r.scope_version}` : "Sin definir"}</dd>
                   </div>
                   {r.is_textile_kg && brief.textil_kg ? (
                     <>
