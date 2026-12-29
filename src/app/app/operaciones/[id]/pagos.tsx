@@ -25,8 +25,9 @@ export function PagosCliente({
 }) {
   const sorted = [...parts].sort((a, b) => a.position - b.position);
   const rows = sorted.map((i) => ({ i, ...payState(i, payments) }));
-  // Se paga en orden: el siguiente pago se abre cuando el anterior está en revisión o confirmado.
-  const nextId = rows.find((r) => r.state === "por_pagar" || r.state === "rechazado")?.i.id;
+  // Se paga en orden y de uno en uno: mientras finanzas revisa un comprobante no se abre el siguiente.
+  const reviewing = rows.some((r) => r.state === "en_revision");
+  const nextId = reviewing ? undefined : rows.find((r) => r.state === "por_pagar" || r.state === "rechazado")?.i.id;
   const done = rows.filter((r) => r.state === "pagado").length;
 
   return (
