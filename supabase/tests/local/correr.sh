@@ -32,9 +32,13 @@ for f in supabase/tests/local/00_base_supabase.sql $(ls supabase/migrations/*.sq
          supabase/seed/demo_solicitudes.sql; do
   psql -d "$base2" -v ON_ERROR_STOP=1 -q -f "$f"; done
 echo "== despues sobre la base de hoy"; (cd supabase/tests/local && psql -d "$base2" -v ON_ERROR_STOP=1 -q -f despues_base.sql)
-for f in supabase/propuestas/*.sql; do correr -f "$f"; done
+# El candado de la demo (proteger_reales) cambia a propósito lo que pueden las cuentas demo: va al final.
+for f in $(ls supabase/propuestas/*.sql | grep -v proteger_reales); do correr -f "$f"; done
 echo "== Con las propuestas"; permisos
-for p in propuesta cotizar despues; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
+for p in propuesta cotizar despues operacion_real; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
+correr -f supabase/propuestas/20261229_proteger_reales.sql
+echo "== Con todas las propuestas, candado incluido"; permisos
+for p in propuesta cotizar operacion_real proteger_reales; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
 # El avance abre el siguiente pago (propuesta sola sobre la base de hoy), y su reversa deja todo como estaba.
 base3="origen_pruebas_avance_$$"
 createdb "$base3"
@@ -52,3 +56,28 @@ echo "== avance_pago sobre la base de hoy"; (cd supabase/tests/local && psql -d 
 psql -d "$base3" -v ON_ERROR_STOP=1 -q -f supabase/reversas/avance_abre_pago.sql
 [[ "$(huella)" == "$antes" ]] && echo "== reversa: base igual que antes" || { echo "FALLA | la reversa no deja la base igual"; exit 1; }
 echo "== despues sobre la base de hoy, tras la reversa"; (cd supabase/tests/local && psql -d "$base3" -v ON_ERROR_STOP=1 -q -f despues_base.sql)
+# Operación real y candado de la demo (propuestas): sobre la base de hoy, y sus reversas dejan todo como estaba.
+base4="origen_pruebas_operacion_$$"
+createdb "$base4"
+trap 'dropdb "$base"; dropdb "$base2"; dropdb "$base3"; dropdb "$base4"' EXIT
+for f in supabase/tests/local/00_base_supabase.sql supabase/migrations/*.sql supabase/seed/demo_usuarios.sql supabase/seed/demo_solicitudes.sql; do
+  psql -d "$base4" -v ON_ERROR_STOP=1 -q -f "$f"; done
+huella4() { psql -d "$base4" -At -c "select md5(string_agg(x, '|' order by x)) from (
+  select p.oid::regprocedure::text || md5(p.prosrc) || coalesce(array_to_string(p.proacl, ','), '') || p.prosecdef::text || p.provolatile::text as x
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
+  union all select table_name || '.' || column_name || data_type from information_schema.columns where table_schema = 'public'
+  union all select conname || pg_get_constraintdef(oid) from pg_constraint where connamespace = 'public'::regnamespace
+  union all select tablename || policyname || cmd || roles::text || coalesce(qual, '') || coalesce(with_check, '') from pg_policies where schemaname in ('public', 'storage')
+  union all select tgname || tgrelid::regclass::text from pg_trigger where not tgisinternal) h"; }
+antes=$(huella4)
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/propuestas/20261229_operacion_real.sql
+echo "== operacion_real sobre la base de hoy"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f operacion_real.sql | tail -2 | head -1)
+con_operacion=$(huella4)
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/propuestas/20261229_proteger_reales.sql
+echo "== proteger_reales"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f proteger_reales.sql | tail -2 | head -1)
+echo "== operacion_real con el candado puesto"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f operacion_real.sql | tail -2 | head -1)
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/reversas/proteger_reales.sql
+[[ "$(huella4)" == "$con_operacion" ]] && echo "== reversa del candado: base igual que antes" || { echo "FALLA | la reversa del candado no deja la base igual"; exit 1; }
+psql -d "$base4" -v ON_ERROR_STOP=1 -q -f supabase/reversas/operacion_real.sql
+[[ "$(huella4)" == "$antes" ]] && echo "== reversa de operacion_real: base igual que antes" || { echo "FALLA | la reversa de operacion_real no deja la base igual"; exit 1; }
+echo "== avance_pago sobre la base de hoy, tras las reversas"; (cd supabase/tests/local && psql -d "$base4" -v ON_ERROR_STOP=1 -q -f avance_pago.sql | tail -2 | head -1)
