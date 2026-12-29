@@ -88,7 +88,7 @@ export function CotizacionCliente({
 
       <div className={cx("border-t border-line px-6 py-5 sm:px-8", quote.status === "aprobada" ? "bg-progress/12" : quote.status === "cambio_pedido" ? "bg-pending/8" : "bg-mist/40")}>
         {quote.status === "aprobada" ? (
-          <p className="flex items-center gap-2 text-[15px] font-medium text-progress-ink"><Icon.Check size={16} /> La aprobaste el {fmtDate(quote.decided_at)}. Lo siguiente es el pago.</p>
+          <p className="flex items-center gap-2 text-[15px] font-medium text-progress-ink"><Icon.Check size={16} /> La aprobaste el {fmtDate(quote.decided_at)}.</p>
         ) : quote.status === "cambio_pedido" ? (
           <div className="text-[14px]">
             <p className="font-medium">Pediste un cambio. Tu asesor te manda una versión nueva.</p>

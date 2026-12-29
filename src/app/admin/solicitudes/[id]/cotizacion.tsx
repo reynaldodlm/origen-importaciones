@@ -123,7 +123,7 @@ export function Cotizacion({
       )}
 
       {approved ? (
-        <p className="mt-4 rounded-[22px] bg-progress/15 px-4 py-3 text-[14px] text-progress-ink">El cliente aprobó la versión {approved.version} el {fmtDate(approved.decided_at, true).replace(/\.$/, "")}. Lo siguiente es el pago.</p>
+        <p className="mt-4 rounded-[22px] bg-progress/15 px-4 py-3 text-[14px] text-progress-ink">El cliente aprobó la versión {approved.version} el {fmtDate(approved.decided_at, true).replace(/\.$/, "")}.</p>
       ) : !canEdit ? (
         sent.length === 0 && <p className="mt-3 text-[14px] text-ink-2">Todavía no hay cotización.</p>
       ) : !editing ? (

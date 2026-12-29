@@ -29,6 +29,10 @@ const NEXT: Record<string, [string, string]> = {
   proveedores: ["Comparando proveedores", "Elige una opción y arma la cotización."],
   cotizacion: ["Cotización enviada", "Esperando que el cliente la apruebe o pida un cambio."],
   pago: ["Cotización aprobada", "Lo siguiente es el pago del cliente."],
+  en_fabrica: ["En fábrica", "Registra en Seguimiento cada avance para el cliente."],
+  en_camino: ["En camino", "Registra en Seguimiento cuando llegue a la aduana."],
+  aduana: ["En aduana", "Registra en Seguimiento cuando se entregue."],
+  entregada: ["Entregada", "El pedido ya llegó al cliente."],
 };
 
 export function AdminActions({
