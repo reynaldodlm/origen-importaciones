@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
@@ -34,6 +35,11 @@ const SPACES = [
 
 export function AdminShell({ children, name, roles }: { children: ReactNode; name: string; roles: string[] }) {
   const path = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const on = navRef.current?.querySelector<HTMLElement>("[aria-current=page]");
+    on?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [path]);
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
     <div className="flex min-h-dvh flex-1 bg-[#F3F1E4]">
@@ -95,7 +101,7 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
         <header className="sticky top-0 z-30 border-b border-[#E3DDC8]/70 bg-[#F3F1E4]/85 text-ink backdrop-blur-xl lg:hidden">
           <div className="flex h-16 items-center gap-2 px-5 pr-3">
             <Link href="/admin" aria-label="Centro de comando"><Logo /></Link>
-            <nav className="no-scrollbar ml-auto flex min-w-0 gap-1 overflow-x-auto rounded-full bg-mist p-1 text-[13px] font-semibold">
+            <nav ref={navRef} className="no-scrollbar ml-auto flex min-w-0 gap-1 overflow-x-auto rounded-full bg-mist p-1 text-[13px] font-semibold">
               {[
                 { href: "/admin", label: "Mando", on: path === "/admin" },
                 { href: "/admin/solicitudes", label: "Solicitudes", on: path.startsWith("/admin/solicitudes") },
@@ -103,7 +109,7 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
                 { href: "/admin/cotizaciones", label: "Cotizaciones", on: path.startsWith("/admin/cotizaciones") },
                 { href: "/admin/pagos", label: "Pagos", on: path.startsWith("/admin/pagos") },
               ].map((l) => (
-                <Link key={l.href} href={l.href} className={cx("relative shrink-0 rounded-full px-3.5 py-2 transition-colors", l.on ? "text-ink" : "text-ink-2")}>
+                <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined} className={cx("relative shrink-0 rounded-full px-3.5 py-2 transition-colors", l.on ? "text-ink" : "text-ink-2")}>
                   {l.on && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
                   <span className="relative">{l.label}</span>
                 </Link>
