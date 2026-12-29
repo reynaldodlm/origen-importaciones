@@ -41,7 +41,7 @@ const signUpSchema = z.object({
 });
 
 /** Mientras la demostración está abierta, nadie crea cuentas: lo que guardara quedaría a la vista de los usuarios demo. */
-export const REGISTRO_CERRADO = "Por ahora es una demostración y no se pueden crear cuentas. Entra con el acceso de demostración.";
+const REGISTRO_CERRADO = "Por ahora es una demostración y no se pueden crear cuentas. Entra con el acceso de demostración.";
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (demoEnabled()) return { error: REGISTRO_CERRADO };
