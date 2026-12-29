@@ -9,7 +9,14 @@ import {
   QUOTE_STATUS_STAFF,
   type ConceptId,
   conceptLabel,
+  faltantes,
   fmtDay,
+  IVA_FRASE,
+  IVA_TEXTO,
+  nombresNoIncluye,
+  REQUERIDOS,
+  type Requerido,
+  terminosDe,
   todayMx,
   totalMxn,
   type Installment,
@@ -27,7 +34,8 @@ const emptyItem = (concept = "producto"): ItemDraft => ({ concept, description: 
 function fromQuote(q: QuoteRow | undefined, items: QuoteItem[], parts: Installment[]) {
   if (!q) {
     return {
-      items: [emptyItem("producto"), emptyItem("flete"), emptyItem("servicio")],
+      // Los seis renglones de siempre: lo que quede vacío o en cero se le dice al cliente como «no incluye».
+      items: (["producto", "flete", "impuestos", "aduana", "entrega", "servicio"] as const).map((c) => emptyItem(c)),
       parts: [
         { label: "Anticipo", amount_mxn: "" },
         { label: "Al llegar a México", amount_mxn: "" },
@@ -37,8 +45,11 @@ function fromQuote(q: QuoteRow | undefined, items: QuoteItem[], parts: Installme
       fxDate: "",
       validUntil: todayMx(7),
       notes: "",
+      iva: null as string | null,
+      noAplica: [] as string[],
     };
   }
+  const t = terminosDe(q);
   return {
     items: items
       .filter((i) => i.quote_id === q.id)
@@ -52,7 +63,9 @@ function fromQuote(q: QuoteRow | undefined, items: QuoteItem[], parts: Installme
     fxSource: q.fx_source ?? "",
     fxDate: q.fx_date ?? "",
     validUntil: q.valid_until && q.valid_until >= todayMx() ? q.valid_until : todayMx(7),
-    notes: q.notes ?? "",
+    notes: t.notas,
+    iva: t.iva,
+    noAplica: t.noAplica,
   };
 }
 
@@ -86,6 +99,7 @@ export function Cotizacion({
   const [editing, setEditing] = useState(Boolean(draft) || (!latest && hasChosen));
   const [form, setForm] = useState(() => fromQuote(draft ?? latest, items, parts));
   const [confirm, setConfirm] = useState(false);
+  const [confirmo, setConfirmo] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(draft ? "Borrador guardado" : null);
@@ -101,6 +115,8 @@ export function Cotizacion({
   );
   const partsSum = form.parts.reduce((s, p) => s + Math.round(Number(p.amount_mxn || 0) * 100), 0) / 100;
   const balanced = total > 0 && Math.abs(partsSum - total) < 0.005;
+  const falta = faltantes(form.items, form.noAplica);
+  const toggleNoAplica = (c: Requerido) => setTop({ noAplica: form.noAplica.includes(c) ? form.noAplica.filter((x) => x !== c) : [...form.noAplica, c] });
   // Resumen interno de ganancia. Solo lo ve el equipo; nada de esto llega a la app del cliente.
   const margin = useMemo(() => {
     const fx = Number(form.fx);
@@ -150,6 +166,8 @@ export function Cotizacion({
     fxDate: usesUsd && form.fxDate ? form.fxDate : null,
     validUntil: form.validUntil,
     notes: form.notes,
+    iva: (form.iva as "incluido" | "mas_iva" | null) ?? null,
+    noAplica: form.noAplica.filter((c): c is Requerido => (REQUERIDOS as readonly string[]).includes(c)),
   });
 
   const save = (thenSend: boolean) => {
@@ -162,13 +180,14 @@ export function Cotizacion({
       }
       setSaved("Borrador guardado");
       if (thenSend && r.quoteId) {
-        const s = await sendQuote(requestId, r.quoteId);
+        const s = await sendQuote(requestId, r.quoteId, falta);
         if (!s.ok) {
           setError(s.error);
           return;
         }
         setEditing(false);
         setConfirm(false);
+        setConfirmo(false);
         setSaved(null);
       }
     });
@@ -262,9 +281,7 @@ export function Cotizacion({
                           className={inputCls}
                           value={it.description}
                           onChange={(e) => setItem(i, { description: e.target.value })}
-                          placeholder={
-                            it.concept === "producto" ? `Ej. 500 ${unit === "kilo" ? "kg" : "piezas"} según alcance v${scopeVersion}` : "Qué incluye"
-                          }
+                          placeholder={it.concept === "producto" ? `Ej. 500 ${unit === "kilo" ? "kg" : "piezas"}, como lo acordaron` : "Qué incluye"}
                         />
                       </Field>
                       <Field label="Monto" className="sm:col-span-4">
@@ -371,8 +388,66 @@ export function Cotizacion({
                 </div>
               )}
 
+              <div className="grid gap-3 rounded-[22px] bg-mist/50 p-4">
+                <div>
+                  <p className="text-[14px] font-semibold">IVA</p>
+                  <p className="text-[12px] text-ink-2">El cliente lo ve junto al total. Sin elegir, no se envía.</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:max-w-[360px]" role="radiogroup" aria-label="IVA">
+                    {(["incluido", "mas_iva"] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={form.iva === v}
+                        onClick={() => setTop({ iva: v })}
+                        className={cx(
+                          "h-11 rounded-[14px] text-[14px] font-semibold transition",
+                          form.iva === v ? "bg-ink text-white" : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-mist",
+                        )}
+                      >
+                        {IVA_TEXTO[v]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[14px] font-semibold">Lo que no incluye</p>
+                  <p className="text-[12px] text-ink-2">Sale solo de los renglones vacíos o en cero. Si no aplica a este pedido, márcalo.</p>
+                  <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                    {REQUERIDOS.map((c) => {
+                      const va = form.items.some((i) => i.concept === c && Number(i.amount) > 0);
+                      return (
+                        <li key={c} className="flex min-h-11 items-center justify-between gap-2 rounded-[14px] bg-white px-3 py-2 text-[13px]">
+                          <span className="min-w-0 font-medium">{conceptLabel(c)}</span>
+                          {va ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 text-progress-ink">
+                              <Icon.Check size={13} /> Incluido
+                            </span>
+                          ) : (
+                            <label className="flex shrink-0 items-center gap-1.5 text-ink-2">
+                              <input
+                                type="checkbox"
+                                checked={form.noAplica.includes(c)}
+                                onChange={() => toggleNoAplica(c)}
+                                className="size-4 accent-[var(--color-action)]"
+                              />
+                              No aplica
+                            </label>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {falta.length > 0 && (
+                    <p className="mt-2 rounded-[14px] bg-pending/12 px-3 py-2 text-[13px] text-pending-ink">
+                      El cliente verá: «No incluye: {nombresNoIncluye(falta)}».
+                    </p>
+                  )}
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-[22px] bg-ink px-5 py-4 text-white">
-                <span className="text-[13px] text-white/70">Total en pesos</span>
+                <span className="text-[13px] text-white/70">Total en pesos{form.iva ? ` · ${IVA_FRASE[form.iva]}` : ""}</span>
                 <span className="figure text-[28px] font-semibold">{fmtMoney(total)}</span>
               </div>
 
@@ -450,14 +525,35 @@ export function Cotizacion({
                       ¿Enviar la versión {draft?.version ?? (latest ? latest.version + 1 : 1)} por {fmtMoney(total)}?
                     </p>
                     <p className="mt-1 text-[13px] text-ink-2">
-                      Ya enviada no se puede cambiar; si algo se corrige, haces una versión nueva.
+                      {form.iva ? `${IVA_TEXTO[form.iva]}. ` : ""}Ya enviada no se puede cambiar; si algo se corrige, haces una versión nueva.
                       {latest && latest.status === "enviada" ? " La versión anterior queda sustituida." : ""}
                     </p>
-                    <div className="mt-3 flex gap-2">
-                      <Button className="!h-10 !text-[13px]" disabled={pending} onClick={() => save(true)}>
+                    {falta.length > 0 && (
+                      <label className="mt-3 flex items-start gap-2 rounded-[14px] bg-white px-3 py-2.5 text-[13px]">
+                        <input
+                          type="checkbox"
+                          checked={confirmo}
+                          onChange={(e) => setConfirmo(e.target.checked)}
+                          className="mt-0.5 size-4 shrink-0 accent-[var(--color-action)]"
+                        />
+                        <span>
+                          Confirmo que <b>no incluye: {nombresNoIncluye(falta)}</b>. El cliente lo verá junto al total.
+                        </span>
+                      </label>
+                    )}
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button className="!h-10 !text-[13px]" disabled={pending || (falta.length > 0 && !confirmo)} onClick={() => save(true)}>
                         {pending ? "Enviando…" : "Sí, enviar al cliente"}
                       </Button>
-                      <Button variant="ghost" className="!h-10 !text-[13px]" disabled={pending} onClick={() => setConfirm(false)}>
+                      <Button
+                        variant="ghost"
+                        className="!h-10 !text-[13px]"
+                        disabled={pending}
+                        onClick={() => {
+                          setConfirm(false);
+                          setConfirmo(false);
+                        }}
+                      >
                         Revisar otra vez
                       </Button>
                     </div>
@@ -477,9 +573,10 @@ export function Cotizacion({
                     <Button variant="soft" className="!h-10 !text-[13px]" disabled={pending} onClick={() => save(false)}>
                       {pending ? "Guardando…" : "Guardar borrador"}
                     </Button>
-                    <Button className="!h-10 !text-[13px]" disabled={pending || !balanced} onClick={() => setConfirm(true)}>
+                    <Button className="!h-10 !text-[13px]" disabled={pending || !balanced || !form.iva} onClick={() => setConfirm(true)}>
                       Enviar al cliente
                     </Button>
+                    {balanced && !form.iva && <p className="w-full text-right text-[12px] text-ink-2">Elige el IVA para poder enviarla.</p>}
                   </div>
                 )}
                 {error && (
@@ -510,8 +607,21 @@ export function Cotizacion({
                 </li>
               ))}
           </ul>
+          <ResumenTerminos quote={latest} items={items.filter((i) => i.quote_id === latest.id)} />
         </details>
       )}
     </section>
+  );
+}
+
+function ResumenTerminos({ quote, items }: { quote: QuoteRow; items: QuoteItem[] }) {
+  const t = terminosDe(quote);
+  const f = faltantes(items, t.noAplica);
+  if (!t.iva && f.length === 0) return null;
+  return (
+    <p className="mt-2 text-[13px] text-ink-2">
+      {t.iva ? `${IVA_TEXTO[t.iva]}. ` : "Sin IVA elegido. "}
+      {f.length > 0 && <span className="text-pending-ink">No incluye: {nombresNoIncluye(f)}.</span>}
+    </p>
   );
 }

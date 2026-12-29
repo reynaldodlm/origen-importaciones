@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { mensajeDeError } from "@/lib/errores";
+import { REQUERIDOS, notasConTerminos } from "@/lib/cotizacion";
 
 export type AdminResult = { ok: true } | { ok: false; error: string };
 
@@ -140,8 +141,16 @@ const quoteSchema = z.object({
   fxDate: z.iso.date().nullable(),
   validUntil: z.iso.date(),
   notes: z.string().trim().max(4000),
+  iva: z.enum(["incluido", "mas_iva"]).nullable(),
+  noAplica: z.array(z.enum(REQUERIDOS)).max(4),
 });
 export type QuoteInput = z.input<typeof quoteSchema>;
+
+/** ¿La base ya tiene la regla de cotización completa (propuesta cotizacion_completa)? */
+async function conCotizacionCompleta(supabase: Awaited<ReturnType<typeof supabaseServer>>) {
+  const { error } = await supabase.rpc("quote_missing", { _quote: "00000000-0000-0000-0000-000000000000" });
+  return !error;
+}
 
 export async function saveQuoteDraft(input: QuoteInput): Promise<AdminResult & { quoteId?: string }> {
   const p = quoteSchema.safeParse(input);
@@ -161,6 +170,7 @@ export async function saveQuoteDraft(input: QuoteInput): Promise<AdminResult & {
   }
   const d = p.data;
   const supabase = await supabaseServer();
+  const completa = await conCotizacionCompleta(supabase);
   const { data, error } = await supabase.rpc("save_quote_draft", {
     _req: d.id,
     _items: d.items,
@@ -169,17 +179,27 @@ export async function saveQuoteDraft(input: QuoteInput): Promise<AdminResult & {
     _fx_source: d.fxSource,
     _fx_date: d.fxDate,
     _valid_until: d.validUntil,
-    _notes: d.notes,
+    // Sin la regla en la base, el IVA y lo que no aplica van en las notas para que el cliente los vea.
+    _notes: completa ? d.notes : notasConTerminos(d.notes, d.iva, d.noAplica),
   });
   if (error) return { ok: false, error: mensajeDeError(error) };
+  if (completa) {
+    const t = await supabase.rpc("save_quote_terms", { _quote: data as string, _iva: d.iva, _no_aplica: d.noAplica });
+    if (t.error) return { ok: false, error: mensajeDeError(t.error) };
+  }
   done(d.id);
   return { ok: true, quoteId: data as string };
 }
 
-export async function sendQuote(id: string, quoteId: string): Promise<AdminResult> {
+export async function sendQuote(id: string, quoteId: string, sinIncluir: string[] = []): Promise<AdminResult> {
   if (!uuid.safeParse(id).success || !uuid.safeParse(quoteId).success) return { ok: false, error: "Cotización inválida." };
+  const lista = z.array(z.enum(REQUERIDOS)).max(4).safeParse(sinIncluir);
+  if (!lista.success) return { ok: false, error: "Revisa lo que no incluye la cotización." };
   const supabase = await supabaseServer();
-  const { error } = await supabase.rpc("send_quote", { _quote: quoteId });
+  // Con la regla en la base, la base comprueba la lista; sin ella, la pantalla ya pidió confirmarla.
+  const { error } = (await conCotizacionCompleta(supabase))
+    ? await supabase.rpc("send_quote", { _quote: quoteId, _sin_incluir: lista.data })
+    : await supabase.rpc("send_quote", { _quote: quoteId });
   if (error) return { ok: false, error: mensajeDeError(error) };
   revalidatePath(`/app/operaciones/${id}`);
   return done(id);

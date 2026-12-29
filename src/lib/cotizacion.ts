@@ -33,6 +33,9 @@ export type QuoteRow = {
   sent_at: string | null;
   decided_at: string | null;
   decision_note: string | null;
+  /** Solo con la propuesta cotizacion_completa aplicada. */
+  iva?: string | null;
+  no_aplica?: string[] | null;
 };
 export type QuoteItem = { quote_id: string; position: number; concept: string; description: string; amount: number; currency: string; estimated: boolean };
 export type Installment = { id: string; quote_id: string; position: number; label: string; amount_mxn: number; reference: string };
@@ -60,4 +63,47 @@ export function fmtDay(iso?: string | null) {
   if (!iso) return "";
   const [y, m, d] = iso.split("-").map(Number);
   return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+}
+
+/** Renglones que se esperan en toda cotización. Si faltan (o van en cero) y no se marcó que no aplican, «no incluye». */
+export const REQUERIDOS = ["flete", "impuestos", "aduana", "entrega"] as const;
+export type Requerido = (typeof REQUERIDOS)[number];
+const NO_INCLUYE: Record<Requerido, string> = {
+  flete: "flete internacional",
+  impuestos: "impuestos de importación",
+  aduana: "aduana",
+  entrega: "entrega en México",
+};
+export const IVA_TEXTO: Record<string, string> = { incluido: "IVA incluido", mas_iva: "Más IVA" };
+/** Igual, para ir a media frase («Total en pesos · más IVA»). */
+export const IVA_FRASE: Record<string, string> = { incluido: "IVA incluido", mas_iva: "más IVA" };
+
+/** Lo que una cotización no incluye, en orden fijo, a partir de sus renglones. Igual que quote_missing en la base. */
+export function faltantes(items: { concept: string; amount: number | string }[], noAplica: readonly string[] = []): Requerido[] {
+  return REQUERIDOS.filter((c) => !noAplica.includes(c) && !items.some((i) => i.concept === c && Number(i.amount) > 0));
+}
+export const nombresNoIncluye = (f: readonly string[]) => f.map((c) => NO_INCLUYE[c as Requerido] ?? c).join(", ");
+
+// Mientras la base no tenga las columnas de IVA y «no aplica» (propuesta cotizacion_completa), van como renglones fijos
+// al final de las notas, para que el cliente los vea igual. Al leer se separan de lo que escribió el equipo.
+const L_IVA: Record<string, string> = { incluido: "Precio con IVA incluido.", mas_iva: "Precio más IVA." };
+const L_NOAPLICA = "No aplica en este pedido: ";
+export function notasConTerminos(notas: string, iva: string | null, noAplica: readonly string[]) {
+  const extra = [iva ? L_IVA[iva] : "", noAplica.length ? L_NOAPLICA + nombresNoIncluye(noAplica) + "." : ""].filter(Boolean);
+  return [notas.trim(), ...extra].filter(Boolean).join("\n");
+}
+export function terminosDe(q: Pick<QuoteRow, "notes" | "iva" | "no_aplica">) {
+  const lineas = (q.notes ?? "").split("\n");
+  const fuera = (l: string) => Object.values(L_IVA).includes(l.trim()) || l.trim().startsWith(L_NOAPLICA);
+  const ivaNotas = Object.entries(L_IVA).find(([, t]) => lineas.some((l) => l.trim() === t))?.[0] ?? null;
+  const naLinea = lineas.find((l) => l.trim().startsWith(L_NOAPLICA));
+  const naNotas = naLinea ? REQUERIDOS.filter((c) => naLinea.includes(NO_INCLUYE[c])) : [];
+  return {
+    iva: q.iva ?? ivaNotas,
+    noAplica: q.no_aplica?.length ? q.no_aplica : naNotas,
+    notas: lineas
+      .filter((l) => !fuera(l))
+      .join("\n")
+      .trim(),
+  };
 }

@@ -65,11 +65,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           .from("supplier_options")
           .select("id, supplier_name, unit_cost, currency, min_quantity, lead_days, sample, notes, chosen, created_at")
           .eq("request_id", id),
-        s.supabase
-          .from("quotes")
-          .select("id, version, scope_version, status, fx_rate, fx_source, fx_date, valid_until, notes, total_mxn, sent_at, decided_at, decision_note")
-          .eq("request_id", id)
-          .order("version", { ascending: false }),
+        s.supabase.from("quotes").select("*").eq("request_id", id).order("version", { ascending: false }),
       ])
     : [{ data: [] }, { data: [] }];
   const qids = (quotes ?? []).map((q) => q.id);
