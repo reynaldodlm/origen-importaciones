@@ -1,4 +1,4 @@
-import { MARCA } from "@/lib/marca";
+import { Logo } from "@/components/ui";
 /* Piezas pequeñas de la portada: banderas, íconos y la marca. Sin estado, sirven en servidor y cliente. */
 
 export type Pais = "CN" | "TR" | "MX";
@@ -113,18 +113,7 @@ export function Icono({ name, size = 22, className = "" }: { name: IconName; siz
   }
 }
 
-/** Marca: el nombre (src/lib/marca.ts) condensado con un punto de ruta en azul. */
+/** Marca: el mismo logotipo de toda la plataforma (mundo y nombre en minúsculas). */
 export function Marca({ tone = "white" }: { tone?: "white" | "ink" }) {
-  const c = tone === "white" ? "text-white" : "text-ink";
-  return (
-    <span className={"inline-flex items-center gap-2 " + c} aria-label={MARCA.nombre}>
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-        <rect x="1" y="1" width="22" height="22" rx="6" fill="#0040FF" />
-        <path d="M6 15.5c3.5 0 6-2.5 6.8-8" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <circle cx="13" cy="7" r="2.2" fill="#fff" />
-        <circle cx="6" cy="15.5" r="1.9" fill="#fff" />
-      </svg>
-      <span className="cond text-[22px] leading-none tracking-[0.02em]">{MARCA.mayus}</span>
-    </span>
-  );
+  return <Logo tone={tone} />;
 }
