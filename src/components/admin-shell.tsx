@@ -25,7 +25,7 @@ const roleText = (roles: string[]) => roles.map((r) => ROLE_LABEL[r] ?? r.replac
 
 const SPACES = [
   { label: "Mando", items: [{ href: "/admin", label: "Centro de comando", live: true }] },
-  { label: "Comercial", items: [{ href: "/admin/solicitudes", label: "Solicitudes", live: true }, { label: "Clientes" }, { label: "Cotizaciones" }] },
+  { label: "Comercial", items: [{ href: "/admin/solicitudes", label: "Solicitudes", live: true }, { href: "/admin/clientes", label: "Clientes", live: true }, { href: "/admin/cotizaciones", label: "Cotizaciones", live: true }] },
   { label: "Red", items: [{ label: "Proveedores" }, { label: "Especialistas" }] },
   { label: "Operación", items: [{ label: "Compras" }, { label: "Calidad" }, { label: "Envíos" }, { label: "Almacén" }] },
   { label: "Dinero", items: [{ href: "/admin/pagos", label: "Pagos", live: true }, { label: "Costos" }] },
@@ -95,12 +95,15 @@ export function AdminShell({ children, name, roles }: { children: ReactNode; nam
         <header className="sticky top-0 z-30 border-b border-[#E3DDC8]/70 bg-[#F3F1E4]/85 text-ink backdrop-blur-xl lg:hidden">
           <div className="flex h-16 items-center gap-2 px-5 pr-3">
             <Link href="/admin" aria-label="Centro de comando"><Logo /></Link>
-            <nav className="ml-auto flex gap-1 rounded-full bg-mist p-1 text-[13px] font-semibold">
+            <nav className="no-scrollbar ml-auto flex min-w-0 gap-1 overflow-x-auto rounded-full bg-mist p-1 text-[13px] font-semibold">
               {[
                 { href: "/admin", label: "Mando", on: path === "/admin" },
                 { href: "/admin/solicitudes", label: "Solicitudes", on: path.startsWith("/admin/solicitudes") },
+                { href: "/admin/clientes", label: "Clientes", on: path.startsWith("/admin/clientes") },
+                { href: "/admin/cotizaciones", label: "Cotizaciones", on: path.startsWith("/admin/cotizaciones") },
+                { href: "/admin/pagos", label: "Pagos", on: path.startsWith("/admin/pagos") },
               ].map((l) => (
-                <Link key={l.href} href={l.href} className={cx("relative rounded-full px-3.5 py-2 transition-colors", l.on ? "text-ink" : "text-ink-2")}>
+                <Link key={l.href} href={l.href} className={cx("relative shrink-0 rounded-full px-3.5 py-2 transition-colors", l.on ? "text-ink" : "text-ink-2")}>
                   {l.on && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}
                   <span className="relative">{l.label}</span>
                 </Link>

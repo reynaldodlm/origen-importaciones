@@ -186,6 +186,13 @@ export function staffEventText(message: string): string {
   if (message === "Tu pedido va en camino") return "El pedido va en camino";
   if (message === "Tu pedido llegó a la aduana") return "El pedido llegó a la aduana";
   if (message === "Tu pedido se entregó") return "El pedido se entregó";
+  if (message === "Subiste un comprobante. Finanzas lo revisa.") return "El cliente subió un comprobante. Finanzas lo revisa.";
+  if (message.startsWith("No pudimos confirmar tu pago: ")) return "No se confirmó el pago del cliente: " + message.slice(30);
+  if (message === "Tu cotización está lista") return "Cotización lista para el cliente";
+  const opened = message.match(/^Ya toca tu pago (\d+): (.+?)\. Súbelo en Tus pagos\.$/);
+  if (opened) return `Se abrió el pago ${opened[1]} del cliente: ${opened[2]}`;
+  const closed = message.match(/^Tu pago (\d+) \((.+)\) todavía no toca\./);
+  if (closed) return `Se volvió a cerrar el pago ${closed[1]} (${closed[2]})`;
   if (message.startsWith("Pediste un cambio en la cotización")) return "El cliente pidió un cambio en la cotización" + message.slice(34);
   return message;
 }
