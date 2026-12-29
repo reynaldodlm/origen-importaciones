@@ -77,7 +77,8 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
     const rows = mine.map((i) => ({ i, ...payState(i, (pays ?? []) as PaymentRow[]) }));
     if (rows.some((r) => r.state === "en_revision")) { reviewing.add(id); continue; }
     const next = rows.find((r) => r.state === "por_pagar" || r.state === "rechazado");
-    if (!next) continue;
+    // Solo el anticipo se pide desde Inicio; los demás pagos tocan cuando el asesor avisa.
+    if (!next || next.i.id !== rows[0]?.i.id) continue;
     const { data: acct } = await s.supabase.rpc("payment_instructions", { _installment: next.i.id });
     if ((acct ?? []).length || demoOrg) nextPay.set(id, { label: next.i.label, amount: next.remaining });
   }

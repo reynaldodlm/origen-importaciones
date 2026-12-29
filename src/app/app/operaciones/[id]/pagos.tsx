@@ -68,6 +68,7 @@ export function PagosCliente({
               orgId={orgId}
               row={r}
               open={r.i.id === nextId && canPay && (Boolean(account) || demo)}
+              later={r.i.id !== sorted[0]?.id}
             />
           ))}
         </ul>
@@ -77,7 +78,7 @@ export function PagosCliente({
   );
 }
 
-function PagoRow({ requestId, orgId, row, open }: { requestId: string; orgId: string; row: ReturnType<typeof payState> & { i: InstallmentRow }; open: boolean }) {
+function PagoRow({ requestId, orgId, row, open, later }: { requestId: string; orgId: string; row: ReturnType<typeof payState> & { i: InstallmentRow }; open: boolean; later: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState(false);
@@ -162,7 +163,8 @@ function PagoRow({ requestId, orgId, row, open }: { requestId: string; orgId: st
           <AnimatePresence initial={false} mode="wait">
             {!form ? (
               <motion.div key="btn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <Button size="lg" className="w-full sm:w-auto" onClick={() => setForm(true)}>Ya pagué, subir comprobante</Button>
+                {later && <p className="mb-2 text-[13px] text-ink-2">Este pago toca cuando tu asesor te avise.</p>}
+                <Button size="lg" variant={later ? "soft" : "primary"} className="w-full sm:w-auto" onClick={() => setForm(true)}>Ya pagué, subir comprobante</Button>
               </motion.div>
             ) : (
               <motion.div
