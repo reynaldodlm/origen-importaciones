@@ -17,6 +17,8 @@ import { payState } from "@/lib/pagos";
 import type { InstallmentRow, PaymentRow } from "@/lib/pagos";
 import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
 import { STAGE_COPY, shownStage } from "@/lib/brief";
+import { SeguimientoCliente, type TuTurno } from "./seguimiento";
+import type { TrackEvent } from "@/lib/seguimiento";
 
 export const metadata: Metadata = { title: "Expediente" };
 
@@ -76,6 +78,23 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   const payLine = r.status === "alcance_definido" && r.stage === "pago"
     ? anyReview ? "Subiste tu comprobante. Finanzas lo revisa." : firstState === "pagado" ? "Tu anticipo está confirmado. Tu asesor te avisa cuándo toca el siguiente pago." : null
     : null;
+  // Avances. Si la base ya sabe qué pago abre cada avance (opens_installment), los pagos después del anticipo esperan a ese avance.
+  let track: (TrackEvent & { opens_installment?: string | null })[] = [];
+  let gated = false;
+  if (approved) {
+    const withOpen = await s.supabase.from("tracking_events").select("id, stage, happened_on, place, note, corrects, created_at, opens_installment").eq("request_id", id);
+    if (!withOpen.error) { track = (withOpen.data ?? []) as typeof track; gated = true; }
+    else track = ((await s.supabase.from("tracking_events").select("id, stage, happened_on, place, note, corrects, created_at").eq("request_id", id)).data ?? []) as TrackEvent[];
+  }
+  const corrected = new Set(track.map((e) => e.corrects).filter(Boolean));
+  const opened = new Set(track.filter((e) => e.opens_installment && !corrected.has(e.id)).map((e) => e.opens_installment as string));
+  const partsSorted = ([...(qparts ?? [])] as InstallmentRow[]).sort((a, b) => a.position - b.position);
+  const states = partsSorted.map((i) => ({ i, st: payState(i, (pays ?? []) as PaymentRow[]) }));
+  const owed = states.find((x) => x.st.state === "por_pagar" || x.st.state === "rechazado");
+  const turno: TuTurno = anyReview ? { kind: "revision" }
+    : owed && owed.i.id === partsSorted[0]?.id ? { kind: "anticipo", label: owed.i.label, amount: owed.st.remaining }
+    : owed && gated && opened.has(owed.i.id) ? { kind: "toca", label: owed.i.label, amount: owed.st.remaining }
+    : { kind: "nada" };
   const account = ((acct ?? []) as { holder: string; bank: string; clabe: string }[])[0] ?? null;
   const membership = s.memberships.find((m) => m.org_id === r.org_id) ?? null;
   const writable = canWrite(membership) && !["alcance_definido", "cancelada"].includes(r.status);
@@ -88,6 +107,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
   const quoteOpen = quote?.status === "enviada" && canWrite(membership);
   const resumen = (
     <div className="grid gap-10">
+      {approved && <SeguimientoCliente stage={r.stage} events={track} turno={turno} />}
       {quote && (
         <CotizacionCliente
           requestId={r.id}
@@ -104,6 +124,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
           orgId={r.org_id}
           parts={(qparts ?? []) as InstallmentRow[]}
           payments={(pays ?? []) as PaymentRow[]}
+          opened={gated ? opened : null}
           account={account ? { holder: account.holder, bank: account.bank, clabe: account.clabe } : null}
           canPay={canWrite(membership) && r.status === "alcance_definido"}
           demo={Boolean(org?.is_demo)}

@@ -186,3 +186,30 @@ export async function approveBankAccount(id: string): Promise<AdminResult> {
   revalidatePath("/admin/pagos");
   return { ok: true };
 }
+
+/* ---------- Seguimiento (avance del envío) ---------- */
+
+const trackingSchema = z.object({
+  id: uuid,
+  stage: z.enum(["en_fabrica", "en_camino", "aduana", "entregada"]),
+  on: z.iso.date(),
+  place: z.string().trim().min(2).max(160),
+  note: z.string().trim().max(1000),
+  corrects: z.number().int().positive().nullable(),
+});
+
+/** El equipo registra un avance (o corrige uno). La base revisa el orden, la fecha y el primer pago. */
+export async function addTracking(input: z.input<typeof trackingSchema>): Promise<AdminResult> {
+  const p = trackingSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: "Revisa la etapa, la fecha y el lugar (2 letras o más)." };
+  if (p.data.corrects !== null && p.data.note.length < 3) return { ok: false, error: "Escribe qué se corrige; el cliente lo va a leer." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("add_tracking", {
+    _req: p.data.id, _stage: p.data.stage, _on: p.data.on, _place: p.data.place,
+    _note: p.data.note || null, _attachment: null, _corrects: p.data.corrects,
+  });
+  if (error) return { ok: false, error: mensajeDeError(error) };
+  revalidatePath(`/app/operaciones/${p.data.id}`);
+  revalidatePath("/app", "layout");
+  return done(p.data.id);
+}

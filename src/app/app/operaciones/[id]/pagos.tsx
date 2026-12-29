@@ -19,15 +19,19 @@ const TONE: Record<string, string> = {
 };
 
 export function PagosCliente({
-  requestId, orgId, parts, payments, account, canPay, demo,
+  requestId, orgId, parts, payments, account, canPay, demo, opened = null,
 }: {
   requestId: string; orgId: string; parts: InstallmentRow[]; payments: PaymentRow[]; account: Account; canPay: boolean; demo: boolean;
+  /** Pagos que un avance ya abrió. null: la base aún no lo registra y se sigue como antes. */
+  opened?: Set<string> | null;
 }) {
   const sorted = [...parts].sort((a, b) => a.position - b.position);
   const rows = sorted.map((i) => ({ i, ...payState(i, payments) }));
   // Se paga en orden y de uno en uno: mientras finanzas revisa un comprobante no se abre el siguiente.
   const reviewing = rows.some((r) => r.state === "en_revision");
-  const nextId = reviewing ? undefined : rows.find((r) => r.state === "por_pagar" || r.state === "rechazado")?.i.id;
+  const owed = reviewing ? undefined : rows.find((r) => r.state === "por_pagar" || r.state === "rechazado");
+  // Después del anticipo, un pago se abre cuando el equipo registra el avance que lo pide.
+  const nextId = owed && (owed.i.id === sorted[0]?.id || !opened || opened.has(owed.i.id)) ? owed.i.id : undefined;
   const done = rows.filter((r) => r.state === "pagado").length;
 
   return (
@@ -68,7 +72,9 @@ export function PagosCliente({
               orgId={orgId}
               row={r}
               open={r.i.id === nextId && canPay && (Boolean(account) || demo)}
-              later={r.i.id !== sorted[0]?.id}
+              later={r.i.id !== sorted[0]?.id && !opened?.has(r.i.id)}
+              waiting={Boolean(opened) && r.i.id !== sorted[0]?.id && !opened?.has(r.i.id) && (r.state === "por_pagar" || r.state === "rechazado")}
+              toca={Boolean(opened?.has(r.i.id))}
             />
           ))}
         </ul>
@@ -78,7 +84,7 @@ export function PagosCliente({
   );
 }
 
-function PagoRow({ requestId, orgId, row, open, later }: { requestId: string; orgId: string; row: ReturnType<typeof payState> & { i: InstallmentRow }; open: boolean; later: boolean }) {
+function PagoRow({ requestId, orgId, row, open, later, waiting = false, toca = false }: { requestId: string; orgId: string; row: ReturnType<typeof payState> & { i: InstallmentRow }; open: boolean; later: boolean; waiting?: boolean; toca?: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState(false);
@@ -158,6 +164,8 @@ function PagoRow({ requestId, orgId, row, open, later }: { requestId: string; or
         <p className="mt-2 text-[13px] text-ink-2">Confirmado {fmtMoney(row.paid)}; faltan {fmtMoney(row.remaining)}.</p>
       )}
 
+      {waiting && <p className="mt-3 text-[13px] text-ink-2">Se abre cuando tu asesor registre el avance que lo pide. Te avisamos.</p>}
+      {open && toca && row.state === "por_pagar" && <p className="mt-3 text-[13px] font-medium text-pending-ink">Tu asesor ya abrió este pago.</p>}
       {open && (
         <div className="mt-4">
           <AnimatePresence initial={false} mode="wait">

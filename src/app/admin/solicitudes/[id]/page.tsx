@@ -7,6 +7,9 @@ import { CertaintyTag, StatusPill, fmtDate, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
 import { Proveedores, type SupplierOption } from "./proveedores";
 import { Cotizacion } from "./cotizacion";
+import { Seguimiento } from "./seguimiento";
+import type { TrackEvent } from "@/lib/seguimiento";
+import { payState, type PaymentRow, type InstallmentRow } from "@/lib/pagos";
 import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
 import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
@@ -57,7 +60,17 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
         s.supabase.from("installments").select("id, quote_id, position, label, amount_mxn, reference").in("quote_id", qids),
       ])
     : [{ data: [] }, { data: [] }];
+  const approvedQ = (quotes ?? []).find((q) => q.status === "aprobada");
+  const [{ data: track }, { data: pays }] = approvedQ
+    ? await Promise.all([
+        s.supabase.from("tracking_events").select("id, stage, happened_on, place, note, corrects, created_at").eq("request_id", id),
+        s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").eq("request_id", id),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const firstPart = ((qparts ?? []) as InstallmentRow[]).filter((i) => i.quote_id === approvedQ?.id).sort((a, b) => a.position - b.position)[0];
+  const anticipoPaid = firstPart ? payState(firstPart, (pays ?? []) as PaymentRow[]).state === "pagado" : false;
   const leads = s.staffRoles.includes("direccion");
+  const trackEditor = s.staffRoles.some((x) => ["direccion", "asesor", "logistica", "almacen"].includes(x));
   const quoteEditor = leads || (s.staffRoles.includes("asesor") && r.advisor_id === s.uid);
   const supplierEditor = quoteEditor || s.staffRoles.some((x) => x === "sourcing" || x === "compras");
   const pastQuote = ["pago", "en_fabrica", "en_camino", "aduana", "entregada"].includes(r.stage);
@@ -95,6 +108,9 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
         <div className="grid min-w-0 gap-3">
           {scoped && (
             <>
+              {approvedQ && (
+                <Seguimiento requestId={r.id} stage={r.stage} events={(track ?? []) as TrackEvent[]} canEdit={trackEditor} leads={leads} anticipoPaid={anticipoPaid} />
+              )}
               <Proveedores requestId={r.id} options={(opts ?? []) as SupplierOption[]} canEdit={supplierEditor} locked={pastQuote} unit={r.is_textile_kg ? "kilo" : "pieza"} />
               <Cotizacion
                 requestId={r.id}

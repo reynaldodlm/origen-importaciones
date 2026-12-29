@@ -162,6 +162,10 @@ export const STAGE_COPY: Record<string, { label: string; staff: string; tone: "n
   cotizacion: { label: "Cotización lista", staff: "Cotización enviada", tone: "action", client: "Tu cotización está lista. Revísala y apruébala o pide un cambio." },
   cambio: { label: "Cambio pedido", staff: "Cambio pedido", tone: "pending", client: "Pediste un cambio. Tu asesor prepara una versión nueva." },
   pago: { label: "Por pagar", staff: "Cotización aprobada", tone: "pending", client: "Aprobaste la cotización. Lo siguiente es el pago." },
+  en_fabrica: { label: "En fábrica", staff: "En fábrica", tone: "progress", client: "La fábrica está haciendo tu pedido." },
+  en_camino: { label: "En camino", staff: "En camino", tone: "progress", client: "Tu pedido salió y va rumbo a México." },
+  aduana: { label: "En aduana", staff: "En aduana", tone: "review", client: "Tu pedido está en la aduana de México." },
+  entregada: { label: "Entregada", staff: "Entregada", tone: "progress", client: "Tu pedido se entregó." },
 };
 
 /** Cómo lo lee el equipo: mismas etapas, sin hablarle de "tú" al cliente. */
@@ -178,6 +182,10 @@ export function staffEventText(message: string): string {
   if (message === "Un asesor tomó tu solicitud") return "Un asesor tomó la solicitud";
   if (message === "Ya no hay preguntas para ti; vuelve a revisión") return "El cliente ya respondió todo; vuelve a revisión";
   if (message === "Aprobaste la cotización") return "El cliente aprobó la cotización";
+  if (message === "Tu pedido está en fábrica") return "El pedido está en fábrica";
+  if (message === "Tu pedido va en camino") return "El pedido va en camino";
+  if (message === "Tu pedido llegó a la aduana") return "El pedido llegó a la aduana";
+  if (message === "Tu pedido se entregó") return "El pedido se entregó";
   if (message.startsWith("Pediste un cambio en la cotización")) return "El cliente pidió un cambio en la cotización" + message.slice(34);
   return message;
 }

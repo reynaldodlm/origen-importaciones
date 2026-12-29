@@ -106,7 +106,7 @@ begin
   perform pg_temp.prueba('Otro cliente no reporta pagos', marina, format('select public.report_payment(%L, 10000, %L)', i1, rec), '.');
   perform pg_temp.prueba('Un monto negativo no pasa', lucia, format('select public.report_payment(%L, -5, %L)', i1, rec), 'monto');
   perform pg_temp.prueba('El cliente reporta su pago y no queda confirmado', lucia, format('select public.report_payment(%L, 10000, %L)', i1, rec), null, format('(select status = ''en_revision'' from public.payments where receipt_id = %L)', rec));
-  perform pg_temp.prueba('El mismo comprobante no se usa dos veces', lucia, format('select public.report_payment(%L, 10000, %L)', i2, rec), 'ya se usó');
+  perform pg_temp.prueba('El mismo comprobante no se usa dos veces', lucia, format('select public.report_payment(%L, 10000, %L)', i1, rec), 'ya se usó');
   select id into p1 from public.payments;
   perform pg_temp.ve('Finanzas ve el pago en su lista', fin, 'select count(*) from public.payments_to_review()', 1);
   perform pg_temp.ve('Otro cliente no ve el pago', marina, 'select count(*) from public.payments', 0);
@@ -117,6 +117,9 @@ begin
   perform pg_temp.prueba('Finanzas confirma', fin, format('select public.review_payment(%L, true, 10000, ''RASTREO1'')', p1), null, format('(select status = ''confirmado'' from public.payments where id = %L)', p1));
   perform pg_temp.prueba('No se revisa dos veces', fin, format('select public.review_payment(%L, false, null, null, ''x'')', p1), 'ya se revisó');
   perform pg_temp.prueba('Una parte ya cubierta no recibe otro pago', lucia, format('select public.report_payment(%L, 10000, %L)', i1, rec2), 'ya está cubierto');
+  -- Con 20261229_avance_abre_pago.sql el saldo se reporta cuando un avance lo abre.
+  perform pg_temp.prueba('El saldo todavía no toca', lucia, format('select public.report_payment(%L, 13510.18, %L)', i2, rec2), 'todavía no toca');
+  perform pg_temp.prueba('El asesor registra la entrada a fábrica y abre el saldo', daniel, format('select public.add_tracking(_req => %L, _stage => ''en_fabrica'', _on => %L, _place => ''Guangzhou'', _opens => %L)', ropa, hoy, i2));
   perform pg_temp.prueba('El cliente reporta el saldo', lucia, format('select public.report_payment(%L, 13510.18, %L)', i2, rec2));
   select id into p2 from public.payments where receipt_id = rec2;
   perform pg_temp.prueba('La misma clave de rastreo no cuenta dos veces', fin, format('select public.review_payment(%L, true, 13510.18, ''rastreo1'')', p2), 'ya se usó');
@@ -129,16 +132,16 @@ begin
   -- Avance
   perform pg_temp.prueba('El cliente no registra avance', lucia, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'')', ropa, hoy), '.');
   perform pg_temp.prueba('Logística sin asignar no registra avance', logi, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'')', ropa, hoy), '.');
-  perform pg_temp.prueba('No se brinca una etapa', daniel, format('select public.add_tracking(%L, ''en_camino'', %L, ''Guangzhou'')', ropa, hoy), 'en orden');
+  perform pg_temp.prueba('No se brinca una etapa', daniel, format('select public.add_tracking(%L, ''aduana'', %L, ''Guangzhou'')', ropa, hoy), 'en orden');
   perform pg_temp.prueba('No se anota una fecha futura', daniel, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'')', ropa, hoy + 1), 'fecha');
-  perform pg_temp.prueba('Con el primer pago entra a fábrica', daniel, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'')', ropa, hoy), null, format('(select stage = ''en_fabrica'' from public.requests where id = %L)', ropa));
+  perform pg_temp.prueba('Sigue en fábrica con otro avance', daniel, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'')', ropa, hoy), null, format('(select stage = ''en_fabrica'' from public.requests where id = %L)', ropa));
   perform pg_temp.prueba('El asesor suma a logística', daniel, format('select public.set_request_staff(%L, %L)', ropa, logi));
   perform pg_temp.prueba('Logística asignada sí registra', logi, format('select public.add_tracking(%L, ''en_camino'', %L, ''Shenzhen'')', ropa, hoy));
   select max(id) into e1 from public.tracking_events;
   perform pg_temp.prueba('Logística no regresa una etapa', logi, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'', ''Error'', null, %s)', ropa, hoy, e1), 'Solo dirección');
   perform pg_temp.prueba('Dirección la regresa con motivo', paula, format('select public.add_tracking(%L, ''en_fabrica'', %L, ''Guangzhou'', ''Aún no salía'', null, %s)', ropa, hoy, e1), null, format('(select stage = ''en_fabrica'' from public.requests where id = %L)', ropa));
   perform pg_temp.prueba('El avance no se borra ni con acceso directo', null, 'delete from public.tracking_events', 'no se cambia');
-  perform pg_temp.ve('El cliente ve los tres avances', lucia, 'select count(*) from public.tracking_events', 3);
+  perform pg_temp.ve('El cliente ve los cuatro avances', lucia, 'select count(*) from public.tracking_events', 4);
   perform pg_temp.ve('Otro cliente no ve ninguno', marina, 'select count(*) from public.tracking_events', 0);
   perform pg_temp.prueba('Dirección no cancela con un botón algo ya comprado', paula, format('select public.cancel_request(%L, ''x'')', ropa), 'Ya hay una cotización aprobada');
 

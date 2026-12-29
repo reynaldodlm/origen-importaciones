@@ -34,3 +34,20 @@ echo "== despues sobre la base de hoy"; (cd supabase/tests/local && psql -d "$ba
 for f in supabase/propuestas/*.sql; do correr -f "$f"; done
 echo "== Con las propuestas"; permisos
 for p in propuesta cotizar despues; do echo "== $p"; correr -f "supabase/tests/local/$p.sql"; done
+# El avance abre el siguiente pago (propuesta sola sobre la base de hoy), y su reversa deja todo como estaba.
+base3="origen_pruebas_avance_$$"
+createdb "$base3"
+trap 'dropdb "$base"; dropdb "$base2"; dropdb "$base3"' EXIT
+for f in supabase/tests/local/00_base_supabase.sql supabase/migrations/*.sql supabase/seed/demo_usuarios.sql \
+         supabase/seed/demo_solicitudes.sql; do psql -d "$base3" -v ON_ERROR_STOP=1 -q -f "$f"; done
+huella() { psql -d "$base3" -At -c "select md5(string_agg(x, '|' order by x)) from (
+  select p.oid::regprocedure::text || md5(p.prosrc) || coalesce(array_to_string(p.proacl, ','), '') as x
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
+  union all select table_name || '.' || column_name || data_type from information_schema.columns where table_schema = 'public'
+  union all select conname || pg_get_constraintdef(oid) from pg_constraint where connamespace = 'public'::regnamespace) h"; }
+antes=$(huella)
+psql -d "$base3" -v ON_ERROR_STOP=1 -q -f supabase/propuestas/20261229_avance_abre_pago.sql
+echo "== avance_pago sobre la base de hoy"; (cd supabase/tests/local && psql -d "$base3" -v ON_ERROR_STOP=1 -q -f avance_pago.sql)
+psql -d "$base3" -v ON_ERROR_STOP=1 -q -f supabase/reversas/avance_abre_pago.sql
+[[ "$(huella)" == "$antes" ]] && echo "== reversa: base igual que antes" || { echo "FALLA | la reversa no deja la base igual"; exit 1; }
+echo "== despues sobre la base de hoy, tras la reversa"; (cd supabase/tests/local && psql -d "$base3" -v ON_ERROR_STOP=1 -q -f despues_base.sql)
