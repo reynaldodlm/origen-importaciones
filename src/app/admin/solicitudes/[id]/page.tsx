@@ -104,6 +104,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
                 canEdit={quoteEditor}
                 scopeVersion={r.scope_version}
                 hasChosen={(opts ?? []).some((o) => o.chosen)}
+                chosenCost={(() => { const c = (opts ?? []).find((o) => o.chosen); return c && c.unit_cost !== null && c.currency ? { unit: Number(c.unit_cost), currency: c.currency } : null; })()}
+                pieces={piecesFrom(brief.cantidad)}
               />
             </>
           )}
@@ -222,4 +224,11 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
       </Cuerpo>
     </>
   );
+}
+
+/** Primera cifra entera de "Cuánto necesitas" (ej. "200 lámparas" → 200). */
+function piecesFrom(v?: string | null) {
+  const m = (v ?? "").replace(/[,.](?=\d{3}\b)/g, "").match(/\d+/);
+  const n = m ? Number(m[0]) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
 }

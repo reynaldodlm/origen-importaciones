@@ -102,9 +102,9 @@ export function CotizacionCliente({
           <>
             <AnimatePresence initial={false} mode="wait">
               {mode === "none" && (
-                <motion.div key="btns" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-2 sm:flex">
-                  <Button size="lg" className="w-full sm:w-auto" onClick={() => setMode("approve")}>Aprobar cotización</Button>
-                  <Button size="lg" variant="soft" className="w-full sm:w-auto" onClick={() => setMode("change")}>Pedir un cambio</Button>
+                <motion.div key="btns" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="sticky bottom-[calc(96px+env(safe-area-inset-bottom))] z-10 -mx-2 grid grid-cols-2 gap-2 rounded-[22px] bg-white/95 p-2 shadow-[0_12px_30px_-14px_rgba(3,13,28,0.35)] backdrop-blur sm:static sm:mx-0 sm:flex sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+                  <Button size="lg" className="w-full !px-3 sm:w-auto sm:!px-6" onClick={() => setMode("approve")}>Aprobar</Button>
+                  <Button size="lg" variant="soft" className="w-full !px-3 sm:w-auto sm:!px-6" onClick={() => setMode("change")}>Pedir un cambio</Button>
                 </motion.div>
               )}
               {mode === "approve" && (

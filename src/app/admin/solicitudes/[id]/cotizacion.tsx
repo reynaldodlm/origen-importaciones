@@ -31,9 +31,10 @@ function fromQuote(q: QuoteRow | undefined, items: QuoteItem[], parts: Installme
 }
 
 export function Cotizacion({
-  requestId, quotes, items, parts, canEdit, scopeVersion, hasChosen,
+  requestId, quotes, items, parts, canEdit, scopeVersion, hasChosen, chosenCost, pieces,
 }: {
   requestId: string; quotes: QuoteRow[]; items: QuoteItem[]; parts: Installment[]; canEdit: boolean; scopeVersion: number; hasChosen: boolean;
+  chosenCost?: { unit: number; currency: string } | null; pieces?: number | null;
 }) {
   const draft = quotes.find((q) => q.status === "borrador");
   const sent = quotes.filter((q) => q.sent_at).sort((a, b) => b.version - a.version);
@@ -50,6 +51,22 @@ export function Cotizacion({
   const total = useMemo(() => totalMxn(form.items.filter((i) => i.amount.trim()), usesUsd ? form.fx : 1), [form.items, form.fx, usesUsd]);
   const partsSum = form.parts.reduce((s, p) => s + Math.round(Number(p.amount_mxn || 0) * 100), 0) / 100;
   const balanced = total > 0 && Math.abs(partsSum - total) < 0.005;
+  // Resumen interno de ganancia. Solo lo ve el equipo; nada de esto llega a la app del cliente.
+  const margin = useMemo(() => {
+    const fx = Number(form.fx);
+    const rate = (c: string) => (c === "MXN" ? 1 : c === "USD" && fx > 0 ? fx : NaN);
+    const sum = (concept: string) => form.items.filter((i) => i.concept === concept && i.amount.trim()).reduce((t, i) => t + Number(i.amount) * rate(i.currency), 0);
+    const prod = sum("producto");
+    const serv = sum("servicio");
+    let missing: string | null = null;
+    if (!chosenCost) missing = "Elige una fábrica con costo para ver la ganancia.";
+    else if (!pieces) missing = "Falta la cantidad de piezas en la solicitud para calcular el costo.";
+    else if (!Number.isFinite(rate(chosenCost.currency))) missing = chosenCost.currency === "USD" ? "Escribe el tipo de cambio para pasar el costo de la fábrica a pesos." : `La fábrica cotiza en ${chosenCost.currency} y aquí solo hay tipo de cambio de dólares; no calculo la ganancia.`;
+    else if (!Number.isFinite(prod) || !Number.isFinite(serv)) missing = "Escribe el tipo de cambio para calcular los montos en dólares.";
+    const cost = !missing && chosenCost && pieces ? chosenCost.unit * pieces * rate(chosenCost.currency) : null;
+    return { prod, serv, cost, missing, inProd: cost !== null ? prod - cost : null };
+  }, [chosenCost, pieces, form.items, form.fx]);
+  const costWarn = margin.cost !== null && margin.prod > 0 && margin.prod <= margin.cost;
 
   const setItem = (i: number, patch: Partial<ItemDraft>) => { setSaved(null); setForm((f) => ({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) })); };
   const setPart = (i: number, patch: Partial<PartDraft>) => { setSaved(null); setForm((f) => ({ ...f, parts: f.parts.map((x, j) => (j === i ? { ...x, ...patch } : x)) })); };
@@ -160,6 +177,24 @@ export function Cotizacion({
                 </div>
               )}
 
+              {chosenCost && (
+                <div className="rounded-[20px] border border-dashed border-line p-4">
+                  <p className="flex items-center gap-2 text-[13px] font-semibold"><Icon.Lock size={13} /> Ganancia · solo la ve tu equipo</p>
+                  {margin.missing ? (
+                    <p className="mt-2 text-[13px] text-ink-2">{margin.missing}</p>
+                  ) : (
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] sm:grid-cols-4">
+                      <div><dt className="text-[11px] text-ink-2">Costo de la fábrica</dt><dd className="tabular font-medium">{fmtMoney(margin.cost ?? 0)}</dd><dd className="text-[11px] text-ink-2">{fmtMoney(chosenCost.unit, chosenCost.currency)} × {pieces} piezas</dd></div>
+                      <div><dt className="text-[11px] text-ink-2">En el producto</dt><dd className={cx("tabular font-medium", (margin.inProd ?? 0) <= 0 && "text-pending-ink")}>{fmtMoney(margin.inProd ?? 0)}</dd></div>
+                      <div><dt className="text-[11px] text-ink-2">En el servicio</dt><dd className="tabular font-medium">{fmtMoney(margin.serv)}</dd></div>
+                      <div><dt className="text-[11px] text-ink-2">Ganancia total</dt><dd className="tabular font-semibold">{fmtMoney((margin.inProd ?? 0) + margin.serv)}</dd></div>
+                    </dl>
+                  )}
+                  {costWarn && <p className="mt-3 rounded-[14px] bg-pending/12 px-3 py-2 text-[13px] text-pending-ink">Producto va al costo de la fábrica o por debajo. Así el cliente puede deducir ese costo. Puedes enviarla igual.</p>}
+                  <p className="mt-2 text-[11px] text-ink-2">Esta cuenta solo toma Producto y Nuestro servicio; los demás conceptos no entran.</p>
+                </div>
+              )}
+
               <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-[22px] bg-ink px-5 py-4 text-white">
                 <span className="text-[13px] text-white/70">Total en pesos</span>
                 <span className="figure text-[28px] font-semibold">{fmtMoney(total)}</span>
@@ -191,7 +226,10 @@ export function Cotizacion({
               </div>
 
               <div className="grid gap-2 sm:grid-cols-[180px_1fr]">
-                <Field label="Vale hasta"><input type="date" className={inputCls} min={todayMx()} value={form.validUntil} onChange={(e) => setTop({ validUntil: e.target.value })} /></Field>
+                <Field label="Vale hasta">
+                  <input type="date" className={inputCls} min={todayMx()} value={form.validUntil} onChange={(e) => setTop({ validUntil: e.target.value })} />
+                  {form.validUntil && <span className="mt-1 block text-[12px] text-ink-2">{fmtDay(form.validUntil)}</span>}
+                </Field>
                 <Field label="Notas para el cliente"><input className={inputCls} value={form.notes} onChange={(e) => setTop({ notes: e.target.value })} placeholder="Opcional" /></Field>
               </div>
 

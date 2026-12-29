@@ -130,7 +130,7 @@ function OptionRow({ requestId, o, canEdit }: { requestId: string; o: SupplierOp
           </p>
           {o.chosen && <p className="text-[12px] font-medium text-progress-ink">Elegida para cotizar</p>}
         </div>
-        <p className="figure text-[18px] font-semibold">{o.unit_cost !== null ? fmtMoney(o.unit_cost, o.currency ?? "") : <span className="text-[13px] font-normal text-ink-2">Sin costo aún</span>}</p>
+        <p className="figure text-[18px] font-semibold">{o.unit_cost !== null ? <>{fmtMoney(o.unit_cost, o.currency ?? "")} <span className="text-[12px] font-normal text-ink-2">por pieza</span></> : <span className="text-[13px] font-normal text-ink-2">Sin costo aún</span>}</p>
       </div>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-[13px]">
         <div><dt className="text-[11px] text-ink-2">Mínimo</dt><dd className="font-medium">{o.min_quantity ?? "Sin dato"}</dd></div>
