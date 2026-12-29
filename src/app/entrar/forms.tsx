@@ -39,7 +39,18 @@ export function Field({
   );
 }
 
-export function AuthForms({ initialMode, next, registroAbierto = true }: { initialMode: "entrar" | "crear"; next: string; registroAbierto?: boolean }) {
+export function AuthForms({
+  initialMode,
+  next,
+  registroAbierto = true,
+  cotizando = false,
+}: {
+  initialMode: "entrar" | "crear";
+  next: string;
+  registroAbierto?: boolean;
+  /** Viene de la portada con una solicitud a medias. */
+  cotizando?: boolean;
+}) {
   const [mode, setMode] = useState(registroAbierto ? initialMode : "entrar");
   const [loginState, loginAction, loginPending] = useActionState<AuthState, FormData>(signIn, undefined);
   const [signupState, signupAction, signupPending] = useActionState<AuthState, FormData>(signUp, undefined);
@@ -47,13 +58,22 @@ export function AuthForms({ initialMode, next, registroAbierto = true }: { initi
 
   return (
     <div>
-      <h1 className="cond text-[36px] leading-[1.04] sm:text-[46px]">{mode === "entrar" ? "Qué gusto verte" : "Empecemos"}</h1>
-      <p className="mt-2 text-[15px] text-ink-2">{mode === "entrar" ? "Entra para ver tus operaciones." : "Crea tu cuenta en un minuto."}</p>
-
-      {!registroAbierto && (
-        <p className="mt-5 rounded-[16px] bg-[#F3F1E4] px-4 py-3 text-[14px] leading-snug text-ink-2">
-          Es una demostración: todavía no se pueden crear cuentas. Para verla por dentro, usa el acceso de demostración de abajo.
-        </p>
+      {registroAbierto ? (
+        <>
+          <h1 className="cond text-[36px] leading-[1.04] sm:text-[46px]">
+            {mode === "crear" ? "Empecemos" : cotizando ? "Manda tu solicitud" : "Qué gusto verte"}
+          </h1>
+          <p className="mt-2 text-[15px] text-ink-2">
+            {mode === "crear"
+              ? "Crea tu cuenta en un minuto."
+              : cotizando
+                ? "Entra o crea tu cuenta y la encuentras con lo que ya contestaste."
+                : "Entra para cotizar o ver tus operaciones."}
+          </p>
+        </>
+      ) : (
+        // En la demostración el acceso de prueba va arriba; esto queda para quien ya tiene cuenta.
+        <h2 className="text-[15px] font-semibold text-ink">¿Ya tienes cuenta? Entra con tu correo</h2>
       )}
 
       {registroAbierto && (

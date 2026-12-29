@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { loadQueue } from "@/lib/admin-data";
-import { BUCKETS } from "@/lib/colas";
+import { BUCKETS, tocaAlEquipo } from "@/lib/colas";
 import { Reveal } from "@/components/reveal";
 import { Cuerpo } from "@/components/page-header";
 import { Barra, Encabezado, EtapaPill, Fila, Kpi, Lista, NotaFuente, Pill, Tarjeta, Vacio, VerTodo } from "@/components/negocio/piezas";
@@ -48,12 +48,15 @@ export default async function Mando() {
   // Solicitudes que de verdad entran por la portada (base de datos).
   const reales = (await loadQueue(s.supabase)).filter((x) => x.status !== "cancelada");
   const colas = BUCKETS.map((b) => ({ ...b, n: reales.filter(b.test).length }));
+  // Las solicitudes de clientes que esperan al equipo van primero en «Hoy toca»: son gente real esperando respuesta.
+  const porAtender = reales.filter(tocaAlEquipo).slice(0, 5);
+  const totalHoy = hoy.length + reales.filter(tocaAlEquipo).length;
 
   return (
     <>
       <Encabezado
         label={`${fecha[0].toUpperCase()}${fecha.slice(1)}${first ? ` · Hola, ${first}` : ""}`}
-        titulo={hoy.length ? `${hoy.length} cosas por mover hoy` : "Todo al día"}
+        titulo={totalHoy ? `${totalHoy} ${totalHoy === 1 ? "cosa" : "cosas"} por mover hoy` : "Todo al día"}
         acento={atrasadas ? `${atrasadas} ${atrasadas === 1 ? "ya atrasada" : "ya atrasadas"}` : undefined}
         negocio={n}
       />
@@ -92,7 +95,25 @@ export default async function Mando() {
 
           <Reveal delay={0.05} className="lg:col-span-7">
             <Tarjeta titulo="Hoy toca" accion={<VerTodo href="/admin/operaciones">Operaciones</VerTodo>}>
-              {hoy.length === 0 && (
+              {porAtender.length > 0 && (
+                <div className="mb-2">
+                  <p className="px-2 pb-1 text-[12px] font-semibold text-ink-2">Solicitudes de clientes</p>
+                  <Lista>
+                    {porAtender.map((r) => (
+                      <Fila
+                        key={r.id}
+                        href={`/admin/solicitudes/${r.id}`}
+                        tono={r.status === "enviada" ? "action" : "review"}
+                        titulo={r.status === "enviada" ? `Tomar la solicitud nueva: ${r.title}` : `Resolver lo que contestó el cliente: ${r.title}`}
+                        sub={`${r.code} · ${r.organizations?.name ?? "Cliente"}`}
+                        derecha={<Pill tono={r.status === "enviada" ? "action" : "muted"}>{r.status === "enviada" ? "Nueva" : "Por resolver"}</Pill>}
+                      />
+                    ))}
+                  </Lista>
+                  {n.fuente === "ejemplo" && hoy.length > 0 && <p className="px-2 pb-1 pt-2 text-[12px] font-semibold text-ink-2">Del negocio de ejemplo</p>}
+                </div>
+              )}
+              {hoy.length === 0 && porAtender.length === 0 && (
                 <Vacio>Nada vence hoy. {luego.length ? "Abajo está lo que sigue." : "Lo que anotes en «Lo que sigue» de cada operación aparece aquí."}</Vacio>
               )}
               <Lista>

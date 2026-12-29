@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export type Membership = {
@@ -35,7 +36,11 @@ export async function requireClient() {
   if (!s) redirect("/entrar?siguiente=/app");
   // Una persona del equipo sin cuenta de cliente va a su sistema: la app del cliente
   // muestra solo lo de su propia organización.
-  if (s.memberships.length === 0 && s.staffRoles.length > 0) redirect("/admin");
+  if (s.memberships.length === 0 && s.staffRoles.length > 0) {
+    // Si venía a cotizar (por ejemplo, desde la portada), se le explica y se guarda lo que contestó.
+    const ruta = (await headers()).get("x-ruta") ?? "";
+    redirect(ruta.startsWith("/app/traer") ? `/entrar/equipo?siguiente=${encodeURIComponent(ruta)}` : "/admin");
+  }
   return s;
 }
 

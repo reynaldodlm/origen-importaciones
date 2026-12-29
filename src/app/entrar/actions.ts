@@ -106,6 +106,13 @@ export async function signInDemo(form: FormData) {
   redirect(persona.area === "admin" ? "/admin" : destinoSeguro(form.get("siguiente")));
 }
 
+/** Sale de la cuenta del equipo y vuelve a Entrar con la solicitud de la portada guardada. */
+export async function salirParaCotizar(form: FormData) {
+  const supabase = await supabaseServer();
+  await supabase.auth.signOut();
+  redirect(`/entrar?siguiente=${encodeURIComponent(destinoSeguro(form.get("siguiente")))}`);
+}
+
 export async function signOut() {
   const supabase = await supabaseServer();
   await supabase.auth.signOut();

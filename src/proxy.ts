@@ -4,7 +4,14 @@ import { createServerClient } from "@supabase/ssr";
 // Revisión optimista: renueva la sesión y manda a /entrar si no hay usuario.
 // La autorización real vive en el servidor (layouts) y en la base (RLS + funciones).
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  // Ruta pedida (con su ?…): la usa requireClient para no perder lo que alguien contestó en la portada.
+  const ruta = request.nextUrl.pathname + request.nextUrl.search;
+  const conRuta = () => {
+    const h = new Headers(request.headers);
+    h.set("x-ruta", ruta);
+    return { headers: h };
+  };
+  let response = NextResponse.next({ request: conRuta() });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
@@ -14,7 +21,7 @@ export async function proxy(request: NextRequest) {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = NextResponse.next({ request: conRuta() });
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
