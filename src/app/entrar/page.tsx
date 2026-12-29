@@ -50,7 +50,7 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
         </div>
       )}
 
-      <AuthForms initialMode={mode} next={next} />
+      <AuthForms initialMode={mode} next={next} registroAbierto={!demoEnabled()} />
 
       {demoEnabled() && (
         <div className="mt-10">
