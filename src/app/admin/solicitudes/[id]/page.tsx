@@ -3,18 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/session";
 import { FIELDS, TEXTILE_TYPES, eventsFor, shownStage, type Brief, type FieldKey } from "@/lib/brief";
-import { CertaintyTag, StatusPill, fmtDate, cx } from "@/components/ui";
+import { CertaintyTag, StatusPill, fmtDate, fmtMoney, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
 import { Proveedores, type SupplierOption } from "./proveedores";
 import { Cotizacion } from "./cotizacion";
 import { Seguimiento } from "./seguimiento";
 import type { TrackEvent } from "@/lib/seguimiento";
-import { payState, type PaymentRow, type InstallmentRow } from "@/lib/pagos";
+import { pagosAtrasados, payState, type PaymentRow, type InstallmentRow } from "@/lib/pagos";
 import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
 import { Journey } from "@/components/journey";
 import { JOURNEY, journeyAt } from "@/lib/journey";
 import { Icon } from "@/components/icons";
 import { Cuerpo, PageHeader } from "@/components/page-header";
+
+const STAGE_NAME: Record<string, string> = { en_fabrica: "En fábrica", en_camino: "En camino", aduana: "Aduana", entregada: "Entregada" };
 
 export const metadata: Metadata = { title: "Solicitud" };
 
@@ -102,6 +104,13 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
         .sort((a, b) => a.position - b.position)
         .find((i) => !openedIds.has(i.id) && payState(i, (pays ?? []) as PaymentRow[]).state !== "pagado") ?? null)
     : null;
+  const atrasados = approvedQ
+    ? pagosAtrasados(
+        r.stage,
+        ((qparts ?? []) as InstallmentRow[]).filter((i) => i.quote_id === approvedQ.id),
+        (pays ?? []) as PaymentRow[],
+      )
+    : [];
   const leads = s.staffRoles.includes("direccion");
   const trackEditor = s.staffRoles.some((x) => ["direccion", "asesor", "logistica", "almacen"].includes(x));
   const quoteEditor = leads || (s.staffRoles.includes("asesor") && r.advisor_id === s.uid);
@@ -149,6 +158,22 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           <div className="grid min-w-0 gap-3">
             {scoped && (
               <>
+                {atrasados.length > 0 && (
+                  <div role="status" className="rounded-[22px] bg-pending/12 px-5 py-4 text-pending-ink">
+                    <p className="flex items-center gap-2 text-[15px] font-semibold">
+                      El pedido ya va en «{STAGE_NAME[r.stage] ?? r.stage}» y falta dinero de antes
+                    </p>
+                    <ul className="mt-2 grid gap-1 text-[14px]">
+                      {atrasados.map(({ i, st }) => (
+                        <li key={i.id}>
+                          Pago {i.position}: {i.label} · faltan {fmtMoney(st.remaining)}
+                          {st.state === "en_revision" ? " (hay un comprobante en revisión)" : ""}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 text-[13px] text-pending-ink/80">Revisa con el cliente y con Finanzas antes del siguiente avance.</p>
+                  </div>
+                )}
                 {approvedQ && (
                   <Seguimiento
                     requestId={r.id}

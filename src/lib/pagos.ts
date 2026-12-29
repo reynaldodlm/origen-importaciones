@@ -30,3 +30,21 @@ export function payState(i: InstallmentRow, payments: PaymentRow[]) {
   else if (mine[0]?.status === "rechazado") state = "rechazado";
   return { state, paid, remaining, review, last: mine[0] ?? null, history: mine };
 }
+
+const ETAPAS = ["solicitud", "alcance", "proveedores", "cotizacion", "pago", "en_fabrica", "en_camino", "aduana", "entregada"];
+
+/**
+ * Pagos que ya debían estar cubiertos para la etapa en que va el pedido:
+ * el anticipo desde «En fábrica», y cualquier pago que no sea el último desde «En camino».
+ * Un pago en revisión cuenta como pendiente: el dinero todavía no está confirmado.
+ */
+export function pagosAtrasados(stage: string, installments: InstallmentRow[], payments: PaymentRow[]) {
+  const at = ETAPAS.indexOf(stage);
+  if (at < ETAPAS.indexOf("en_fabrica") || installments.length === 0) return [];
+  const ultimo = Math.max(...installments.map((i) => i.position));
+  return installments
+    .filter((i) => i.position === 1 || (at >= ETAPAS.indexOf("en_camino") && i.position < ultimo))
+    .map((i) => ({ i, st: payState(i, payments) }))
+    .filter(({ st }) => st.state !== "pagado")
+    .sort((a, b) => a.i.position - b.i.position);
+}
