@@ -4,7 +4,7 @@ import { loadQueue } from "@/lib/admin-data";
 import { BUCKETS } from "@/lib/colas";
 import { Reveal } from "@/components/reveal";
 import { Cuerpo } from "@/components/page-header";
-import { Barra, Encabezado, EtapaPill, Fila, Kpi, Lista, NotaFuente, Pill, Tarjeta, VerTodo } from "@/components/negocio/piezas";
+import { Barra, Encabezado, EtapaPill, Fila, Kpi, Lista, NotaFuente, Pill, Tarjeta, Vacio, VerTodo } from "@/components/negocio/piezas";
 import { cx } from "@/components/ui";
 import {
   avanceEnvio,
@@ -39,7 +39,7 @@ export default async function Mando() {
   const quien = deudores(ops, n.cliente);
   const etapas = porEtapa(ops);
   const ganancias = ops.filter((o) => precio(o) && o.etapa !== "cotizacion").sort((a, b) => (b.ganancia ?? 0) - (a.ganancia ?? 0));
-  const maxG = Math.max(...ganancias.map((o) => o.ganancia ?? 0));
+  const maxG = Math.max(1, ...ganancias.map((o) => o.ganancia ?? 0));
 
   // Solicitudes que de verdad entran por la portada (base de datos).
   const reales = (await loadQueue(s.supabase)).filter((x) => x.status !== "cancelada");
@@ -62,7 +62,7 @@ export default async function Mando() {
                 k="Te deben hoy"
                 tono="action"
                 v={pesosCorto(r.teDeben)}
-                sub={`${quien.length} clientes · ${pesosCorto(r.vencido)} vencido`}
+                sub={`${quien.length} ${quien.length === 1 ? "cliente" : "clientes"} · ${pesosCorto(r.vencido)} vencido`}
               />
               <Kpi
                 href="/admin/dinero#ganancia"
@@ -72,12 +72,21 @@ export default async function Mando() {
                 sub={`Margen ${pct(r.margen)} sobre ${pesosCorto(r.ventas)} vendidos`}
               />
               <Kpi href="/admin/envios" k="En camino" tono="pending" v={r.enCamino.length} sub={`${r.porSalir.length} más por salir de fábrica`} />
-              <Kpi href="/admin/dinero#fabricas" k="Debes a fábricas" tono="review" v={pesosCorto(r.debesFabricas)} sub="Se paga al aprobar calidad" />
+              <Kpi
+                href="/admin/dinero#fabricas"
+                k="Debes a fábricas"
+                tono="review"
+                v={pesosCorto(r.debesFabricas)}
+                sub={r.debesFabricas ? "Lo que falta pagar a las fábricas" : "Nada pendiente con fábricas"}
+              />
             </div>
           </Reveal>
 
           <Reveal delay={0.05} className="lg:col-span-7">
             <Tarjeta titulo="Hoy toca" accion={<VerTodo href="/admin/operaciones">Operaciones</VerTodo>}>
+              {hoy.length === 0 && (
+                <Vacio>Nada vence hoy. {luego.length ? "Abajo está lo que sigue." : "Lo que anotes en «Lo que sigue» de cada operación aparece aquí."}</Vacio>
+              )}
               <Lista>
                 {hoy.map((p) => (
                   <Fila
@@ -112,6 +121,7 @@ export default async function Mando() {
           <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3 lg:col-span-5">
             <Reveal delay={0.08}>
               <Tarjeta titulo="Quién te debe" accion={<VerTodo href="/admin/dinero#te-deben" />}>
+                {quien.length === 0 && <Vacio>Nadie te debe hoy.</Vacio>}
                 <Lista>
                   {quien.map((d) => (
                     <Fila
@@ -130,6 +140,7 @@ export default async function Mando() {
             <Reveal delay={0.1}>
               <Tarjeta titulo="Viene en camino" accion={<VerTodo href="/admin/envios" />}>
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
+                  {r.enCamino.length === 0 && <Vacio>Nada viene en camino ahora. Aquí aparece cuando anotes la salida de un envío.</Vacio>}
                   {r.enCamino.map((o) => (
                     <Link key={o.codigo} href={`/admin/operaciones/${o.codigo}`} className="group rounded-[16px] px-2 py-3 transition-colors hover:bg-mist/60">
                       <span className="flex items-center justify-between gap-3">

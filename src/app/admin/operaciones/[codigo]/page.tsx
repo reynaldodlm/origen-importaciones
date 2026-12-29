@@ -26,6 +26,53 @@ import { negocio, detalleReal } from "@/lib/negocio-real";
 import type { Negocio } from "@/lib/negocio";
 import { requireStaff } from "@/lib/session";
 import { Acciones } from "@/components/negocio/acciones";
+import { STAGE_COPY } from "@/lib/brief";
+import { STAGE_IDS } from "@/lib/journey";
+
+/** Hasta qué etapa del cliente debería ir, según lo anotado en el panel. */
+const CLIENTE_DEBERIA: Partial<Record<EtapaId, string>> = {
+  produccion: "en_fabrica",
+  calidad: "en_fabrica",
+  transito: "en_camino",
+  aduana: "aduana",
+  almacen: "aduana",
+  entregada: "entregada",
+};
+
+/** Lo que ve el cliente en su app y si se quedó atrás de lo que anotó el equipo. */
+function LoQueVeElCliente({ o }: { o: Operacion }) {
+  const ve = o.etapaCliente ?? "solicitud";
+  const deberia = CLIENTE_DEBERIA[o.etapa];
+  const idx = (x: string) => STAGE_IDS.indexOf(x as (typeof STAGE_IDS)[number]);
+  const atras = deberia && idx(ve) < idx(deberia);
+  const label = (x: string) => STAGE_COPY[x]?.label ?? ({ solicitud: "Solicitud enviada", alcance: "Alcance definido" } as Record<string, string>)[x] ?? x;
+  return (
+    <div
+      className={cx(
+        "flex flex-wrap items-center gap-3 rounded-[24px] p-4 sm:p-5",
+        atras ? "bg-action/10 shadow-[inset_0_0_0_1px_rgba(226,90,31,.35)]" : "bg-white shadow-[inset_0_0_0_1px_var(--color-line)]",
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12px] font-medium text-ink-2">Lo que ve el cliente en su app</span>
+        <span className="mt-0.5 block text-[15px] font-semibold leading-snug">
+          {atras ? `Todavía ve «${label(ve)}». Lo anotado aquí ya va en «${label(deberia!)}».` : `«${label(ve)}». Va al día con lo anotado.`}
+        </span>
+        {atras && (
+          <span className="mt-1 block text-[12.5px] text-ink-2">
+            Registra el avance para que lo vea. Si ese avance pide un pago, se le abre en ese momento.
+          </span>
+        )}
+      </span>
+      <Link
+        href={`/admin/solicitudes/${o.id}`}
+        className={cx("shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-semibold", atras ? "bg-action text-white" : "bg-mist text-ink")}
+      >
+        {atras ? "Avisar al cliente" : "Ver su expediente"}
+      </Link>
+    </div>
+  );
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
   const n = await negocio();
@@ -109,7 +156,7 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
         }
         titulo={o.cantidad ? `${o.producto}, ${o.cantidad}` : o.producto}
         acento={etapaLabel(o.etapa)}
-        ejemplo
+        negocio={n}
       >
         <p className="relative mt-3 -ml-3 inline-flex rounded-full bg-[#F3F1E4]/90 px-3 py-1 text-[14px] text-ink-2 backdrop-blur-sm">
           {c.nombre} · {o.origen === o.pais ? o.pais : `${o.origen}, ${o.pais}`} → {o.destino}
@@ -130,6 +177,12 @@ export default async function OperacionDetalle({ params }: { params: Promise<{ c
                   <span className="mt-0.5 block text-[16px] font-semibold leading-snug sm:text-[18px]">{o.siguiente.texto}</span>
                 </span>
               </div>
+            </Reveal>
+          )}
+
+          {n.fuente === "real" && o.id && (
+            <Reveal delay={0.01} className="lg:col-span-12">
+              <LoQueVeElCliente o={o} />
             </Reveal>
           )}
 

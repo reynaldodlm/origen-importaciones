@@ -84,6 +84,8 @@ export type Operacion = {
   eventos: Evento[];
   /** Solo en el negocio real: el id de la solicitud en la base. */
   id?: string;
+  /** Solo en el negocio real: la etapa que ve el cliente en su app. */
+  etapaCliente?: string;
 };
 
 export const CLIENTES: Cliente[] = [

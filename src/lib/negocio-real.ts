@@ -207,6 +207,7 @@ export function aOperacion(b: FilaTablero, d: Detalle | null): Operacion {
 
   return {
     id: b.request_id,
+    etapaCliente: b.stage,
     codigo: b.code,
     producto: b.title,
     cantidad: "",
