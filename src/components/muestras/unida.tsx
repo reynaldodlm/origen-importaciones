@@ -8,6 +8,7 @@ import { ALTO, ContenedorLado, HUECO, LARGO } from "./contenedor-lado";
 import { CARRO_X, CONT, Grua, PISO, SEP_H, TRAILER_CAJA_Y, Trailer } from "./grua";
 import { CLIENTE, DESTINO, Marca, Rotulo, TITULO } from "./comunes";
 import { LUGARES, RUTAS, VISTA } from "@/lib/rutas-ejemplo";
+import { cx } from "@/components/ui";
 
 /**
  * Portada unida: una sola historia que se baja.
@@ -254,6 +255,10 @@ function ParteContenedor({
 
   const rutas = useMemo(() => rutasDe(r.desde, false), [r.desde]);
   const e = escenario(tam.w, tam.h);
+  // En celular el contenedor sale de la pantalla a propósito; lo que se contesta va solo en la parte que se ve.
+  const huecoIzq = e.izq + (HUECO.x / LARGO) * e.largo;
+  const huecoAncho = (HUECO.w / LARGO) * e.largo;
+  const huecoVisible = tam.w ? Math.min(huecoAncho, tam.w - huecoIzq - 14) : huecoAncho;
 
   const contestar = (v: string) => {
     if (!pendiente || !v.trim()) return;
@@ -262,6 +267,72 @@ function ParteContenedor({
     setTexto("");
     if (preguntas.filter((p) => p !== pendiente && !r[p.id]).length === 0) alTerminar();
   };
+
+  const preguntasUI = (claro: boolean) => (
+    <AnimatePresence mode="wait">
+      {pendiente ? (
+        <motion.form
+          key={pendiente.id}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            contestar(texto);
+          }}
+          className="w-full sm:max-w-[46%]"
+        >
+          <p className={cx("text-[12px]", claro ? "text-[#14201E]/55" : "text-white/60")}>
+            {hechas + 1} de {preguntas.length}
+          </p>
+          <p className="mt-1 text-[18px] font-semibold sm:text-[clamp(18px,1.5vw,22px)]">{pendiente.t}</p>
+          {pendiente.op ? (
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              {pendiente.op.map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  onClick={() => contestar(o)}
+                  className={cx(
+                    "h-11 rounded-full px-2 text-[14px] font-medium leading-tight ring-1 transition sm:px-4 sm:text-[15px]",
+                    claro
+                      ? "bg-white text-[#14201E] ring-[#14201E]/12 hover:bg-[#14201E] hover:text-white"
+                      : "bg-white/14 ring-white/25 hover:bg-white hover:text-[#111]",
+                  )}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-3 flex gap-2">
+              <input
+                autoFocus
+                value={texto}
+                onChange={(ev) => setTexto(ev.target.value)}
+                placeholder={pendiente.ph}
+                aria-label={pendiente.t}
+                className={cx(
+                  "h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-[16px] text-[#111] outline-none placeholder:text-[#111]/40 sm:px-5",
+                  claro && "ring-1 ring-[#14201E]/15 focus:ring-2 focus:ring-[#E4571E]",
+                )}
+              />
+              <button type="submit" className="h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold text-white sm:px-5" style={{ background: NARANJA }}>
+                Meter
+              </button>
+            </div>
+          )}
+        </motion.form>
+      ) : (
+        <motion.div key="listo" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="sm:max-w-[44%]">
+          <p className="text-[17px] font-semibold leading-snug sm:text-[clamp(18px,1.5vw,22px)]">Listo, ya va en tu contenedor.</p>
+          <p className={cx("mt-1 text-[13px] sm:text-[14px]", claro ? "text-[#14201E]/65" : "text-white/75")}>
+            {r.producto} · {r.cantidad} · desde {NOMBRE[desde]}
+          </p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <section ref={seccion} id="contenedor" className="relative h-[100svh] min-h-[620px] w-full scroll-mt-0 overflow-clip">
@@ -287,6 +358,11 @@ function ParteContenedor({
           Llena tu contenedor.
         </h2>
         <p className="mt-2 max-w-[34ch] text-[15px] text-[#14201E]/70 sm:text-[17px]">Cuéntanos qué buscas y cuánto, más o menos.</p>
+        {abrir && visto && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 text-[#14201E] sm:hidden">
+            {preguntasUI(true)}
+          </motion.div>
+        )}
       </div>
 
       <motion.div
@@ -304,7 +380,7 @@ function ParteContenedor({
             style={{
               left: `${(HUECO.x / LARGO) * 100}%`,
               top: `${(HUECO.y / (ALTO + 34)) * 100}%`,
-              width: `${(HUECO.w / LARGO) * 100}%`,
+              width: huecoVisible < huecoAncho ? huecoVisible : `${(HUECO.w / LARGO) * 100}%`,
               height: `${(HUECO.h / (ALTO + 34)) * 100}%`,
             }}
           >
@@ -335,67 +411,9 @@ function ParteContenedor({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.45 }}
-                  className="absolute inset-0 p-4 text-white sm:p-[4%]"
+                  className="absolute inset-0 hidden p-4 text-white sm:block sm:p-[4%]"
                 >
-                  <AnimatePresence mode="wait">
-                    {pendiente ? (
-                      <motion.form
-                        key={pendiente.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        onSubmit={(ev) => {
-                          ev.preventDefault();
-                          contestar(texto);
-                        }}
-                        className="w-full max-w-[calc(100vw-7rem)] sm:max-w-[46%]"
-                      >
-                        <p className="text-[12px] text-white/60">
-                          {hechas + 1} de {preguntas.length}
-                        </p>
-                        <p className="mt-1 text-[18px] font-semibold sm:text-[clamp(18px,1.5vw,22px)]">{pendiente.t}</p>
-                        {pendiente.op ? (
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            {pendiente.op.map((o) => (
-                              <button
-                                key={o}
-                                type="button"
-                                onClick={() => contestar(o)}
-                                className="h-11 rounded-full bg-white/14 px-4 text-[15px] font-medium ring-1 ring-white/25 transition hover:bg-white hover:text-[#111]"
-                              >
-                                {o}
-                              </button>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="mt-3 flex gap-2">
-                            <input
-                              autoFocus
-                              value={texto}
-                              onChange={(ev) => setTexto(ev.target.value)}
-                              placeholder={pendiente.ph}
-                              aria-label={pendiente.t}
-                              className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[16px] text-[#111] outline-none placeholder:text-[#111]/40"
-                            />
-                            <button
-                              type="submit"
-                              className="h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold text-white"
-                              style={{ background: NARANJA }}
-                            >
-                              Meter
-                            </button>
-                          </div>
-                        )}
-                      </motion.form>
-                    ) : (
-                      <motion.div key="listo" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-[46vw] sm:max-w-[44%]">
-                        <p className="text-[17px] font-semibold leading-snug sm:text-[clamp(18px,1.5vw,22px)]">Listo, ya va en tu contenedor.</p>
-                        <p className="mt-1 text-[13px] text-white/75 sm:text-[14px]">
-                          {r.producto} · {r.cantidad} · desde {NOMBRE[desde]}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {preguntasUI(false)}
                 </motion.div>
               )}
             </AnimatePresence>
