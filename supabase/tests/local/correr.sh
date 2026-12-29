@@ -23,11 +23,12 @@ echo "== Esquema actual"; permisos
 salida=$(psql -d "$base" -q -f supabase/tests/visibilidad.sql 2>&1 || true)
 echo "$salida" | grep -o "RESULTADOS.*"
 [[ "$salida" == *"TODO BIEN"* ]]
-# Proveedores, cotización y pago (ya en migraciones) sobre la base de hoy, sin las propuestas.
+# Proveedores, cotización y pago sobre la base de antes de avance-abre-pago, sin las propuestas.
 base2="origen_pruebas_base_$$"
 createdb "$base2"
 trap 'dropdb "$base"; dropdb "$base2"' EXIT
-for f in supabase/tests/local/00_base_supabase.sql supabase/migrations/*.sql supabase/seed/demo_usuarios.sql \
+# despues_base.sql prueba pagos sin la regla de avance-abre-pago; esa regla la prueba avance_pago.sql más abajo.
+for f in supabase/tests/local/00_base_supabase.sql $(ls supabase/migrations/*.sql | grep -v avance_abre_pago) supabase/seed/demo_usuarios.sql \
          supabase/seed/demo_solicitudes.sql; do
   psql -d "$base2" -v ON_ERROR_STOP=1 -q -f "$f"; done
 echo "== despues sobre la base de hoy"; (cd supabase/tests/local && psql -d "$base2" -v ON_ERROR_STOP=1 -q -f despues_base.sql)
@@ -38,7 +39,7 @@ for p in propuesta cotizar despues; do echo "== $p"; correr -f "supabase/tests/l
 base3="origen_pruebas_avance_$$"
 createdb "$base3"
 trap 'dropdb "$base"; dropdb "$base2"; dropdb "$base3"' EXIT
-for f in supabase/tests/local/00_base_supabase.sql supabase/migrations/*.sql supabase/seed/demo_usuarios.sql \
+for f in supabase/tests/local/00_base_supabase.sql $(ls supabase/migrations/*.sql | grep -v avance_abre_pago) supabase/seed/demo_usuarios.sql \
          supabase/seed/demo_solicitudes.sql; do psql -d "$base3" -v ON_ERROR_STOP=1 -q -f "$f"; done
 huella() { psql -d "$base3" -At -c "select md5(string_agg(x, '|' order by x)) from (
   select p.oid::regprocedure::text || md5(p.prosrc) || coalesce(array_to_string(p.proacl, ','), '') as x
@@ -46,7 +47,7 @@ huella() { psql -d "$base3" -At -c "select md5(string_agg(x, '|' order by x)) fr
   union all select table_name || '.' || column_name || data_type from information_schema.columns where table_schema = 'public'
   union all select conname || pg_get_constraintdef(oid) from pg_constraint where connamespace = 'public'::regnamespace) h"; }
 antes=$(huella)
-psql -d "$base3" -v ON_ERROR_STOP=1 -q -f supabase/propuestas/20261229_avance_abre_pago.sql
+psql -d "$base3" -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261229050710_avance_abre_pago.sql
 echo "== avance_pago sobre la base de hoy"; (cd supabase/tests/local && psql -d "$base3" -v ON_ERROR_STOP=1 -q -f avance_pago.sql)
 psql -d "$base3" -v ON_ERROR_STOP=1 -q -f supabase/reversas/avance_abre_pago.sql
 [[ "$(huella)" == "$antes" ]] && echo "== reversa: base igual que antes" || { echo "FALLA | la reversa no deja la base igual"; exit 1; }

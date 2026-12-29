@@ -1,5 +1,5 @@
--- PROPUESTA (no aplicada en la base real): el avance abre el siguiente pago.
--- Rey no la ha visto. Probada solo en una copia local con supabase/tests/local/avance_pago.sql.
+-- Aplicada en la base real el 2026-12-29 05:07 UTC con el sí de Rey (04:47 UTC «Sí, aplícalo»), versión 20261229050710.
+-- Antes estaba en supabase/propuestas/ (commit 6193792); el cuerpo no cambió. Probada con supabase/tests/local/avance_pago.sql.
 -- Reversa: supabase/reversas/avance_abre_pago.sql
 --
 -- Qué cambia:

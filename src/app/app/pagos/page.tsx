@@ -35,11 +35,17 @@ export default async function Pagos() {
   const { data: pays } = ids.length
     ? await s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").in("request_id", ids)
     : { data: [] };
+  // Después del anticipo, un pago toca cuando el asesor registra el avance que lo abre.
+  const openers = ids.length ? await s.supabase.from("tracking_events").select("id, corrects, opens_installment").in("request_id", ids) : null;
+  const gated = Boolean(openers && !openers.error);
+  const fixed = new Set((openers?.data ?? []).map((e) => e.corrects).filter(Boolean));
+  const opened = new Set((openers?.data ?? []).filter((e) => e.opens_installment && !fixed.has(e.id)).map((e) => e.opens_installment as string));
   type Part = InstallmentRow & { request_id: string; requests: { code: string; title: string | null } };
   const rows = ((parts ?? []) as unknown as Part[])
     .map((i) => ({ i, ...payState(i, (pays ?? []) as PaymentRow[]) }))
+    .map((r) => ({ ...r, cerrado: gated && r.i.position > 1 && r.state === "por_pagar" && !opened.has(r.i.id) }))
     .sort((a, b) => a.i.requests.code.localeCompare(b.i.requests.code) || a.i.position - b.i.position);
-  const count = (st: string) => rows.filter((r) => r.state === st || (st === "por_pagar" && r.state === "rechazado")).length;
+  const count = (st: string) => rows.filter((r) => !r.cerrado && (r.state === st || (st === "por_pagar" && r.state === "rechazado"))).length;
 
   if (rows.length) {
     return (
@@ -69,14 +75,18 @@ export default async function Pagos() {
                     </div>
                     <div className="text-right">
                       <p className="figure text-[17px] font-semibold">{fmtMoney(r.i.amount_mxn)}</p>
-                      <span className={cx("mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TONE[PAY_STATE[r.state].tone])}>{PAY_STATE[r.state].label}</span>
+                      {r.cerrado ? (
+                        <span className="mt-1 inline-block rounded-full bg-[#ECE8DA] px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">Aún no toca</span>
+                      ) : (
+                        <span className={cx("mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TONE[PAY_STATE[r.state].tone])}>{PAY_STATE[r.state].label}</span>
+                      )}
                     </div>
                   </Link>
                 </li>
               ))}
             </ul>
           </Reveal>
-          <p className="mt-3 text-[12px] text-ink-2">Subir un comprobante no confirma el pago: lo confirma finanzas cuando lo ve en el banco.</p>
+          <p className="mt-3 text-[12px] text-ink-2">Subir un comprobante no confirma el pago: lo confirma finanzas cuando lo ve en el banco. Un pago que aún no toca se abre cuando tu asesor registra el avance que lo pide.</p>
         </Cuerpo>
       </>
     );

@@ -28,7 +28,7 @@ function enQueVa(r: Req) {
     case "alcance_definido":
       if (r.quote === "cambio_pedido") return "Pediste un cambio. Tu asesor prepara una versión nueva.";
       if (r.reviewing) return "Subiste tu comprobante. Finanzas lo revisa.";
-      if (r.anticipo) return "Tu anticipo está confirmado.";
+      if (r.anticipo && r.stage === "pago") return "Tu anticipo está confirmado.";
       return STAGE_COPY[r.stage]?.client ?? "Ya sabemos qué buscar. Lo siguiente es encontrar la fábrica.";
     default:
       return STATUS_COPY[r.status]?.client ?? "";
@@ -70,6 +70,12 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
   const { data: pays } = approvedIds.length
     ? await s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").in("request_id", approvedIds)
     : { data: [] };
+  // Pagos después del anticipo: tocan cuando el asesor registra el avance que los abre (opens_installment).
+  const { data: openers } = approvedIds.length
+    ? await s.supabase.from("tracking_events").select("id, corrects, opens_installment").in("request_id", approvedIds)
+    : { data: [] as { id: string; corrects: string | null; opens_installment: string | null }[] };
+  const fixed = new Set((openers ?? []).map((e) => e.corrects).filter(Boolean));
+  const opened = new Set((openers ?? []).filter((e) => e.opens_installment && !fixed.has(e.id)).map((e) => e.opens_installment as string));
   const demoOrg = Boolean((org?.organizations as { is_demo?: boolean } | null)?.is_demo);
   const nextPay = new Map<string, { label: string; amount: number }>();
   const reviewing = new Set<string>();
@@ -80,8 +86,8 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
     if (rows.some((r) => r.state === "en_revision")) { reviewing.add(id); continue; }
     if (rows[0]?.state === "pagado") anticipo.add(id);
     const next = rows.find((r) => r.state === "por_pagar" || r.state === "rechazado");
-    // Solo el anticipo se pide desde Inicio; los demás pagos tocan cuando el asesor avisa.
-    if (!next || next.i.id !== rows[0]?.i.id) continue;
+    // El anticipo se pide desde Inicio; los demás, solo cuando el asesor ya los abrió.
+    if (!next || (next.i.id !== rows[0]?.i.id && !opened.has(next.i.id))) continue;
     const { data: acct } = await s.supabase.rpc("payment_instructions", { _installment: next.i.id });
     if ((acct ?? []).length || demoOrg) nextPay.set(id, { label: next.i.label, amount: next.remaining });
   }
