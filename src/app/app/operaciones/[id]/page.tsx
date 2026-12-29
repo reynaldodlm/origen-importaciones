@@ -13,6 +13,7 @@ import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
 import { CotizacionCliente } from "./cotizacion";
 import { PagosCliente } from "./pagos";
+import { payState } from "@/lib/pagos";
 import type { InstallmentRow, PaymentRow } from "@/lib/pagos";
 import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
 import { STAGE_COPY, shownStage } from "@/lib/brief";
@@ -69,6 +70,12 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
     approved ? s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").eq("request_id", id) : Promise.resolve({ data: [] }),
     approved && firstPart ? s.supabase.rpc("payment_instructions", { _installment: firstPart.id }) : Promise.resolve({ data: [] }),
   ]);
+  // En etapa de pago la frase de arriba sigue al primer pago: en revisión o ya confirmado.
+  const firstState = approved && firstPart ? payState(firstPart, (pays ?? []) as PaymentRow[]).state : null;
+  const anyReview = approved && ((qparts ?? []) as InstallmentRow[]).some((i) => payState(i, (pays ?? []) as PaymentRow[]).state === "en_revision");
+  const payLine = r.status === "alcance_definido" && r.stage === "pago"
+    ? anyReview ? "Subiste tu comprobante. Finanzas lo revisa." : firstState === "pagado" ? "Tu anticipo está confirmado. Tu asesor te avisa cuándo toca el siguiente pago." : null
+    : null;
   const account = ((acct ?? []) as { holder: string; bank: string; clabe: string }[])[0] ?? null;
   const membership = s.memberships.find((m) => m.org_id === r.org_id) ?? null;
   const writable = canWrite(membership) && !["alcance_definido", "cancelada"].includes(r.status);
@@ -205,7 +212,7 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
             </span>
           )}
         </div>
-        <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{(r.status === "alcance_definido" && STAGE_COPY[shownStage(r.stage, quote?.status) ?? ""]?.client) || STATUS_COPY[r.status]?.client}</p>
+        <p className="mt-4 max-w-[52ch] text-[15px] text-ink-2">{payLine || (r.status === "alcance_definido" && STAGE_COPY[shownStage(r.stage, quote?.status) ?? ""]?.client) || STATUS_COPY[r.status]?.client}</p>
         <div className="mt-6 flex max-w-[520px] items-center gap-3 text-[14px]">
           <span className="flex items-center gap-2 font-semibold">
             {r.origin_country === "CN" || r.origin_country === "TR" ? <Flag c={r.origin_country} size={20} /> : <span className="size-5 rounded-full bg-mist" />}
