@@ -36,7 +36,7 @@ function detalle(o: Operacion, e: EtapaId): string | null {
   const c = cliente(o.clienteId);
   switch (e) {
     case "solicitud":
-      return o.eventos[0] ? `Llegó ${fechaCorta(o.eventos[0].fecha)}` : null;
+      return `${c.nombre} · ${o.cantidad}`;
     case "proveedores":
       return o.proveedorId
         ? `${proveedor(o.proveedorId)?.nombre} · ${proveedor(o.proveedorId)?.ciudad}`
