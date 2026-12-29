@@ -13,6 +13,8 @@ export function CotizacionCliente({
   requestId: string; quote: QuoteRow; items: QuoteItem[]; parts: Installment[]; canDecide: boolean; demo: boolean;
 }) {
   const [mode, setMode] = useState<"none" | "approve" | "change">("none");
+  // En celular la confirmación puede quedar debajo de la barra inferior: la traemos a la vista.
+  const reveal = (el: HTMLDivElement | null) => { el?.scrollIntoView({ block: "center", behavior: "smooth" }); };
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +108,7 @@ export function CotizacionCliente({
                 </motion.div>
               )}
               {mode === "approve" && (
-                <motion.div key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <motion.div ref={reveal} key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                   <p className="text-[15px] font-semibold">¿Apruebas la versión {quote.version} por {fmtMoney(total)}?</p>
                   <p className="mt-1 text-[13px] text-ink-2">Aprobarla no cobra nada. Después te mostramos cómo hacer el primer pago.</p>
                   <div className="mt-3 grid gap-2 sm:flex">
@@ -116,9 +118,9 @@ export function CotizacionCliente({
                 </motion.div>
               )}
               {mode === "change" && (
-                <motion.div key="ch" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <motion.div ref={reveal} key="ch" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                   <label className="text-[15px] font-semibold" htmlFor="cambio">¿Qué quieres cambiar?</label>
-                  <textarea id="cambio" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej. Quiero menos piezas en el primer pedido" className="mt-2 w-full resize-none rounded-xl bg-white px-3 py-2.5 text-[15px] outline-none shadow-[inset_0_0_0_1px_var(--color-line)] focus:shadow-[inset_0_0_0_2px_var(--color-action)]" />
+                  <textarea id="cambio" autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej. Quiero menos piezas en el primer pedido" className="mt-2 w-full resize-none rounded-xl bg-white px-3 py-2.5 text-[15px] outline-none shadow-[inset_0_0_0_1px_var(--color-line)] focus:shadow-[inset_0_0_0_2px_var(--color-action)]" />
                   <div className="mt-2 grid gap-2 sm:flex">
                     <Button disabled={pending || note.trim().length < 3} onClick={() => decide(false)}>{pending ? "Enviando…" : "Enviar a mi asesor"}</Button>
                     <Button variant="ghost" disabled={pending} onClick={() => setMode("none")}>Volver</Button>
