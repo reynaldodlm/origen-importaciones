@@ -1,20 +1,21 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { STAGE_COPY, STATUS_COPY, STAFF_STATUS_LABEL } from "@/lib/brief";
+import { MARCA } from "@/lib/marca";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }
 
-/** Marca provisional: cuadro azul con la ruta y ORIGEN en condensada, igual que en la portada. */
+/** Logotipo: el mundo y el nombre de la marca (src/lib/marca.ts). */
 export function Logo({ tone = "ink", className }: { tone?: "ink" | "white"; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2", tone === "white" ? "text-white" : "text-ink", className)} aria-label="Origen">
+    <span className={cx("inline-flex items-center gap-2", tone === "white" ? "text-white" : "text-ink", className)} aria-label={MARCA.nombre}>
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
         <circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M1.8 11h18.4M11 1.6c-3 2.6-4.4 5.7-4.4 9.4s1.4 6.8 4.4 9.4c3-2.6 4.4-5.7 4.4-9.4S14 4.2 11 1.6z" fill="none" stroke="currentColor" strokeWidth="1.3" />
       </svg>
-      <span className="text-[17px] font-semibold tracking-[-0.02em]">origen</span>
+      <span className="text-[17px] font-semibold tracking-[-0.02em]">{MARCA.logo}</span>
     </span>
   );
 }

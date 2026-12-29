@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { MARCA } from "@/lib/marca";
 
 export const metadata: Metadata = {
-  title: { default: "ORIGEN · Importa de China y Turquía sin adivinar", template: "%s · ORIGEN" },
+  title: { default: `${MARCA.nombre} · Importa de China y Turquía sin adivinar`, template: `%s · ${MARCA.nombre}` },
   description:
     "Cuéntanos qué quieres traer. Un asesor lo convierte en un encargo claro, busca proveedores y te acompaña hasta que llega a México.",
   robots: { index: false, follow: false },

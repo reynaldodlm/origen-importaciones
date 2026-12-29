@@ -1,6 +1,6 @@
 import { useId, type SVGProps } from "react";
 
-// Iconografía propia de ORIGEN: trazo 1.6, esquinas redondas y un punto de acento azul.
+// Iconografía propia de la marca: trazo 1.6, esquinas redondas y un punto de acento azul.
 type P = SVGProps<SVGSVGElement> & { size?: number; accent?: boolean };
 
 function Base({ size = 24, accent: _accent, children, ...rest }: P & { children: React.ReactNode }) {

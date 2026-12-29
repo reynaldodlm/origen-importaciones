@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { PortHero } from "@/components/three/port-hero";
 import { Logo, cx } from "@/components/ui";
 import { QuoteBar } from "./quote-bar";
+import { MARCA } from "@/lib/marca";
 
 const Arrow = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
@@ -346,7 +347,7 @@ export function FinalCta() {
     <section className="bg-white px-5 pb-5 sm:px-8 sm:pb-8">
       <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[36px] bg-navy px-6 py-20 text-white sm:px-14 sm:py-28">
         <div aria-hidden className="ghost-word pointer-events-none absolute -bottom-[6vw] -right-[2vw] text-[30vw] !text-white/[0.04]">
-          Origen
+          {MARCA.nombre}
         </div>
         <h2 className="cond relative max-w-[10ch] text-[clamp(52px,9vw,132px)]">
           ¿Qué quieres <span className="text-[#4d7dff]">traer?</span>
@@ -364,7 +365,7 @@ export function Footer() {
     <footer className="bg-white">
       <div className="mx-auto flex max-w-[1320px] flex-col gap-4 px-5 py-10 text-[13px] text-ink-2 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <Logo />
-        <p>ORIGEN es un nombre provisional. Vista previa, sin operación real.</p>
+        <p>{MARCA.nota} Vista previa, sin operación real.</p>
         <div className="flex gap-5">
           <Link href="/entrar" className="hover:text-ink">
             Entrar

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/ui";
 import { Mundo } from "@/components/origen/mundo";
+import { MARCA } from "@/lib/marca";
 
 /** Marco común de las pantallas de acceso: el mundo de la portada a un lado, el formulario al otro. */
 export function Marco({ children }: { children: ReactNode }) {
@@ -9,7 +10,7 @@ export function Marco({ children }: { children: ReactNode }) {
     <main className="grid min-h-dvh flex-1 bg-[#F3F1E4] text-ink lg:grid-cols-[1.05fr_1fr]">
       <section className="relative isolate flex min-h-[300px] flex-col overflow-clip p-5 sm:min-h-[360px] sm:p-8 lg:sticky lg:top-0 lg:h-dvh lg:min-h-0 lg:self-start lg:p-12">
         <Mundo forma="entrar" className="absolute inset-0 -z-10 h-full w-full" />
-        <Link href="/" className="relative inline-flex min-h-11 w-fit items-center" aria-label="Origen, inicio">
+        <Link href="/" className="relative inline-flex min-h-11 w-fit items-center" aria-label={`${MARCA.nombre}, inicio`}>
           <Logo />
         </Link>
         <p className="relative mt-3 max-w-[12ch] text-[30px] font-[220] leading-[1.04] tracking-[-0.045em] sm:text-[44px] lg:mt-12 lg:text-[clamp(48px,4.4vw,72px)]">

@@ -9,6 +9,7 @@ import { cx } from "@/components/ui";
 import { Apilado, PASOS, Recorrido, TrenAereo } from "./escenas";
 import { Bandera, Icono, Marca, type Pais } from "./piezas";
 import { Trailer } from "./vehiculos";
+import { MARCA } from "@/lib/marca";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -74,7 +75,7 @@ function Nav() {
   return (
     <header className={cx("fixed inset-x-0 top-0 z-50 transition-[background,box-shadow,color] duration-500", dark ? "bg-transparent" : "bg-white/90 shadow-[0_1px_0_rgba(16,17,20,0.08)] backdrop-blur-xl")}>
       <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-5 sm:h-[76px] sm:px-8">
-        <Link href="/" aria-label="ORIGEN, inicio">
+        <Link href="/" aria-label={`${MARCA.nombre}, inicio`}>
           <Marca tone={dark ? "white" : "ink"} />
         </Link>
         <nav className={cx("hidden items-center gap-9 text-[14px] font-medium lg:flex", dark ? "text-white/70" : "text-ink-2")}>
@@ -589,7 +590,7 @@ function Cierre() {
         </div>
         <div className="mt-20 flex flex-col gap-6 border-t border-white/10 pt-8 text-[13px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <Marca />
-          <p>ORIGEN es un nombre provisional. Imágenes ilustrativas. Rutas de ejemplo.</p>
+          <p>{MARCA.nota} Imágenes ilustrativas. Rutas de ejemplo.</p>
         </div>
       </div>
     </footer>

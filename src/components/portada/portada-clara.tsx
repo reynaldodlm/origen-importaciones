@@ -6,6 +6,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { Bandera, Icono, Marca } from "@/components/portada/piezas";
 import { Trailer } from "@/components/portada/vehiculos";
+import { MARCA } from "@/lib/marca";
 
 /**
  * Portada clara (dic 21). Una sola idea por bloque, escrita como se dice en voz alta:
@@ -58,7 +59,7 @@ function Nav() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 sm:h-[72px] sm:px-8">
-        <Link href="/" aria-label="ORIGEN, inicio">
+        <Link href="/" aria-label={`${MARCA.nombre}, inicio`}>
           <Marca tone="ink" />
         </Link>
         <nav className="ml-6 hidden items-center gap-7 text-[15px] font-medium text-ink-2 md:flex">
@@ -241,7 +242,7 @@ function QueTraemos() {
           </p>
           <div className="relative mt-8 hidden aspect-[16/7] overflow-hidden rounded-[24px] bg-[#F3F4F6] ring-1 ring-line lg:block">
             <div className="absolute inset-x-6 bottom-6">
-              <Trailer tone="naranja" codigo="ORIGEN · 40HC" />
+              <Trailer tone="naranja" codigo={`${MARCA.mayus} · 40HC`} />
             </div>
             <div className="absolute inset-x-0 bottom-5 h-px bg-ink/10" />
             <span className="absolute right-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-medium text-ink-2">Ilustración</span>
@@ -351,7 +352,7 @@ function Cierre() {
         </Aparece>
         <footer className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line pt-8 text-[13px] text-ink-2 sm:flex-row sm:items-center">
           <Marca tone="ink" />
-          <p>ORIGEN es un nombre provisional. Imágenes ilustrativas y datos de ejemplo.</p>
+          <p>{MARCA.nota} Imágenes ilustrativas y datos de ejemplo.</p>
         </footer>
       </div>
     </section>
