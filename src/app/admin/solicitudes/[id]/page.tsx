@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/session";
-import { FIELDS, TEXTILE_TYPES, type Brief, type FieldKey } from "@/lib/brief";
+import { FIELDS, TEXTILE_TYPES, staffEventText, type Brief, type FieldKey } from "@/lib/brief";
 import { CertaintyTag, StatusPill, fmtDate, cx } from "@/components/ui";
 import { AdminActions, NoteForm, PendingAdmin, FileLink } from "./controls";
 import { Journey } from "@/components/journey";
@@ -53,7 +53,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           <Icon.Arrow size={14} className="rotate-180 transition group-hover:-translate-x-0.5" /> Todas las solicitudes
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} /></span>
+          <span className="rounded-full bg-white p-0.5"><StatusPill status={r.status} staff /></span>
           {r.is_textile_kg && <span className="inline-flex items-center gap-1.5 rounded-full bg-review px-2.5 py-1 text-[12px] font-medium text-ink"><Icon.Bale size={14} /> Ropa por kilo</span>}
           {org?.is_demo && <span className="rounded-full bg-ink/10 px-2 py-1 text-[11px] font-semibold text-ink-2">Demo</span>}
         </div>
@@ -90,7 +90,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
                 );
               })}
             </dl>
-            <p className="mt-3 text-[12px] text-ink-2">País sugerido por el cliente: {r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "sin definir"}</p>
+            <p className="mt-3 text-[12px] text-ink-2">{versions?.length ? "Origen del alcance" : "País sugerido por el cliente"}: {r.origin_country === "CN" ? "China" : r.origin_country === "TR" ? "Turquía" : "sin definir"}</p>
           </section>
 
           <section className="card p-5 sm:p-7">
@@ -101,7 +101,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
             </div>
             {closed.length > 0 && (
               <details className="mt-3">
-                <summary className="cursor-pointer text-[13px] text-ink-2">{closed.length} cerrados</summary>
+                <summary className="cursor-pointer text-[13px] text-ink-2">{closed.length} {closed.length === 1 ? "cerrado" : "cerrados"}</summary>
                 <ul className="mt-2 grid gap-1.5">
                   {closed.map((p) => (
                     <li key={p.id} className="rounded-xl bg-mist/60 px-4 py-2.5 text-[13px]">
@@ -172,8 +172,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
               {(events ?? []).map((e) => (
                 <li key={e.id} className="relative text-[13px]">
                   <span className={cx("absolute -left-[21px] top-1.5 size-2 rounded-full", e.internal ? "bg-review" : "bg-action")} />
-                  {e.message}
-                  {e.internal && <span className="ml-1 text-[11px] text-ink-2">(interno)</span>}
+                  {staffEventText(e.message)}
+                  {e.internal && <span className="ml-1.5 text-[11px] text-ink-2">· interno</span>}
                   <span className="block text-[11px] text-ink-2">{fmtDate(e.created_at, true)}</span>
                 </li>
               ))}

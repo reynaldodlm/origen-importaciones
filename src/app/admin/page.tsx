@@ -103,7 +103,7 @@ export default async function Mando() {
                         <p className="tabular truncate text-[12px] text-ink-2">{r.code} · {r.organizations?.name} · {relTime(r.updated_at)}</p>
                       </div>
                       <Journey status={r.status} labels={false} className="hidden w-[160px] md:grid" />
-                      <StatusPill status={r.status} />
+                      <StatusPill status={r.status} staff />
                     </Link>
                   </StaggerItem>
                 ))}

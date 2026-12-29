@@ -109,10 +109,10 @@ export default async function Solicitudes({ searchParams }: PageProps<"/admin/so
                     )}
                   </span>
                   <span className="flex min-w-0 items-center gap-1.5 text-[13px]">
-                    <span className="truncate">{r.organizations?.name}</span>
+                    <span className="truncate">{r.organizations?.is_demo ? r.organizations.name.replace(/^Demo · /, "") : r.organizations?.name}</span>
                     {r.organizations?.is_demo && <span className="shrink-0 rounded-full bg-mist px-2 py-0.5 text-[11px] text-ink-2">Demo</span>}
                   </span>
-                  <span><StatusPill status={r.status} /></span>
+                  <span><StatusPill status={r.status} staff /></span>
                   <span className="text-[12px] text-ink-2 md:text-right">{relTime(r.updated_at)}</span>
                 </Link>
               </StaggerItem>

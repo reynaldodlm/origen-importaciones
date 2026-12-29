@@ -155,3 +155,19 @@ export const STATUS_COPY: Record<string, { label: string; tone: "navy" | "action
   alcance_definido: { label: "Alcance definido", tone: "progress", client: "Ya sabemos qué buscar. Lo siguiente es encontrar la fábrica." },
   cancelada: { label: "Cancelada", tone: "muted", client: "Esta solicitud se canceló." },
 };
+
+/** Cómo lo lee el equipo: mismas etapas, sin hablarle de "tú" al cliente. */
+export const STAFF_STATUS_LABEL: Record<string, string> = {
+  enviada: "Nueva, sin asesor",
+  info_solicitada: "Esperando al cliente",
+};
+
+/** La bitácora se guarda con las palabras del cliente; en el panel se lee en tercera persona. */
+export function staffEventText(message: string): string {
+  const m = message.match(/^Tu asesor necesita (\d+) datos? más$/);
+  if (m) return `Se pidió${m[1] === "1" ? " 1 dato" : ` ${m[1]} datos`} al cliente`;
+  if (message.startsWith("Respondiste: ")) return "El cliente respondió: " + message.slice(13);
+  if (message === "Un asesor tomó tu solicitud") return "Un asesor tomó la solicitud";
+  if (message === "Ya no hay preguntas para ti; vuelve a revisión") return "El cliente ya respondió todo; vuelve a revisión";
+  return message;
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { STATUS_COPY } from "@/lib/brief";
+import { STATUS_COPY, STAFF_STATUS_LABEL } from "@/lib/brief";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -37,8 +37,9 @@ const dotMap = {
   muted: "bg-ink-2/50",
 } as const;
 
-export function StatusPill({ status, className }: { status: string; className?: string }) {
-  const s = STATUS_COPY[status] ?? { label: status, tone: "muted" as const };
+export function StatusPill({ status, className, staff }: { status: string; className?: string; staff?: boolean }) {
+  const base = STATUS_COPY[status] ?? { label: status, tone: "muted" as const };
+  const s = staff && STAFF_STATUS_LABEL[status] ? { ...base, label: STAFF_STATUS_LABEL[status] } : base;
   return (
     <span
       className={cx(
