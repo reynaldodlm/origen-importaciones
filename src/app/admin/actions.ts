@@ -145,3 +145,44 @@ export async function sendQuote(id: string, quoteId: string): Promise<AdminResul
   revalidatePath(`/app/operaciones/${id}`);
   return done(id);
 }
+
+const cents = z.string().trim().regex(/^\d{1,12}(\.\d{1,2})?$/);
+
+/** Finanzas o dirección confirma con lo que vio en el banco, o rechaza con el motivo. */
+export async function reviewPayment(input: { paymentId: string; ok: boolean; confirmed?: string; bankRef?: string; note?: string }): Promise<AdminResult> {
+  const p = z.object({
+    paymentId: uuid, ok: z.boolean(), confirmed: cents.optional(), bankRef: z.string().trim().max(60).optional(), note: z.string().trim().max(1000).optional(),
+  }).safeParse(input);
+  if (!p.success) return { ok: false, error: "Revisa el monto y la clave de rastreo." };
+  if (p.data.ok && (!p.data.confirmed || !p.data.bankRef || p.data.bankRef.length < 4)) return { ok: false, error: "Escribe el monto que llegó al banco y la clave de rastreo." };
+  if (!p.data.ok && (!p.data.note || p.data.note.length < 3)) return { ok: false, error: "Escribe por qué no se confirma; el cliente lo va a leer." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("review_payment", {
+    _payment: p.data.paymentId, _ok: p.data.ok, _confirmed: p.data.ok ? p.data.confirmed : null,
+    _bank_ref: p.data.ok ? p.data.bankRef : null, _note: p.data.note || null,
+  });
+  if (error) return { ok: false, error: mensajeDeError(error) };
+  revalidatePath("/admin/pagos");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/app", "layout");
+  return { ok: true };
+}
+
+export async function addBankAccount(input: { holder: string; bank: string; clabe: string }): Promise<AdminResult> {
+  const p = z.object({ holder: z.string().trim().min(3).max(160), bank: z.string().trim().min(2).max(80), clabe: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{18}$/)) }).safeParse(input);
+  if (!p.success) return { ok: false, error: "Escribe titular, banco y la CLABE de 18 dígitos." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("add_bank_account", { _holder: p.data.holder, _bank: p.data.bank, _clabe: p.data.clabe });
+  if (error) return { ok: false, error: mensajeDeError(error) };
+  revalidatePath("/admin/pagos");
+  return { ok: true };
+}
+
+export async function approveBankAccount(id: string): Promise<AdminResult> {
+  if (!uuid.safeParse(id).success) return { ok: false, error: "Cuenta inválida." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("approve_bank_account", { _account: id });
+  if (error) return { ok: false, error: mensajeDeError(error) };
+  revalidatePath("/admin/pagos");
+  return { ok: true };
+}

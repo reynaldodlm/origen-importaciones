@@ -28,7 +28,7 @@ const SPACES = [
   { label: "Comercial", items: [{ href: "/admin/solicitudes", label: "Solicitudes", live: true }, { label: "Clientes" }, { label: "Cotizaciones" }] },
   { label: "Red", items: [{ label: "Proveedores" }, { label: "Especialistas" }] },
   { label: "Operación", items: [{ label: "Compras" }, { label: "Calidad" }, { label: "Envíos" }, { label: "Almacén" }] },
-  { label: "Dinero", items: [{ label: "Pagos" }, { label: "Costos" }] },
+  { label: "Dinero", items: [{ href: "/admin/pagos", label: "Pagos", live: true }, { label: "Costos" }] },
   { label: "Ajustes", items: [{ label: "Equipo y permisos" }, { label: "Bitácora" }] },
 ];
 

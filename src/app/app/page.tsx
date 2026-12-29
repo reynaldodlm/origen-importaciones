@@ -6,12 +6,13 @@ import { Reveal } from "@/components/reveal";
 import { Icon } from "@/components/icons";
 import { Mundo } from "@/components/origen/mundo";
 import { Ruta } from "@/components/origen/ruta";
+import { payState, type InstallmentRow, type PaymentRow } from "@/lib/pagos";
 import { ContenedorLado } from "@/components/muestras/contenedor-lado";
 
-type Req = { id: string; code: string; title: string; status: string; stage: string; updated_at: string; is_textile_kg: boolean; quote?: string };
+type Req = { id: string; code: string; title: string; status: string; stage: string; updated_at: string; is_textile_kg: boolean; quote?: string; pay?: { label: string; amount: number } };
 
 const hrefFor = (r: Req) =>
-  r.status === "borrador" ? `/app/traer?id=${r.id}` : r.quote === "enviada" ? `/app/operaciones/${r.id}#cotizacion` : `/app/operaciones/${r.id}`;
+  r.status === "borrador" ? `/app/traer?id=${r.id}` : r.quote === "enviada" ? `/app/operaciones/${r.id}#cotizacion` : r.pay ? `/app/operaciones/${r.id}#pagos` : `/app/operaciones/${r.id}`;
 
 /** Una frase corta que dice en qué va cada importación, sin jerga. */
 function enQueVa(r: Req) {
@@ -59,13 +60,35 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
     ? await s.supabase.from("pending_items").select("id, request_id, question").in("request_id", ids).eq("status", "abierto").eq("origin", "solicitud_equipo")
     : { data: [] as { id: string; request_id: string; question: string }[] };
 
+  // Pagos: el siguiente pago de cada cotización aprobada, si ya hay a dónde depositar (o es cuenta de prueba).
+  const approvedIds = org?.role === "lector" ? [] : list.filter((r) => r.quote === "aprobada").map((r) => r.id);
+  const { data: parts } = approvedIds.length
+    ? await s.supabase.from("installments").select("id, quote_id, position, label, amount_mxn, reference, request_id, quotes!inner(status)").in("request_id", approvedIds).eq("quotes.status", "aprobada")
+    : { data: [] };
+  const { data: pays } = approvedIds.length
+    ? await s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").in("request_id", approvedIds)
+    : { data: [] };
+  const demoOrg = Boolean((org?.organizations as { is_demo?: boolean } | null)?.is_demo);
+  const nextPay = new Map<string, { label: string; amount: number }>();
+  for (const id of approvedIds) {
+    const mine = ((parts ?? []) as unknown as (InstallmentRow & { request_id: string })[]).filter((p) => p.request_id === id).sort((a, b) => a.position - b.position);
+    const rows = mine.map((i) => ({ i, ...payState(i, (pays ?? []) as PaymentRow[]) }));
+    if (rows.some((r) => r.state === "en_revision")) continue;
+    const next = rows.find((r) => r.state === "por_pagar" || r.state === "rechazado");
+    if (!next) continue;
+    const { data: acct } = await s.supabase.rpc("payment_instructions", { _installment: next.i.id });
+    if ((acct ?? []).length || demoOrg) nextPay.set(id, { label: next.i.label, amount: next.remaining });
+  }
+  for (const r of list) if (nextPay.has(r.id)) r.pay = nextPay.get(r.id);
+
   // Lo único que el cliente tiene que hacer hoy: responder preguntas, o terminar un borrador.
   const needsYou = list.filter((r) => r.status === "info_solicitada");
   const quotes = list.filter((r) => r.quote === "enviada");
+  const toPay = list.filter((r) => r.pay);
   const drafts = list.filter((r) => r.status === "borrador");
-  const todo = needsYou[0] ?? quotes[0] ?? drafts[0] ?? null;
+  const todo = needsYou[0] ?? quotes[0] ?? toPay[0] ?? drafts[0] ?? null;
   const todoQs = todo ? (openPend ?? []).filter((p) => p.request_id === todo.id) : [];
-  const pendientes = needsYou.length + quotes.length + drafts.length;
+  const pendientes = needsYou.length + quotes.length + toPay.length + drafts.length;
 
   const frase =
     list.length === 0
@@ -77,6 +100,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
           : `Tienes ${pendientes} cosas pendientes.`;
   const pregunta = todo?.status === "info_solicitada";
   const cotiza = !pregunta && todo?.quote === "enviada";
+  const paga = !pregunta && !cotiza && Boolean(todo?.pay);
   const total = todo ? quoteOf.get(todo.id)?.total_mxn : null;
   // La de la tarjeta de arriba no se repite en la lista.
   const resto = list.filter((r) => r.id !== todo?.id);
@@ -106,8 +130,8 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
         {todo ? (
           <Reveal delay={0.08}>
             <section className="rounded-[28px] bg-white p-6 shadow-[0_30px_60px_-34px_rgba(20,32,30,0.45)] sm:p-8">
-              <p className={cx("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold", pregunta || cotiza ? "bg-action/10 text-action-ink" : "bg-[#ECE8DA] text-ink-2")}>
-                {pregunta ? "Tu asesor necesita una respuesta" : cotiza ? "Tu cotización está lista" : "Tienes una solicitud sin enviar"}
+              <p className={cx("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold", pregunta || cotiza || paga ? "bg-action/10 text-action-ink" : "bg-[#ECE8DA] text-ink-2")}>
+                {pregunta ? "Tu asesor necesita una respuesta" : cotiza ? "Tu cotización está lista" : paga ? "Tienes un pago por hacer" : "Tienes una solicitud sin enviar"}
               </p>
               <h2 className="cond-soft mt-3 text-[26px] leading-tight sm:text-[32px]">{todo.title}</h2>
               {todoQs.length > 0 ? (
@@ -124,6 +148,11 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
                   {total != null && <span className="tabular font-semibold text-ink">{fmtMoney(Number(total))} en total. </span>}
                   Apruébala o pide un cambio; aprobarla no cobra nada.
                 </p>
+              ) : paga && todo.pay ? (
+                <p className="mt-2 text-[16px] text-ink-2">
+                  <span className="tabular font-semibold text-ink">{todo.pay.label}: {fmtMoney(todo.pay.amount)}. </span>
+                  Cuando deposites, sube tu comprobante; finanzas lo confirma.
+                </p>
               ) : (
                 <p className="mt-2 text-[16px] text-ink-2">{enQueVa(todo)}</p>
               )}
@@ -131,7 +160,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
                 href={hrefFor(todo)}
                 className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action px-7 text-[16px] font-semibold text-white transition hover:bg-action-ink active:scale-[0.98] sm:w-auto"
               >
-                {pregunta ? "Responder" : cotiza ? "Revisar cotización" : "Terminar y enviar"}
+                {pregunta ? "Responder" : cotiza ? "Revisar cotización" : paga ? "Ver cómo pagar" : "Terminar y enviar"}
                 <Icon.Arrow size={18} />
               </Link>
             </section>

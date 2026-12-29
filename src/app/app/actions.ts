@@ -139,3 +139,33 @@ export async function decideQuote(input: { requestId: string; quoteId: string; a
   revalidatePath(`/admin/solicitudes/${p.data.requestId}`);
   return { ok: true };
 }
+
+
+const RECEIPT_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+
+/** El cliente sube su comprobante: queda en revisión. Solo finanzas o dirección lo confirman. */
+export async function reportPayment(input: { requestId: string; installmentId: string; amount: string; path: string; name: string; mime: string; size: number }): Promise<ActionResult> {
+  const p = z.object({
+    requestId: z.uuid(), installmentId: z.uuid(), amount: z.string().regex(/^\d{1,12}(\.\d{1,2})?$/),
+    path: z.string().max(400), name: z.string().min(1).max(200), mime: z.enum(RECEIPT_MIME as [string, ...string[]]), size: z.number().int().positive().max(10485760),
+  }).safeParse(input);
+  if (!p.success) return { ok: false, error: "Revisa el monto y que el comprobante sea foto o PDF de hasta 10 MB." };
+  const supabase = await supabaseServer();
+  // Sin cuenta aprobada no se reportan pagos reales: así nadie deposita a una cuenta que la plataforma no mostró.
+  const [{ data: acct }, { data: req }] = await Promise.all([
+    supabase.rpc("payment_instructions", { _installment: p.data.installmentId }),
+    supabase.from("requests").select("organizations(is_demo)").eq("id", p.data.requestId).maybeSingle(),
+  ]);
+  const demo = Boolean((req?.organizations as { is_demo?: boolean } | null)?.is_demo);
+  if (!(acct ?? []).length && !demo) return { ok: false, error: "Aún no hay una cuenta para depositar. Tu asesor te avisa cuando esté." };
+  const { data: receipt, error: e1 } = await supabase.rpc("register_attachment", {
+    _req: p.data.requestId, _path: p.data.path, _name: p.data.name, _mime: p.data.mime, _size: p.data.size,
+  });
+  if (e1 || !receipt) return fail(e1);
+  const { error } = await supabase.rpc("report_payment", { _installment: p.data.installmentId, _amount: p.data.amount, _receipt: receipt });
+  if (error) return fail(error);
+  revalidatePath(`/app/operaciones/${p.data.requestId}`);
+  revalidatePath("/app", "layout");
+  revalidatePath("/admin/pagos");
+  return { ok: true };
+}

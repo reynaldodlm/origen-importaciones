@@ -12,6 +12,8 @@ import { Tabs } from "@/components/tabs";
 import { PendingList } from "./pending-list";
 import { Uploader } from "./uploader";
 import { CotizacionCliente } from "./cotizacion";
+import { PagosCliente } from "./pagos";
+import type { InstallmentRow, PaymentRow } from "@/lib/pagos";
 import type { Installment, QuoteItem, QuoteRow } from "@/lib/cotizacion";
 import { STAGE_COPY, shownStage } from "@/lib/brief";
 
@@ -61,6 +63,13 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
     quote ? s.supabase.from("installments").select("id, quote_id, position, label, amount_mxn, reference").eq("quote_id", quote.id) : Promise.resolve({ data: [] }),
     s.supabase.from("organizations").select("is_demo").eq("id", r.org_id).maybeSingle(),
   ]);
+  const approved = quote?.status === "aprobada";
+  const firstPart = (qparts ?? [])[0] as InstallmentRow | undefined;
+  const [{ data: pays }, { data: acct }] = await Promise.all([
+    approved ? s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").eq("request_id", id) : Promise.resolve({ data: [] }),
+    approved && firstPart ? s.supabase.rpc("payment_instructions", { _installment: firstPart.id }) : Promise.resolve({ data: [] }),
+  ]);
+  const account = ((acct ?? []) as { holder: string; bank: string; clabe: string }[])[0] ?? null;
   const membership = s.memberships.find((m) => m.org_id === r.org_id) ?? null;
   const writable = canWrite(membership) && !["alcance_definido", "cancelada"].includes(r.status);
   const team = (pend ?? []).filter((p) => p.origin === "solicitud_equipo");
@@ -79,6 +88,17 @@ export default async function Expediente({ params, searchParams }: PageProps<"/a
           items={(qitems ?? []) as QuoteItem[]}
           parts={(qparts ?? []) as Installment[]}
           canDecide={canWrite(membership) && r.status === "alcance_definido"}
+          demo={Boolean(org?.is_demo)}
+        />
+      )}
+      {approved && (
+        <PagosCliente
+          requestId={r.id}
+          orgId={r.org_id}
+          parts={(qparts ?? []) as InstallmentRow[]}
+          payments={(pays ?? []) as PaymentRow[]}
+          account={account ? { holder: account.holder, bank: account.bank, clabe: account.clabe } : null}
+          canPay={canWrite(membership) && r.status === "alcance_definido"}
           demo={Boolean(org?.is_demo)}
         />
       )}

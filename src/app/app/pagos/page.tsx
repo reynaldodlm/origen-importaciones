@@ -4,6 +4,9 @@ import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { Icon } from "@/components/icons";
 import { Cifra, Cuerpo, PageHeader } from "@/components/page-header";
+import { requireClient } from "@/lib/session";
+import { cx, fmtMoney } from "@/components/ui";
+import { PAY_STATE, payState, type InstallmentRow, type PaymentRow } from "@/lib/pagos";
 
 export const metadata: Metadata = { title: "Pagos" };
 
@@ -13,7 +16,72 @@ const STEPS = [
   { t: "Finanzas lo confirma", d: "Solo cuenta como recibido cuando el equipo lo revisa." },
 ];
 
-export default function Pagos() {
+const TONE: Record<string, string> = {
+  pending: "bg-pending/14 text-pending-ink", review: "bg-review/14 text-review-ink",
+  progress: "bg-progress/14 text-progress-ink", danger: "bg-pending/14 text-pending-ink",
+};
+
+export default async function Pagos() {
+  const s = await requireClient();
+  const orgs = s.memberships.map((m) => m.org_id);
+  const { data: parts } = orgs.length
+    ? await s.supabase
+        .from("installments")
+        .select("id, quote_id, position, label, amount_mxn, reference, request_id, quotes!inner(status), requests!inner(code, title, org_id)")
+        .eq("quotes.status", "aprobada")
+        .in("requests.org_id", orgs)
+    : { data: [] };
+  const ids = [...new Set((parts ?? []).map((p) => p.request_id))];
+  const { data: pays } = ids.length
+    ? await s.supabase.from("payments").select("id, installment_id, amount_mxn, status, reported_at, confirmed_mxn, reviewed_at, review_note").in("request_id", ids)
+    : { data: [] };
+  type Part = InstallmentRow & { request_id: string; requests: { code: string; title: string | null } };
+  const rows = ((parts ?? []) as unknown as Part[])
+    .map((i) => ({ i, ...payState(i, (pays ?? []) as PaymentRow[]) }))
+    .sort((a, b) => a.i.requests.code.localeCompare(b.i.requests.code) || a.i.position - b.i.position);
+  const count = (st: string) => rows.filter((r) => r.state === st || (st === "por_pagar" && r.state === "rechazado")).length;
+
+  if (rows.length) {
+    return (
+      <>
+        <PageHeader
+          label="Cada pago con su comprobante"
+          title="Pagos"
+          accent={count("por_pagar") ? `${count("por_pagar")} por pagar` : "Nada pendiente"}
+          right={
+            <dl className="flex gap-4 sm:gap-6">
+              <Cifra k="Por pagar" v={count("por_pagar")} tone={count("por_pagar") ? "pending" : undefined} />
+              <Cifra k="En revisión" v={count("en_revision")} />
+              <Cifra k="Confirmados" v={count("pagado")} />
+            </dl>
+          }
+        />
+        <Cuerpo>
+          <Reveal delay={0.08}>
+            <ul className="card divide-y divide-line overflow-hidden">
+              {rows.map((r) => (
+                <li key={r.i.id}>
+                  <Link href={`/app/operaciones/${r.i.request_id}#pagos`} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-4 hover:bg-mist/40 sm:px-7">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold text-ink-2">{r.i.requests.code} · Pago {r.i.position}</p>
+                      <p className="truncate text-[15px] font-semibold">{r.i.requests.title ?? r.i.label}</p>
+                      <p className="truncate text-[13px] text-ink-2">{r.i.label} · ref. {r.i.reference}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="figure text-[17px] font-semibold">{fmtMoney(r.i.amount_mxn)}</p>
+                      <span className={cx("mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TONE[PAY_STATE[r.state].tone])}>{PAY_STATE[r.state].label}</span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <p className="mt-3 text-[12px] text-ink-2">Subir un comprobante no confirma el pago: lo confirma finanzas cuando lo ve en el banco.</p>
+        </Cuerpo>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader
