@@ -147,7 +147,11 @@ function PagoRow({ requestId, orgId, row, open, later, waiting = false, toca = f
         </div>
         <div className="text-right">
           <p className="figure text-[20px] font-semibold">{fmtMoney(row.i.amount_mxn)}</p>
-          <span className={cx("mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TONE[tone.tone])}>{tone.label}</span>
+          {waiting ? (
+            <span className="mt-1 inline-block rounded-full bg-[#ECE8DA] px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">Aún no toca</span>
+          ) : (
+            <span className={cx("mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TONE[tone.tone])}>{tone.label}</span>
+          )}
         </div>
       </div>
 
