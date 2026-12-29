@@ -140,16 +140,19 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
           )}
         </div>
 
-        <aside className="grid content-start gap-4">
-          <AdminActions
-            requestId={r.id}
-            status={r.status}
-            hasAdvisor={Boolean(r.advisor_id)}
-            mine={r.advisor_id === s.uid}
-            liveCount={live.length}
-            hasProduct={Boolean(brief.producto)}
-            suggestedOrigin={r.origin_country}
-          />
+        {/* En celular el siguiente paso va primero; notas y bitácora quedan al final. */}
+        <aside className="contents lg:grid lg:content-start lg:gap-4">
+          <div className="order-first lg:order-none">
+            <AdminActions
+              requestId={r.id}
+              status={r.status}
+              hasAdvisor={Boolean(r.advisor_id)}
+              mine={r.advisor_id === s.uid}
+              liveCount={live.length}
+              hasProduct={Boolean(brief.producto)}
+              suggestedOrigin={r.origin_country}
+            />
+          </div>
           <section className="card p-5">
             <h2 className="cond-soft text-[22px]">Notas internas</h2>
             <p className="mt-1 text-[12px] text-ink-2">El cliente no las ve.</p>
