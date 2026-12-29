@@ -42,7 +42,7 @@ export function Field({ label, children, hint, className }: { label: string; chi
   );
 }
 
-export function Proveedores({ requestId, options, canEdit, locked }: { requestId: string; options: SupplierOption[]; canEdit: boolean; locked: boolean }) {
+export function Proveedores({ requestId, options, canEdit, locked, unit = "pieza" }: { requestId: string; options: SupplierOption[]; canEdit: boolean; locked: boolean; unit?: "pieza" | "kilo" }) {
   const [open, setOpen] = useState(options.length === 0 && canEdit && !locked);
   const [f, setF] = useState({ name: "", cost: "", currency: "USD", min: "", days: "", notes: "" });
   const { pending, error, run } = useRun();
@@ -62,7 +62,7 @@ export function Proveedores({ requestId, options, canEdit, locked }: { requestId
         <p className="mt-3 text-[14px] text-ink-2">Aún no hay opciones. Registra cada fábrica que encuentres para compararlas aquí.</p>
       ) : (
         <ul className="mt-4 grid gap-2">
-          {sorted.map((o) => <OptionRow key={o.id} requestId={requestId} o={o} canEdit={canEdit && !locked} />)}
+          {sorted.map((o) => <OptionRow key={o.id} requestId={requestId} o={o} canEdit={canEdit && !locked} unit={unit} />)}
         </ul>
       )}
 
@@ -77,7 +77,7 @@ export function Proveedores({ requestId, options, canEdit, locked }: { requestId
                   <p className="text-[14px] font-semibold">Nueva opción</p>
                   <Field label="Proveedor"><input className={inputCls} value={f.name} onChange={set("name")} placeholder="Nombre de la fábrica" /></Field>
                   <div className="grid grid-cols-[1fr_110px] gap-2">
-                    <Field label="Costo por pieza"><input className={inputCls} inputMode="decimal" value={f.cost} onChange={set("cost")} placeholder="Opcional" /></Field>
+                    <Field label={`Costo por ${unit}`}><input className={inputCls} inputMode="decimal" value={f.cost} onChange={set("cost")} placeholder="Opcional" /></Field>
                     <Field label="Moneda">
                       <select className={inputCls} value={f.currency} onChange={set("currency")}>
                         {["USD", "CNY", "TRY", "MXN"].map((c) => <option key={c}>{c}</option>)}
@@ -118,7 +118,7 @@ export function Proveedores({ requestId, options, canEdit, locked }: { requestId
   );
 }
 
-function OptionRow({ requestId, o, canEdit }: { requestId: string; o: SupplierOption; canEdit: boolean }) {
+function OptionRow({ requestId, o, canEdit, unit }: { requestId: string; o: SupplierOption; canEdit: boolean; unit: "pieza" | "kilo" }) {
   const { pending, error, run } = useRun();
   return (
     <li className={cx("rounded-[22px] p-4 transition", o.chosen ? "bg-progress/12 shadow-[inset_0_0_0_1.5px_var(--color-progress)]" : "bg-mist/60")}>
@@ -130,7 +130,7 @@ function OptionRow({ requestId, o, canEdit }: { requestId: string; o: SupplierOp
           </p>
           {o.chosen && <p className="text-[12px] font-medium text-progress-ink">Elegida para cotizar</p>}
         </div>
-        <p className="figure text-[18px] font-semibold">{o.unit_cost !== null ? <>{fmtMoney(o.unit_cost, o.currency ?? "")} <span className="text-[12px] font-normal text-ink-2">por pieza</span></> : <span className="text-[13px] font-normal text-ink-2">Sin costo aún</span>}</p>
+        <p className="figure text-[18px] font-semibold">{o.unit_cost !== null ? <>{fmtMoney(o.unit_cost, o.currency ?? "")} <span className="text-[12px] font-normal text-ink-2">por {unit}</span></> : <span className="text-[13px] font-normal text-ink-2">Sin costo aún</span>}</p>
       </div>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-[13px]">
         <div><dt className="text-[11px] text-ink-2">Mínimo</dt><dd className="font-medium">{o.min_quantity ?? "Sin dato"}</dd></div>

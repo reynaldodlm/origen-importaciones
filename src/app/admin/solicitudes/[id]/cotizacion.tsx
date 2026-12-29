@@ -31,10 +31,10 @@ function fromQuote(q: QuoteRow | undefined, items: QuoteItem[], parts: Installme
 }
 
 export function Cotizacion({
-  requestId, quotes, items, parts, canEdit, scopeVersion, hasChosen, chosenCost, pieces,
+  requestId, quotes, items, parts, canEdit, scopeVersion, hasChosen, chosenCost, pieces, unit = "pieza",
 }: {
   requestId: string; quotes: QuoteRow[]; items: QuoteItem[]; parts: Installment[]; canEdit: boolean; scopeVersion: number; hasChosen: boolean;
-  chosenCost?: { unit: number; currency: string } | null; pieces?: number | null;
+  chosenCost?: { unit: number; currency: string } | null; pieces?: number | null; unit?: "pieza" | "kilo";
 }) {
   const draft = quotes.find((q) => q.status === "borrador");
   const sent = quotes.filter((q) => q.sent_at).sort((a, b) => b.version - a.version);
@@ -60,12 +60,12 @@ export function Cotizacion({
     const serv = sum("servicio");
     let missing: string | null = null;
     if (!chosenCost) missing = "Elige una fábrica con costo para ver la ganancia.";
-    else if (!pieces) missing = "Falta la cantidad de piezas en la solicitud para calcular el costo.";
+    else if (!pieces) missing = unit === "kilo" ? "Faltan los kilos objetivo en la solicitud para calcular el costo." : "Falta la cantidad de piezas en la solicitud para calcular el costo.";
     else if (!Number.isFinite(rate(chosenCost.currency))) missing = chosenCost.currency === "USD" ? "Escribe el tipo de cambio para pasar el costo de la fábrica a pesos." : `La fábrica cotiza en ${chosenCost.currency} y aquí solo hay tipo de cambio de dólares; no calculo la ganancia.`;
     else if (!Number.isFinite(prod) || !Number.isFinite(serv)) missing = "Escribe el tipo de cambio para calcular los montos en dólares.";
     const cost = !missing && chosenCost && pieces ? chosenCost.unit * pieces * rate(chosenCost.currency) : null;
     return { prod, serv, cost, missing, inProd: cost !== null ? prod - cost : null };
-  }, [chosenCost, pieces, form.items, form.fx]);
+  }, [chosenCost, pieces, unit, form.items, form.fx]);
   const costWarn = margin.cost !== null && margin.prod > 0 && margin.prod <= margin.cost;
 
   const setItem = (i: number, patch: Partial<ItemDraft>) => { setSaved(null); setForm((f) => ({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) })); };
@@ -147,7 +147,7 @@ export function Cotizacion({
                           {CONCEPTS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                         </select>
                       </Field>
-                      <Field label="Descripción" className="sm:col-span-8"><input className={inputCls} value={it.description} onChange={(e) => setItem(i, { description: e.target.value })} placeholder={it.concept === "producto" ? "Ej. 500 piezas según alcance v" + scopeVersion : "Qué incluye"} /></Field>
+                      <Field label="Descripción" className="sm:col-span-8"><input className={inputCls} value={it.description} onChange={(e) => setItem(i, { description: e.target.value })} placeholder={it.concept === "producto" ? `Ej. 500 ${unit === "kilo" ? "kg" : "piezas"} según alcance v${scopeVersion}` : "Qué incluye"} /></Field>
                       <Field label="Monto" className="sm:col-span-4"><input className={cx(inputCls, "tabular")} inputMode="decimal" value={it.amount} onChange={(e) => setItem(i, { amount: e.target.value })} placeholder="0.00" /></Field>
                       <Field label="Moneda" className="sm:col-span-3">
                         <select className={inputCls} value={it.currency} onChange={(e) => setItem(i, { currency: e.target.value as "MXN" })}>
@@ -184,7 +184,7 @@ export function Cotizacion({
                     <p className="mt-2 text-[13px] text-ink-2">{margin.missing}</p>
                   ) : (
                     <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] sm:grid-cols-4">
-                      <div><dt className="text-[11px] text-ink-2">Costo de la fábrica</dt><dd className="tabular font-medium">{fmtMoney(margin.cost ?? 0)}</dd><dd className="text-[11px] text-ink-2">{fmtMoney(chosenCost.unit, chosenCost.currency)} × {pieces} piezas</dd></div>
+                      <div><dt className="text-[11px] text-ink-2">Costo de la fábrica</dt><dd className="tabular font-medium">{fmtMoney(margin.cost ?? 0)}</dd><dd className="text-[11px] text-ink-2">{fmtMoney(chosenCost.unit, chosenCost.currency)} × {pieces} {unit === "kilo" ? "kg" : "piezas"}</dd></div>
                       <div><dt className="text-[11px] text-ink-2">En el producto</dt><dd className={cx("tabular font-medium", (margin.inProd ?? 0) <= 0 && "text-pending-ink")}>{fmtMoney(margin.inProd ?? 0)}</dd></div>
                       <div><dt className="text-[11px] text-ink-2">En el servicio</dt><dd className="tabular font-medium">{fmtMoney(margin.serv)}</dd></div>
                       <div><dt className="text-[11px] text-ink-2">Ganancia total</dt><dd className="tabular font-semibold">{fmtMoney((margin.inProd ?? 0) + margin.serv)}</dd></div>

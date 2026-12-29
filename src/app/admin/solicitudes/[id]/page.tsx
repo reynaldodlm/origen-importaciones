@@ -95,7 +95,7 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
         <div className="grid min-w-0 gap-3">
           {scoped && (
             <>
-              <Proveedores requestId={r.id} options={(opts ?? []) as SupplierOption[]} canEdit={supplierEditor} locked={pastQuote} />
+              <Proveedores requestId={r.id} options={(opts ?? []) as SupplierOption[]} canEdit={supplierEditor} locked={pastQuote} unit={r.is_textile_kg ? "kilo" : "pieza"} />
               <Cotizacion
                 requestId={r.id}
                 quotes={(quotes ?? []) as QuoteRow[]}
@@ -105,7 +105,8 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
                 scopeVersion={r.scope_version}
                 hasChosen={(opts ?? []).some((o) => o.chosen)}
                 chosenCost={(() => { const c = (opts ?? []).find((o) => o.chosen); return c && c.unit_cost !== null && c.currency ? { unit: Number(c.unit_cost), currency: c.currency } : null; })()}
-                pieces={piecesFrom(brief.cantidad)}
+                pieces={r.is_textile_kg ? kilosFrom(brief.textil_kg) : piecesFrom(brief.cantidad)}
+                unit={r.is_textile_kg ? "kilo" : "pieza"}
               />
             </>
           )}
@@ -230,5 +231,11 @@ export default async function AdminSolicitud({ params }: PageProps<"/admin/solic
 function piecesFrom(v?: string | null) {
   const m = (v ?? "").replace(/[,.](?=\d{3}\b)/g, "").match(/\d+/);
   const n = m ? Number(m[0]) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** Kilos objetivo de ropa por kilo (acepta decimales, ej. "1200.5"). */
+function kilosFrom(v?: string | null) {
+  const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
