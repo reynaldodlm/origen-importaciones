@@ -54,7 +54,7 @@ export default async function EntrarPage({ searchParams }: PageProps<"/entrar">)
           <p className="mt-2 text-[15px] leading-snug text-ink-2">
             Es una demostración con datos ficticios. Elige con quién entrar{traido ? ": un cliente encuentra tu solicitud lista para mandar." : "."}
           </p>
-          <div className="mt-4 grid gap-2">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
             {DEMO_PERSONAS.map((p) => (
               <form key={p.id} action={signInDemo}>
                 <input type="hidden" name="persona" value={p.id} />
