@@ -219,7 +219,7 @@ export default async function Inicio({ searchParams }: PageProps<"/app">) {
                   <Reveal delay={i * 0.04}>
                     <Link
                       href={hrefFor(r)}
-                      className="group flex items-center gap-4 rounded-[22px] bg-white p-4 shadow-[0_0_0_1px_#E3DDC8] transition hover:shadow-[0_0_0_1px_#E2571B66,0_18px_40px_-28px_rgba(20,32,30,0.5)] sm:p-5"
+                      className="group flex items-center gap-4 rounded-[22px] bg-white p-4 shadow-[0_0_0_1px_#E3DDC8] transition hover:shadow-[0_0_0_1px_#C2410C66,0_18px_40px_-28px_rgba(20,32,30,0.5)] sm:p-5"
                     >
                       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#ECE8DA] text-ink">
                         {r.is_textile_kg ? <Icon.Bale size={22} /> : <Icon.Container size={22} />}
