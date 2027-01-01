@@ -11,6 +11,11 @@ import { LUGARES, RUTAS, VISTA } from "@/lib/rutas-ejemplo";
 import { cx } from "@/components/ui";
 import { AVIF, WEBP } from "@/components/origen/mundo";
 
+// Ancho real de la imagen inicial del mundo por tramos (2.6 veces el radio, ver .mundo-portada).
+// En celular se queda en 400px: se ve menos de un segundo, hasta que aparece el mundo vivo.
+const TAMANOS_PORTADA =
+  "(max-width: 480px) 400px, (max-height: 499px) 400px, (min-width: 1024px) min(115vw, 198vh), (min-width: 640px) min(156vw, 130vh), min(229vw, 107vh)";
+
 /**
  * Portada unida: una sola historia que se baja.
  * 1. El mundo: de dónde viene.  2. Tu contenedor: qué traes y cuánto.  3. La grúa: a qué ciudad, y Cotizar.
@@ -150,14 +155,14 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
                   type={`image/${f}`}
                   media="(prefers-reduced-motion: reduce)"
                   srcSet={(f === "avif" ? AVIF : WEBP).map((w) => `/mundo/portada-quieto-${w}.${f} ${w}w`).join(", ")}
-                  sizes="(min-width: 1024px) 1500px, 400px"
+                  sizes={TAMANOS_PORTADA}
                 />
               ))}
-              <source type="image/avif" srcSet={AVIF.map((w) => `/mundo/portada-${w}.avif ${w}w`).join(", ")} sizes="(min-width: 1024px) 1500px, 400px" />
+              <source type="image/avif" srcSet={AVIF.map((w) => `/mundo/portada-${w}.avif ${w}w`).join(", ")} sizes={TAMANOS_PORTADA} />
               <img
                 src="/mundo/portada-1400.webp"
                 srcSet={WEBP.map((w) => `/mundo/portada-${w}.webp ${w}w`).join(", ")}
-                sizes="(min-width: 1024px) 1500px, 400px"
+                sizes={TAMANOS_PORTADA}
                 alt=""
                 fetchPriority="high"
                 className="mundo-imagen"

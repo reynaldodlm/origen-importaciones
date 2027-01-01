@@ -48,9 +48,16 @@ function sobreDisco([lon, lat]: LonLat, [lon0, lat0]: LonLat): [number, number] 
   return [Math.cos(p) * Math.sin(l - l0), -(Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l - l0))];
 }
 
-export const AVIF = [800, 1100, 1400, 1800, 2200];
+export const AVIF = [800, 1100, 1400, 1800, 2200, 2600];
 export const WEBP = [800, 1400, 1800, 2200];
-const TAMANOS = "(min-width: 1024px) 1500px, 600px";
+// Ancho real de la imagen por tramos (es 2.6 veces el radio del mundo, ver .mundo-* en globals.css).
+// En celular (vertical o acostado) se pide menos de lo que mide: la mayor parte queda fuera de la
+// pantalla y así no sube el peso; en tablet y escritorio se pide lo que mide, para que se vea nítido.
+export const CELULAR = "(max-width: 480px) 600px, (max-height: 499px) 600px";
+const TAMANOS: Record<"app" | "entrar", string> = {
+  app: `${CELULAR}, (min-width: 1024px) max(1248px, min(104vw, 1664px)), min(247vw, 1352px)`,
+  entrar: `${CELULAR}, (min-width: 1024px) min(100vw, 1768px), 988px`,
+};
 
 export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: { forma: Forma; className?: string }) {
   const { imagen, centro } = VISTAS[forma];
@@ -60,11 +67,11 @@ export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: {
       <div className={`mundo-capa mundo-${forma}`}>
         {/* AVIF pesa un tercio que WebP con el mismo dibujo; WebP queda para navegadores viejos. */}
         <picture>
-          <source type="image/avif" srcSet={AVIF.map((w) => `/mundo/${imagen}-${w}.avif ${w}w`).join(", ")} sizes={TAMANOS} />
+          <source type="image/avif" srcSet={AVIF.map((w) => `/mundo/${imagen}-${w}.avif ${w}w`).join(", ")} sizes={TAMANOS[imagen]} />
           <img
             src={`/mundo/${imagen}-1400.webp`}
             srcSet={WEBP.map((w) => `/mundo/${imagen}-${w}.webp ${w}w`).join(", ")}
-            sizes={TAMANOS}
+            sizes={TAMANOS[imagen]}
             alt=""
             decoding="async"
             fetchPriority="low"
