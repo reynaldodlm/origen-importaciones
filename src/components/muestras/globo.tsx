@@ -113,8 +113,10 @@ export function Globo({
     pausaGiroHasta: 0,
   });
   const props = useRef({ paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable });
+  const marcar = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     props.current = { paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable };
+    marcar.current();
   });
   const densas = useRef(new Map<string, Densa>());
   const progreso = useRef(new Map<string, { t: number; t0: number }>());
@@ -137,6 +139,7 @@ export function Globo({
       e.vuelo = { de: [...e.rot] as LonLat, a, t0: performance.now(), ms: quieto ? 1 : ms };
       e.inercia = 0;
       e.pausaGiroHasta = performance.now() + 1e9;
+      marcar.current();
     },
   }));
 
@@ -149,25 +152,128 @@ export function Globo({
     let w = 0;
     let h = 0;
     let dpr = 1;
-    let visible = true;
+    let visible = false;
     let raf = 0;
     let previo = performance.now();
-    const proj: GeoProjection = geoOrthographic().clipAngle(90).precision(0.4);
+    let ultimo = 0;
+    const proj: GeoProjection = geoOrthographic().clipAngle(90).precision(0.6);
     const ruta = geoPath(proj, ctx);
+    const cadena = geoPath(proj);
+
+    // Capas guardadas: solo se rehacen cuando cambia el tamaño (fondo y luz) o cuando el mundo gira
+    // lo suficiente para notarse (tierra). Cada cuadro solo copia las capas y dibuja rutas y puntos.
+    type Capa = { c: HTMLCanvasElement; x: CanvasRenderingContext2D };
+    const nueva = (): Capa => {
+      const el = document.createElement("canvas");
+      return { c: el, x: el.getContext("2d")! };
+    };
+    const fondo = nueva();
+    const tierra = nueva();
+    const luz = nueva();
+    const escena = nueva();
+    const rutaEscena = geoPath(proj, escena.x);
+    let escenaLista = false;
+    let claveEscena: unknown = null;
+    let clave = "";
+    let caja = { x: 0, y: 0, w: 0, h: 0 };
+    let rotTierra: LonLat | null = null;
+    let tTierra = 0;
 
     const medir = () => {
-      const caja = c.getBoundingClientRect();
+      const r = c.getBoundingClientRect();
+      // En pantallas de 3x, 2x basta para que se vea nítido y cuesta la mitad de pixeles.
       dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = caja.width;
-      h = caja.height;
+      w = r.width;
+      h = r.height;
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
+      clave = "";
     };
     medir();
-    const ro = new ResizeObserver(medir);
-    ro.observe(c);
-    const io = new IntersectionObserver(([en]) => (visible = en.isIntersecting));
-    io.observe(c);
+
+    const preparar = (cx: number, cy: number, r: number, pal: Paleta) => {
+      const k = [cx, cy, r, w, h, dpr].map((n) => Math.round(n * 10)).join() + JSON.stringify(pal);
+      if (k === clave) return;
+      clave = k;
+      rotTierra = null;
+      escenaLista = false;
+      const m = r * 1.3;
+      const x0 = Math.max(0, Math.floor(cx - m));
+      const y0 = Math.max(0, Math.floor(cy - m));
+      const x1 = Math.min(w, Math.ceil(cx + m));
+      const y1 = Math.min(h, Math.ceil(cy + m));
+      caja = { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
+      for (const L of [fondo, tierra, luz, escena]) {
+        L.c.width = Math.round(caja.w * dpr);
+        L.c.height = Math.round(caja.h * dpr);
+        L.x.setTransform(dpr, 0, 0, dpr, -caja.x * dpr, -caja.y * dpr);
+      }
+
+      // Esfera con sombra proyectada
+      const f = fondo.x;
+      f.save();
+      if (pal.sombra) {
+        f.shadowColor = pal.sombra;
+        f.shadowBlur = r * 0.18;
+        f.shadowOffsetY = r * 0.06;
+      }
+      const mar = f.createRadialGradient(cx - r * 0.38, cy - r * 0.42, r * 0.05, cx - r * 0.1, cy - r * 0.1, r * 1.2);
+      mar.addColorStop(0, pal.marClaro);
+      mar.addColorStop(1, pal.marOscuro);
+      f.beginPath();
+      f.arc(cx, cy, r, 0, Math.PI * 2);
+      f.fillStyle = mar;
+      f.fill();
+      f.restore();
+
+      // Borde con atmósfera
+      const l = luz.x;
+      const atm = l.createRadialGradient(cx, cy, r * 0.97, cx, cy, r * 1.06);
+      atm.addColorStop(0, pal.borde);
+      atm.addColorStop(1, "rgba(255,255,255,0)");
+      l.beginPath();
+      l.arc(cx, cy, r * 1.06, 0, Math.PI * 2);
+      l.arc(cx, cy, r * 0.985, 0, Math.PI * 2, true);
+      l.fillStyle = atm;
+      l.fill();
+    };
+
+    const pintarTierra = (cx: number, cy: number, r: number, pal: Paleta) => {
+      const t = tierra.x;
+      t.save();
+      t.setTransform(1, 0, 0, 1, 0, 0);
+      t.clearRect(0, 0, tierra.c.width, tierra.c.height);
+      t.restore();
+      t.save();
+      t.beginPath();
+      t.arc(cx, cy, r, 0, Math.PI * 2);
+      t.clip();
+      t.beginPath();
+      t.strokeStyle = pal.reticula;
+      t.lineWidth = 0.7;
+      t.stroke(new Path2D(cadena(RETICULA) ?? ""));
+      // Tierra en relieve: se proyecta una sola vez y se pinta sombra, cuerpo y costa.
+      const forma = new Path2D(cadena(TIERRA) ?? "");
+      t.save();
+      t.translate(r * 0.004, r * 0.009);
+      t.fillStyle = pal.tierraSombra;
+      t.fill(forma);
+      t.restore();
+      t.fillStyle = pal.tierra;
+      t.fill(forma);
+      t.strokeStyle = pal.costa;
+      t.lineWidth = 0.8;
+      t.stroke(forma);
+      // Luz y volumen de la esfera
+      const vol = t.createRadialGradient(cx - r * 0.4, cy - r * 0.45, 0, cx, cy, r * 1.02);
+      vol.addColorStop(0, `rgba(255,255,255,${pal.luz ?? 0.22})`);
+      vol.addColorStop(0.45, "rgba(255,255,255,0)");
+      vol.addColorStop(0.78, "rgba(0,0,0,0)");
+      vol.addColorStop(1, `rgba(0,0,0,${pal.oscuro ?? 0.28})`);
+      t.fillStyle = vol;
+      t.fillRect(cx - r, cy - r, r * 2, r * 2);
+      t.restore();
+    };
 
     const dibujar = (ahora: number) => {
       const dt = Math.min(0.05, (ahora - previo) / 1000);
@@ -177,7 +283,9 @@ export function Globo({
       const pal = P.paleta;
 
       // Rotación
+      let rapido = false;
       if (e.vuelo) {
+        rapido = true;
         const x = Math.min(1, (ahora - e.vuelo.t0) / e.vuelo.ms);
         const k = suave(x);
         e.rot = [e.vuelo.de[0] + angulo(e.vuelo.de[0], e.vuelo.a[0]) * k, e.vuelo.de[1] + (e.vuelo.a[1] - e.vuelo.de[1]) * k];
@@ -185,11 +293,15 @@ export function Globo({
           e.vuelo = null;
           e.pausaGiroHasta = ahora + 2500;
         }
-      } else if (!e.arrastre) {
+      } else if (e.arrastre) {
+        rapido = true;
+      } else {
         const meta = seguir?.current;
         if (meta) {
+          rapido = Math.abs(angulo(e.rot[0], meta[0])) > 0.05 || Math.abs(meta[1] - e.rot[1]) > 0.05;
           e.rot = [e.rot[0] + angulo(e.rot[0], meta[0]) * Math.min(1, dt * 5), e.rot[1] + (meta[1] - e.rot[1]) * Math.min(1, dt * 5)];
         } else if (Math.abs(e.inercia) > 0.5) {
+          rapido = true;
           e.rot[0] += e.inercia * dt;
           e.inercia *= Math.pow(0.04, dt);
         } else if (!quieto && P.giro && ahora > e.pausaGiroHasta) {
@@ -198,152 +310,136 @@ export function Globo({
       }
 
       const { cx, cy, r } = P.geometria(w, h);
-      proj.scale(r).translate([cx, cy]).rotate([-e.rot[0], -e.rot[1]]);
-      const vista: LonLat = [e.rot[0], e.rot[1]];
+      preparar(cx, cy, r, pal);
+
+      // La tierra se rehace cuando se movió al menos medio pixel en la orilla, o de inmediato si hay vuelo o arrastre.
+      let repintada = false;
+      const movido = rotTierra ? Math.max(Math.abs(angulo(rotTierra[0], e.rot[0])), Math.abs(e.rot[1] - rotTierra[1])) * RAD * r : Infinity;
+      if (movido > 0.5 && (rapido || movido === Infinity || ahora - tTierra > 60)) {
+        proj.scale(r).translate([cx, cy]).rotate([-e.rot[0], -e.rot[1]]);
+        rotTierra = [e.rot[0], e.rot[1]];
+        tTierra = ahora;
+        repintada = true;
+        pintarTierra(cx, cy, r, pal);
+      }
+      // Rutas y puntos usan la misma rotación que la tierra pintada, para que no se despeguen.
+      proj
+        .scale(r)
+        .translate([cx, cy])
+        .rotate([-(rotTierra ?? e.rot)[0], -(rotTierra ?? e.rot)[1]]);
+      const vista: LonLat = rotTierra ?? [e.rot[0], e.rot[1]];
       const ve = (p: LonLat) => geoDistance(p, vista) < Math.PI / 2 - 0.03;
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      // Esfera con sombra proyectada
-      ctx.save();
-      if (pal.sombra) {
-        ctx.shadowColor = pal.sombra;
-        ctx.shadowBlur = r * 0.18;
-        ctx.shadowOffsetY = r * 0.06;
-      }
-      const mar = ctx.createRadialGradient(cx - r * 0.38, cy - r * 0.42, r * 0.05, cx - r * 0.1, cy - r * 0.1, r * 1.2);
-      mar.addColorStop(0, pal.marClaro);
-      mar.addColorStop(1, pal.marOscuro);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = mar;
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-
-      // Retícula
-      ctx.beginPath();
-      ruta(RETICULA);
-      ctx.strokeStyle = pal.reticula;
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
-
-      // Tierra en relieve: sombra desplazada, cuerpo y costa
-      ctx.save();
-      ctx.translate(r * 0.004, r * 0.009);
-      ctx.beginPath();
-      ruta(TIERRA);
-      ctx.fillStyle = pal.tierraSombra;
-      ctx.fill();
-      ctx.restore();
-      ctx.beginPath();
-      ruta(TIERRA);
-      ctx.fillStyle = pal.tierra;
-      ctx.fill();
-      ctx.strokeStyle = pal.costa;
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-
-      // Luz y volumen de la esfera
-      const vol = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.45, 0, cx, cy, r * 1.02);
-      vol.addColorStop(0, `rgba(255,255,255,${pal.luz ?? 0.22})`);
-      vol.addColorStop(0.45, "rgba(255,255,255,0)");
-      vol.addColorStop(0.78, "rgba(0,0,0,0)");
-      vol.addColorStop(1, `rgba(0,0,0,${pal.oscuro ?? 0.28})`);
-      ctx.fillStyle = vol;
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-
-      // Rutas
-      for (const rt of P.rutas) {
-        if (rt.estado === "oculta") continue;
-        const d = densas.current.get(rt.id) ?? densificar(rt.coords);
-        densas.current.set(rt.id, d);
-        let t = 1;
-        const pr = progreso.current.get(rt.id);
-        if (rt.estado === "activa" && pr && pr.t0 > 0) {
-          t = quieto ? 1 : Math.max(0, Math.min(1, (ahora - pr.t0) / 1800));
-          pr.t = t;
+      // Rutas y barco, sobre la tierra y dentro de la esfera.
+      const vectores = (g: CanvasRenderingContext2D, trazo: typeof ruta) => {
+        g.save();
+        g.beginPath();
+        g.arc(cx, cy, r, 0, Math.PI * 2);
+        g.clip();
+        // Rutas
+        for (const rt of P.rutas) {
+          if (rt.estado === "oculta") continue;
+          const d = densas.current.get(rt.id) ?? densificar(rt.coords);
+          densas.current.set(rt.id, d);
+          let t = 1;
+          const pr = progreso.current.get(rt.id);
+          if (rt.estado === "activa" && pr && pr.t0 > 0) {
+            t = quieto ? 1 : Math.max(0, Math.min(1, (ahora - pr.t0) / 1800));
+            pr.t = t;
+          }
+          g.beginPath();
+          trazo({ type: "LineString", coordinates: hasta(d, suave(t)) });
+          g.lineCap = "round";
+          g.lineJoin = "round";
+          if (rt.estado === "tenue") {
+            g.setLineDash([2, 5]);
+            g.strokeStyle = rt.color;
+            g.globalAlpha = 0.75;
+            g.lineWidth = (rt.ancho ?? 2) * 0.7;
+          } else {
+            g.setLineDash([]);
+            g.strokeStyle = rt.color;
+            g.lineWidth = rt.ancho ?? 2.4;
+          }
+          g.stroke();
+          g.globalAlpha = 1;
+          g.setLineDash([]);
         }
-        ctx.beginPath();
-        ruta({ type: "LineString", coordinates: hasta(d, suave(t)) });
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        if (rt.estado === "tenue") {
-          ctx.setLineDash([2, 5]);
-          ctx.strokeStyle = rt.color;
-          ctx.globalAlpha = 0.75;
-          ctx.lineWidth = (rt.ancho ?? 2) * 0.7;
-        } else {
-          ctx.setLineDash([]);
-          ctx.strokeStyle = rt.color;
-          ctx.lineWidth = rt.ancho ?? 2.4;
-        }
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.setLineDash([]);
-      }
 
-      // Barco
-      const b = P.barco;
-      const rb = b && P.rutas.find((x) => x.id === b.rutaId && x.estado === "activa");
-      if (b && rb) {
-        const d = densas.current.get(rb.id);
-        const pr = progreso.current.get(rb.id);
-        if (d && (!pr || pr.t >= 1 || quieto)) {
-          const t = quieto ? 0.55 : ((ahora / 1000) % b.segundos) / b.segundos;
-          const camino = hasta(d, t);
-          const p = camino[camino.length - 1];
-          const q = camino[Math.max(0, camino.length - 3)];
-          if (ve(p)) {
-            const a = proj(p);
-            const z = proj(q);
-            if (a && z) {
-              const ang = Math.atan2(a[1] - z[1], a[0] - z[0]);
-              const s = Math.max(5, r * 0.018);
-              ctx.save();
-              ctx.translate(a[0], a[1]);
-              ctx.rotate(ang);
-              ctx.fillStyle = "rgba(255,255,255,0.55)";
-              ctx.beginPath();
-              ctx.moveTo(-s * 3.2, -s * 0.9);
-              ctx.lineTo(-s * 0.8, 0);
-              ctx.lineTo(-s * 3.2, s * 0.9);
-              ctx.closePath();
-              ctx.fill();
-              ctx.fillStyle = b.color;
-              ctx.strokeStyle = pal.texto;
-              ctx.lineWidth = 1.2;
-              ctx.beginPath();
-              ctx.moveTo(s * 1.5, 0);
-              ctx.lineTo(s * 0.6, -s * 0.62);
-              ctx.lineTo(-s * 1.4, -s * 0.62);
-              ctx.lineTo(-s * 1.4, s * 0.62);
-              ctx.lineTo(s * 0.6, s * 0.62);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-              ctx.restore();
+        // Barco
+        const b = P.barco;
+        const rb = b && P.rutas.find((x) => x.id === b.rutaId && x.estado === "activa");
+        if (b && rb) {
+          const d = densas.current.get(rb.id);
+          const pr = progreso.current.get(rb.id);
+          if (d && (!pr || pr.t >= 1 || quieto)) {
+            const t = quieto ? 0.55 : ((ahora / 1000) % b.segundos) / b.segundos;
+            const camino = hasta(d, t);
+            const p = camino[camino.length - 1];
+            const q = camino[Math.max(0, camino.length - 3)];
+            if (ve(p)) {
+              const a = proj(p);
+              const z = proj(q);
+              if (a && z) {
+                const ang = Math.atan2(a[1] - z[1], a[0] - z[0]);
+                const s = Math.max(5, r * 0.018);
+                g.save();
+                g.translate(a[0], a[1]);
+                g.rotate(ang);
+                g.fillStyle = "rgba(255,255,255,0.55)";
+                g.beginPath();
+                g.moveTo(-s * 3.2, -s * 0.9);
+                g.lineTo(-s * 0.8, 0);
+                g.lineTo(-s * 3.2, s * 0.9);
+                g.closePath();
+                g.fill();
+                g.fillStyle = b.color;
+                g.strokeStyle = pal.texto;
+                g.lineWidth = 1.2;
+                g.beginPath();
+                g.moveTo(s * 1.5, 0);
+                g.lineTo(s * 0.6, -s * 0.62);
+                g.lineTo(-s * 1.4, -s * 0.62);
+                g.lineTo(-s * 1.4, s * 0.62);
+                g.lineTo(s * 0.6, s * 0.62);
+                g.closePath();
+                g.fill();
+                g.stroke();
+                g.restore();
+              }
             }
           }
         }
+        g.restore();
+      };
+
+      // Sin nada que se mueva dentro de la esfera (ni barco ni ruta dibujándose), todo se junta en una sola capa
+      // que solo se rehace cuando gira la tierra; cada cuadro copia esa capa y pinta los puntos.
+      const dinamico = !!P.barco || [...progreso.current.values()].some((x) => x.t0 > 0 && x.t < 1);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (!dinamico) {
+        if (repintada || claveEscena !== P.rutas || !escenaLista) {
+          const g = escena.x;
+          g.save();
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.clearRect(0, 0, escena.c.width, escena.c.height);
+          g.restore();
+          g.drawImage(fondo.c, caja.x, caja.y, caja.w, caja.h);
+          g.drawImage(tierra.c, caja.x, caja.y, caja.w, caja.h);
+          vectores(g, rutaEscena);
+          g.drawImage(luz.c, caja.x, caja.y, caja.w, caja.h);
+          claveEscena = P.rutas;
+          escenaLista = true;
+        }
+        ctx.drawImage(escena.c, caja.x, caja.y, caja.w, caja.h);
+      } else {
+        escenaLista = false;
+        ctx.drawImage(fondo.c, caja.x, caja.y, caja.w, caja.h);
+        ctx.drawImage(tierra.c, caja.x, caja.y, caja.w, caja.h);
+        vectores(ctx, ruta);
+        ctx.drawImage(luz.c, caja.x, caja.y, caja.w, caja.h);
       }
-
-      ctx.restore(); // fin del recorte a la esfera
-
-      // Borde con atmósfera
-      const atm = ctx.createRadialGradient(cx, cy, r * 0.97, cx, cy, r * 1.06);
-      atm.addColorStop(0, pal.borde);
-      atm.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.06, 0, Math.PI * 2);
-      ctx.arc(cx, cy, r * 0.985, 0, Math.PI * 2, true);
-      ctx.fillStyle = atm;
-      ctx.fill();
 
       // Puntos y etiquetas
       const pulso = quieto ? 0.5 : (ahora / 1600) % 1;
@@ -385,12 +481,50 @@ export function Globo({
       }
     };
 
-    const ciclo = (ahora: number) => {
-      if (visible && !document.hidden) dibujar(ahora);
-      else previo = ahora;
-      raf = requestAnimationFrame(ciclo);
+    // Solo corre mientras se ve. Quieto (sin vuelo, arrastre ni ruta dibujándose) basta con 30 cuadros por segundo;
+    // con "reducir movimiento" solo se dibuja cuando algo cambia.
+    let sucio = true;
+    const ocupado = () => {
+      const e = estado.current;
+      if (e.vuelo || e.arrastre || Math.abs(e.inercia) > 0.5) return true;
+      for (const p of progreso.current.values()) if (p.t0 > 0 && p.t < 1) return true;
+      return false;
     };
-    raf = requestAnimationFrame(ciclo);
+    const ciclo = (ahora: number) => {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      const rapido = ocupado();
+      const P = props.current;
+      const anima = !quieto && (P.giro || P.puntos.length || P.barco || seguir?.current);
+      if (sucio || rapido || (anima && ahora - ultimo >= 32)) {
+        sucio = false;
+        ultimo = ahora;
+        dibujar(ahora);
+      }
+      if (rapido || anima) raf = requestAnimationFrame(ciclo);
+    };
+    const arrancar = () => {
+      if (!raf && visible && !document.hidden) {
+        previo = performance.now();
+        raf = requestAnimationFrame(ciclo);
+      }
+    };
+    marcar.current = () => {
+      sucio = true;
+      arrancar();
+    };
+    const ro = new ResizeObserver(() => {
+      medir();
+      marcar.current();
+    });
+    ro.observe(c);
+    const io = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) marcar.current();
+    });
+    io.observe(c);
+    const alCambiarVista = () => marcar.current();
+    document.addEventListener("visibilitychange", alCambiarVista);
 
     // Arrastre: horizontal gira; en táctil, el desplazamiento vertical queda para la página.
     const abajo = (ev: PointerEvent) => {
@@ -400,6 +534,7 @@ export function Globo({
       e.vuelo = null;
       e.inercia = 0;
       c.setPointerCapture(ev.pointerId);
+      marcar.current();
     };
     const mover = (ev: PointerEvent) => {
       const e = estado.current;
@@ -413,6 +548,7 @@ export function Globo({
       e.rot[0] -= grados(dx);
       if (ev.pointerType === "mouse") e.rot[1] = Math.max(-55, Math.min(55, e.rot[1] + grados(dy)));
       e.inercia = (-grados(dx) / Math.max(0.008, 1 / 60)) * 0.6;
+      marcar.current();
     };
     const arriba = (ev: PointerEvent) => {
       const e = estado.current;
@@ -427,6 +563,8 @@ export function Globo({
 
     return () => {
       cancelAnimationFrame(raf);
+      marcar.current = () => {};
+      document.removeEventListener("visibilitychange", alCambiarVista);
       ro.disconnect();
       io.disconnect();
       c.removeEventListener("pointerdown", abajo);
@@ -442,7 +580,8 @@ export function Globo({
       role="img"
       aria-label={etiquetaAria}
       className={className}
-      style={{ touchAction: arrastrable ? "pan-y" : "auto", cursor: arrastrable ? "grab" : undefined }}
+      // Capa propia para que pintar el mundo no obligue a repintar lo que tiene encima.
+      style={{ touchAction: arrastrable ? "pan-y" : "auto", cursor: arrastrable ? "grab" : undefined, transform: "translateZ(0)" }}
     />
   );
 }

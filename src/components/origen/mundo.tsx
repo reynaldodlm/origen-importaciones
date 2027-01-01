@@ -1,12 +1,9 @@
-"use client";
-
-import { Globo, type Geometria, type Paleta, type Ruta } from "@/components/muestras/globo";
-import { LUGARES, RUTAS } from "@/lib/rutas-ejemplo";
+import type { Paleta } from "@/components/muestras/globo";
+import { LUGARES, type LonLat } from "@/lib/rutas-ejemplo";
 
 /** Lo mismo que la portada: un solo mundo, un solo color de acción. */
 export const NARANJA = "#E2571B";
 export const TINTA = "#14201E";
-const SORA = "'Sora Variable', system-ui, sans-serif";
 
 export const PALETA_ORIGEN: Paleta = {
   marClaro: "#A7D1C8",
@@ -23,58 +20,62 @@ export const PALETA_ORIGEN: Paleta = {
   etiquetaFondo: "rgba(243,241,228,0.94)",
 };
 
-const RUTAS_TENUES: Ruta[] = (["china", "turquia"] as const).map((id) => ({ id, coords: RUTAS[id], color: NARANJA, ancho: 3, estado: "tenue" }));
 const PUNTOS = [
   { lonlat: LUGARES.china.lonlat, etiqueta: "China", color: NARANJA },
   { lonlat: LUGARES.turquia.lonlat, etiqueta: "Turquía", color: NARANJA },
   { lonlat: LUGARES.mexico.lonlat, etiqueta: "México", color: NARANJA, lado: "izq" as const },
 ];
 
-const FORMAS: Record<"entrar" | "horizonte" | "franja", Geometria> = {
-  // Pantallas de acceso: el globo sale por abajo del panel.
-  entrar: (w, h) => {
-    const r = Math.min(Math.max(w * 0.75, 260), h * 0.62, 680);
-    // El lienzo mide la mitad izquierda en computadora: se distingue por lo alto, no por lo ancho.
-    return h >= 560
-      ? { cx: w * 0.6, cy: h + r * 0.24, r }
-      : (() => {
-          const rm = Math.min(w * 0.9, 380);
-          return { cx: w * 0.62, cy: h - 128 + rm, r: rm };
-        })();
-  },
-  // Pantallas de la app: el mundo asoma como una cúpula bajo el saludo, con los continentes a la vista.
-  // Se ven V px de alto; la página deja ese espacio libre (pb) y la tarjeta solo cubre el borde de abajo.
-  horizonte: (w, h) => {
-    if (w >= 1024) {
-      const r = Math.min(Math.max(w * 0.4, 480), 640);
-      return { cx: w * 0.7, cy: h - Math.min(h * 0.62, 280) + r, r };
-    }
-    const r = Math.min(Math.max(w * 0.95, 330), 520);
-    return { cx: w * 0.6, cy: h - Math.min(h * 0.62, 220) + r, r };
-  },
-  // Flujos de trabajo (Cotizar): una franja más baja para que el formulario quede arriba.
-  franja: (w, h) => {
-    if (w >= 1024) {
-      const r = Math.min(Math.max(w * 0.4, 480), 640);
-      return { cx: w * 0.72, cy: h - Math.min(h * 0.5, 170) + r, r };
-    }
-    const r = Math.min(Math.max(w * 0.95, 330), 520);
-    return { cx: w * 0.6, cy: h - Math.min(h * 0.5, 148) + r, r };
-  },
+/**
+ * El mundo de la app, del acceso y del panel: una imagen fija hecha con el mismo dibujo del mundo de la portada
+ * (mismas costas, colores y rutas), colocada solo con CSS. No corre nada por cuadro ni carga el mapa en el teléfono;
+ * lo único que se mueve es el pulso del punto de México, y con "reducir movimiento" queda quieto.
+ * Las imágenes salen de scripts/mundo-fijo (public/mundo/*.webp).
+ */
+type Forma = "entrar" | "horizonte" | "franja";
+const VISTAS: Record<Forma, { imagen: "app" | "entrar"; centro: LonLat }> = {
+  entrar: { imagen: "entrar", centro: [-100, -30] },
+  horizonte: { imagen: "app", centro: [-92, -32] },
+  franja: { imagen: "app", centro: [-92, -32] },
 };
 
-export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: { forma: keyof typeof FORMAS; className?: string }) {
+/** Proyección ortográfica de un punto: posición sobre el disco (radio 1) o null si queda del otro lado. */
+function sobreDisco([lon, lat]: LonLat, [lon0, lat0]: LonLat): [number, number] | null {
+  const R = Math.PI / 180;
+  const [l, p, l0, p0] = [lon * R, lat * R, lon0 * R, lat0 * R];
+  const cosc = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l - l0);
+  if (cosc < 0.03) return null;
+  return [Math.cos(p) * Math.sin(l - l0), -(Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l - l0))];
+}
+
+export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: { forma: Forma; className?: string }) {
+  const { imagen, centro } = VISTAS[forma];
+  const visibles = PUNTOS.map((p) => ({ ...p, xy: sobreDisco(p.lonlat, centro) })).filter((p) => p.xy);
   return (
-    <Globo
-      className={className}
-      paleta={PALETA_ORIGEN}
-      geometria={FORMAS[forma]}
-      centro={forma === "entrar" ? [-100, -30] : forma === "franja" ? [-92, -40] : [-92, -28]}
-      giro={forma === "entrar" ? 4 : 1.5}
-      rutas={RUTAS_TENUES}
-      puntos={PUNTOS}
-      fuente={SORA}
-      etiquetaAria="Ilustración del mundo con rutas de ejemplo de China y Turquía a México"
-    />
+    <div className={`mundo-fijo ${className}`} role="img" aria-label="Ilustración del mundo con rutas de ejemplo de China y Turquía a México">
+      <div className={`mundo-capa mundo-${forma}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagen fija ya optimizada, sin servicio de imágenes */}
+        <img
+          src={`/mundo/${imagen}-1400.webp`}
+          srcSet={[800, 1400, 1800, 2200].map((w) => `/mundo/${imagen}-${w}.webp ${w}w`).join(", ")}
+          sizes="(min-width: 1024px) 1500px, 600px"
+          alt=""
+          decoding="async"
+          fetchPriority="low"
+          className="mundo-imagen"
+        />
+        {visibles.map((p) => (
+          <span
+            key={p.etiqueta}
+            className="mundo-punto"
+            style={{ left: `calc(var(--cx) + var(--r) * ${p.xy![0].toFixed(4)})`, top: `calc(var(--cy) + var(--r) * ${p.xy![1].toFixed(4)})` }}
+          >
+            <span className="mundo-pulso" style={{ borderColor: p.color }} />
+            <span className="mundo-nucleo" style={{ background: p.color }} />
+            <span className={p.lado === "izq" ? "mundo-etiqueta mundo-etiqueta-izq" : "mundo-etiqueta"}>{p.etiqueta}</span>
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
