@@ -48,22 +48,29 @@ function sobreDisco([lon, lat]: LonLat, [lon0, lat0]: LonLat): [number, number] 
   return [Math.cos(p) * Math.sin(l - l0), -(Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l - l0))];
 }
 
+export const AVIF = [800, 1100, 1400, 1800, 2200];
+export const WEBP = [800, 1400, 1800, 2200];
+const TAMANOS = "(min-width: 1024px) 1500px, 600px";
+
 export function Mundo({ forma, className = "absolute inset-0 h-full w-full" }: { forma: Forma; className?: string }) {
   const { imagen, centro } = VISTAS[forma];
   const visibles = PUNTOS.map((p) => ({ ...p, xy: sobreDisco(p.lonlat, centro) })).filter((p) => p.xy);
   return (
     <div className={`mundo-fijo ${className}`} role="img" aria-label="Ilustración del mundo con rutas de ejemplo de China y Turquía a México">
       <div className={`mundo-capa mundo-${forma}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- imagen fija ya optimizada, sin servicio de imágenes */}
-        <img
-          src={`/mundo/${imagen}-1400.webp`}
-          srcSet={[800, 1400, 1800, 2200].map((w) => `/mundo/${imagen}-${w}.webp ${w}w`).join(", ")}
-          sizes="(min-width: 1024px) 1500px, 600px"
-          alt=""
-          decoding="async"
-          fetchPriority="low"
-          className="mundo-imagen"
-        />
+        {/* AVIF pesa un tercio que WebP con el mismo dibujo; WebP queda para navegadores viejos. */}
+        <picture>
+          <source type="image/avif" srcSet={AVIF.map((w) => `/mundo/${imagen}-${w}.avif ${w}w`).join(", ")} sizes={TAMANOS} />
+          <img
+            src={`/mundo/${imagen}-1400.webp`}
+            srcSet={WEBP.map((w) => `/mundo/${imagen}-${w}.webp ${w}w`).join(", ")}
+            sizes={TAMANOS}
+            alt=""
+            decoding="async"
+            fetchPriority="low"
+            className="mundo-imagen"
+          />
+        </picture>
         {visibles.map((p) => (
           <span
             key={p.etiqueta}

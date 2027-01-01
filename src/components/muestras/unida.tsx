@@ -9,6 +9,7 @@ import { CARRO_X, CONT, Grua, PISO, SEP_H, TRAILER_CAJA_Y, Trailer } from "./gru
 import { CLIENTE, DESTINO, Marca, Rotulo, TITULO } from "./comunes";
 import { LUGARES, RUTAS, VISTA } from "@/lib/rutas-ejemplo";
 import { cx } from "@/components/ui";
+import { AVIF, WEBP } from "@/components/origen/mundo";
 
 /**
  * Portada unida: una sola historia que se baja.
@@ -143,14 +144,19 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
           <div className="mundo-capa mundo-portada">
             {/* Con "reducir movimiento" el mundo abre ya mirando a China y México, así que la imagen es esa. */}
             <picture>
-              <source
-                media="(prefers-reduced-motion: reduce)"
-                srcSet={[800, 1400, 1800, 2200].map((w) => `/mundo/portada-quieto-${w}.webp ${w}w`).join(", ")}
-                sizes="(min-width: 1024px) 1500px, 400px"
-              />
+              {(["avif", "webp"] as const).map((f) => (
+                <source
+                  key={f}
+                  type={`image/${f}`}
+                  media="(prefers-reduced-motion: reduce)"
+                  srcSet={(f === "avif" ? AVIF : WEBP).map((w) => `/mundo/portada-quieto-${w}.${f} ${w}w`).join(", ")}
+                  sizes="(min-width: 1024px) 1500px, 400px"
+                />
+              ))}
+              <source type="image/avif" srcSet={AVIF.map((w) => `/mundo/portada-${w}.avif ${w}w`).join(", ")} sizes="(min-width: 1024px) 1500px, 400px" />
               <img
                 src="/mundo/portada-1400.webp"
-                srcSet={[800, 1400, 1800, 2200].map((w) => `/mundo/portada-${w}.webp ${w}w`).join(", ")}
+                srcSet={WEBP.map((w) => `/mundo/portada-${w}.webp ${w}w`).join(", ")}
                 sizes="(min-width: 1024px) 1500px, 400px"
                 alt=""
                 fetchPriority="high"
