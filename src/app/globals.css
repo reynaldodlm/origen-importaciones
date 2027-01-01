@@ -550,3 +550,58 @@ html.lenis body {
     opacity: 0.5;
   }
 }
+
+/* La misma colocación que el primer mundo de la portada (muestras/unida.tsx, ParteMundo). */
+.mundo-portada {
+  --r: min(88cqw, 41cqh);
+  --cx: 52cqw;
+  --cy: calc(max(240px, 29cqh) + var(--r));
+}
+@container (min-width: 640px) {
+  .mundo-portada {
+    --r: min(60cqw, 50cqh);
+    --cx: 62cqw;
+    --cy: 80cqh;
+  }
+}
+@container (min-width: 640px) and (max-height: 719.98px) {
+  .mundo-portada {
+    --r: min(42cqw, 72cqh);
+    --cx: 80cqw;
+    --cy: 98cqh;
+  }
+}
+@container (min-width: 1024px) {
+  .mundo-portada {
+    --r: min(44cqw, 76cqh);
+    --cx: 82cqw;
+    --cy: 92cqh;
+  }
+}
+
+/* ── Entradas sin esperar al código ──
+   .entrada: al montar (pantallas y titular de la portada). "backwards" no deja transformación puesta al terminar.
+   .revelar: al entrar en pantalla con la línea de tiempo del scroll; lo que ya se ve aparece de inmediato. */
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(var(--entrada-y, 14px));
+  }
+}
+.entrada {
+  animation: entrada 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@supports (animation-timeline: view()) {
+  .revelar {
+    --entrada-y: 18px;
+    animation: entrada linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada,
+  .revelar {
+    animation: none !important;
+  }
+}

@@ -127,6 +127,8 @@ export function PortadaUnida() {
 function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Origen) => void; cotizar: () => void }) {
   const globo = useRef<GloboApi>(null);
   const rutas = useMemo(() => rutasDe(desde, true), [desde]);
+  // Mientras llega el código, la misma vista del mundo como imagen fija: se ve desde el primer instante.
+  const [pintado, setPintado] = useState(false);
   // Abre mirando a China y Turquía y viaja hasta México. Con movimiento reducido, abre donde se ven China y México.
   useEffect(() => {
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -136,8 +138,31 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
 
   return (
     <section className="relative h-[100svh] min-h-[540px] w-full overflow-clip">
+      {!pintado && (
+        <div className="mundo-fijo absolute inset-0" aria-hidden>
+          <div className="mundo-capa mundo-portada">
+            {/* Con "reducir movimiento" el mundo abre ya mirando a China y México, así que la imagen es esa. */}
+            <picture>
+              <source
+                media="(prefers-reduced-motion: reduce)"
+                srcSet={[800, 1400, 1800, 2200].map((w) => `/mundo/portada-quieto-${w}.webp ${w}w`).join(", ")}
+                sizes="(min-width: 1024px) 1500px, 400px"
+              />
+              <img
+                src="/mundo/portada-1400.webp"
+                srcSet={[800, 1400, 1800, 2200].map((w) => `/mundo/portada-${w}.webp ${w}w`).join(", ")}
+                sizes="(min-width: 1024px) 1500px, 400px"
+                alt=""
+                fetchPriority="high"
+                className="mundo-imagen"
+              />
+            </picture>
+          </div>
+        </div>
+      )}
       <Globo
         ref={globo}
+        alDibujar={() => setPintado(true)}
         className="absolute inset-0 h-full w-full"
         paleta={PALETA}
         centro={INICIO_ORIGEN}
@@ -167,23 +192,18 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
           </Link>
         </header>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.2, 0.7, 0.2, 1] }}
-          style={{ textShadow: "0 0 18px #F3F1E4, 0 0 2px #F3F1E4" }}
-          className="mt-6 max-w-[13ch] text-[38px] font-[260] leading-[1.02] tracking-[-0.045em] sm:text-[56px] lg:mt-14 lg:max-w-[12.5ch] lg:text-[clamp(56px,4.9vw,88px)] [@media(min-width:640px)_and_(max-height:720px)]:mt-4 [@media(min-width:640px)_and_(max-height:720px)]:text-[44px]"
+        <h1
+          style={{ textShadow: "0 0 18px #F3F1E4, 0 0 2px #F3F1E4", ["--entrada-y" as string]: "24px", animationDuration: "1s" }}
+          className="entrada mt-6 max-w-[13ch] text-[38px] font-[260] leading-[1.02] tracking-[-0.045em] sm:text-[56px] lg:mt-14 lg:max-w-[12.5ch] lg:text-[clamp(56px,4.9vw,88px)] [@media(min-width:640px)_and_(max-height:720px)]:mt-4 [@media(min-width:640px)_and_(max-height:720px)]:text-[44px]"
         >
           {TITULO}
-        </motion.h1>
+        </h1>
 
         <div className="flex-1" />
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
-          className="pointer-events-auto mb-7 flex w-full flex-col gap-2 rounded-[26px] border border-white/60 bg-[#F3F1E4]/80 p-2 shadow-[0_24px_60px_-24px_rgba(20,32,30,0.55)] backdrop-blur-xl sm:mb-6 sm:w-fit sm:flex-row sm:items-center sm:rounded-full lg:mb-12"
+        <div
+          style={{ ["--entrada-y" as string]: "30px", animationDuration: "0.9s", animationDelay: "0.4s" }}
+          className="entrada pointer-events-auto mb-7 flex w-full flex-col gap-2 rounded-[26px] border border-white/60 bg-[#F3F1E4]/80 p-2 shadow-[0_24px_60px_-24px_rgba(20,32,30,0.55)] backdrop-blur-xl sm:mb-6 sm:w-fit sm:flex-row sm:items-center sm:rounded-full lg:mb-12"
         >
           <div role="group" aria-label="Paso 1: desde dónde" className="flex flex-wrap items-center gap-1 sm:flex-nowrap sm:pl-2">
             <span className="flex w-full items-center gap-2 px-2 pt-1 pb-1 text-[13px] font-medium text-[#14201E]/80 sm:w-auto sm:pt-0 sm:pr-2 sm:pb-0">
@@ -223,7 +243,7 @@ function ParteMundo({ desde, elegir, cotizar }: { desde?: Origen; elegir: (d: Or
           >
             Cotizar
           </button>
-        </motion.div>
+        </div>
       </div>
 
       <Rotulo className="absolute right-5 bottom-2 z-10 sm:right-8 lg:right-14 lg:bottom-5">Rutas de ejemplo</Rotulo>

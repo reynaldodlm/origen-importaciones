@@ -1,58 +1,19 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-const parent: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } };
-const child: Variants = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: EASE } },
-};
-
-/** Lista que entra en cascada. Usa <StaggerItem> en cada hijo. */
-export function Stagger({
-  children,
-  className,
-  as = "div",
-  onView = true,
-}: {
-  children: ReactNode;
-  className?: string;
-  as?: "div" | "ul" | "ol";
-  onView?: boolean;
-}) {
-  const reduce = useReducedMotion();
-  const M = as === "ul" ? motion.ul : as === "ol" ? motion.ol : motion.div;
-  if (reduce) {
-    const T = as;
-    return <T className={className}>{children}</T>;
-  }
-  return (
-    <M
-      className={className}
-      variants={parent}
-      initial="hidden"
-      {...(onView ? { whileInView: "show", viewport: { once: true, margin: "-40px" } } : { animate: "show" })}
-    >
-      {children}
-    </M>
-  );
+/** Lista que aparece al entrar en pantalla, cada renglón con <StaggerItem>. Es CSS (clase .revelar), sin esperar al código. */
+export function Stagger({ children, className, as = "div" }: { children: ReactNode; className?: string; as?: "div" | "ul" | "ol"; onView?: boolean }) {
+  const T = as;
+  return <T className={className}>{children}</T>;
 }
 
 export function StaggerItem({ children, className, as = "div" }: { children: ReactNode; className?: string; as?: "div" | "li" }) {
-  const reduce = useReducedMotion();
-  if (reduce) {
-    const T = as;
-    return <T className={className}>{children}</T>;
-  }
-  const M = as === "li" ? motion.li : motion.div;
-  return (
-    <M className={className} variants={child}>
-      {children}
-    </M>
-  );
+  const T = as;
+  return <T className={className ? `revelar ${className}` : "revelar"}>{children}</T>;
 }
 
 /** Barra que se llena hasta su valor cuando aparece. */

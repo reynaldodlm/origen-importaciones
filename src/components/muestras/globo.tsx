@@ -56,6 +56,8 @@ type Props = {
   className?: string;
   etiquetaAria?: string;
   ref?: Ref<GloboApi>;
+  /** Avisa una vez, cuando el mundo ya quedó pintado (sirve para quitar la imagen fija que lo precede). */
+  alDibujar?: () => void;
 };
 
 type Densa = { pts: LonLat[]; acum: number[]; total: number };
@@ -103,6 +105,7 @@ export function Globo({
   className,
   etiquetaAria = "Globo terráqueo con rutas de ejemplo",
   ref,
+  alDibujar,
 }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const estado = useRef({
@@ -112,10 +115,10 @@ export function Globo({
     inercia: 0,
     pausaGiroHasta: 0,
   });
-  const props = useRef({ paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable });
+  const props = useRef({ paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable, alDibujar });
   const marcar = useRef<() => void>(() => {});
   useLayoutEffect(() => {
-    props.current = { paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable };
+    props.current = { paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable, alDibujar };
     marcar.current();
   });
   const densas = useRef(new Map<string, Densa>());
@@ -484,6 +487,7 @@ export function Globo({
     // Solo corre mientras se ve. Quieto (sin vuelo, arrastre ni ruta dibujándose) basta con 30 cuadros por segundo;
     // con "reducir movimiento" solo se dibuja cuando algo cambia.
     let sucio = true;
+    let pintado = false;
     const ocupado = () => {
       const e = estado.current;
       if (e.vuelo || e.arrastre || Math.abs(e.inercia) > 0.5) return true;
@@ -500,6 +504,10 @@ export function Globo({
         sucio = false;
         ultimo = ahora;
         dibujar(ahora);
+        if (!pintado) {
+          pintado = true;
+          props.current.alDibujar?.();
+        }
       }
       if (rapido || anima) raf = requestAnimationFrame(ciclo);
     };

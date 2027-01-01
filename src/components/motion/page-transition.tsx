@@ -1,16 +1,10 @@
-"use client";
-
-import { motion } from "motion/react";
-import { useMedia } from "./use-media";
 import type { ReactNode } from "react";
 
-/** Entrada de cada pantalla: sube y se aclara. Se usa desde template.tsx. */
+/**
+ * Entrada de cada pantalla: sube y se aclara. Se usa desde template.tsx.
+ * Es CSS (clase .entrada en globals.css): arranca con el primer pintado, sin esperar a que cargue el código,
+ * y al terminar no deja transformación puesta (no rompe lo que va fijo en pantalla).
+ */
 export function PageTransition({ children }: { children: ReactNode }) {
-  const reduce = useMedia("(prefers-reduced-motion: reduce)");
-  if (reduce) return <>{children}</>;
-  return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-      {children}
-    </motion.div>
-  );
+  return <div className="entrada">{children}</div>;
 }

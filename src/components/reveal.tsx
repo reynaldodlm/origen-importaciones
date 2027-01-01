@@ -1,19 +1,9 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 18, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "0px 0px 120px 0px" }}
-      transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+/**
+ * Aparece al entrar en pantalla. Es CSS con línea de tiempo de scroll (clase .revelar en globals.css):
+ * lo que ya se ve al abrir aparece de inmediato, sin esperar al código, y donde el navegador no la tiene se ve sin animación.
+ */
+export function Reveal({ children, className }: { children: ReactNode; delay?: number; className?: string }) {
+  return <div className={className ? `revelar ${className}` : "revelar"}>{children}</div>;
 }
