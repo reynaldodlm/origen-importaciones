@@ -405,9 +405,9 @@ function Inicio({
         etiquetaAria="Mundo con rutas de ejemplo de China y Turquía a México. Se puede girar y tocar China o Turquía."
       />
 
-      {/* Pista para girar el mundo: se va al primer giro o toque. */}
+      {/* Pista para girar el mundo: se va al primer giro, al tocar un punto o al elegir producto u origen. */}
       <AnimatePresence>
-        {!giro && pintado && marca && (
+        {!giro && !e.producto && !e.desde && pintado && marca && (
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0, transition: { delay: 1.2 } }}
@@ -529,7 +529,7 @@ const PARADAS: Parada[] = [
     d: (_, o) => `En ${o}, y te enseñamos las opciones para que elijas.`,
     icono: ico("M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4.5 4.5"),
   },
-  { t: "Apruebas tu cotización", d: () => "La revisas en tu app antes de pagar nada.", icono: ico("M6 3h9l4 4v14H6zM14 3v5h5M9 14l2 2 4-4") },
+  { t: "Apruebas tu cotización", d: () => "La revisas completa en tu app y tú decides.", icono: ico("M6 3h9l4 4v14H6zM14 3v5h5M9 14l2 2 4-4") },
   {
     t: "Cruza el mar",
     d: (_, o) => `Sale de ${o} en barco rumbo a México.`,
