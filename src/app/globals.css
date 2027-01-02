@@ -605,3 +605,30 @@ html.lenis body {
     animation: none !important;
   }
 }
+
+/* Pista de la portada para girar el mundo: la flecha se mece de lado a lado. */
+@keyframes pista-mano {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+.pista-mano {
+  animation: pista-mano 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pista-mano {
+    animation: none;
+  }
+}
+
+/* Esfera de espera de la portada: los mismos colores y luz que el mundo, mientras llega su código. */
+.esfera-espera {
+  background: radial-gradient(circle at 31% 29%, #a7d1c8 0%, #4d605c 100%);
+  box-shadow:
+    0 18px 40px -12px rgba(20, 32, 30, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}

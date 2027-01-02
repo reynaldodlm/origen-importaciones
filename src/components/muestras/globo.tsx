@@ -58,6 +58,10 @@ type Props = {
   ref?: Ref<GloboApi>;
   /** Avisa una vez, cuando el mundo ya quedó pintado (sirve para quitar la imagen fija que lo precede). */
   alDibujar?: () => void;
+  /** Toque (sin arrastre) sobre un punto: recibe su posición en la lista y dónde quedó, en pixeles del lienzo. */
+  alTocarPunto?: (i: number, x: number, y: number) => void;
+  /** Avisa la primera vez que la persona gira el mundo con el dedo o el ratón. */
+  alGirar?: () => void;
 };
 
 type Densa = { pts: LonLat[]; acum: number[]; total: number };
@@ -106,6 +110,8 @@ export function Globo({
   etiquetaAria = "Globo terráqueo con rutas de ejemplo",
   ref,
   alDibujar,
+  alTocarPunto,
+  alGirar,
 }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const estado = useRef({
@@ -115,10 +121,10 @@ export function Globo({
     inercia: 0,
     pausaGiroHasta: 0,
   });
-  const props = useRef({ paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable, alDibujar });
+  const props = useRef({ paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable, alDibujar, alTocarPunto, alGirar });
   const marcar = useRef<() => void>(() => {});
   useLayoutEffect(() => {
-    props.current = { paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable, alDibujar };
+    props.current = { paleta, geometria, giro, rutas, puntos, barco, fuente, arrastrable, alDibujar, alTocarPunto, alGirar };
     marcar.current();
   });
   const densas = useRef(new Map<string, Densa>());
@@ -181,6 +187,8 @@ export function Globo({
     let caja = { x: 0, y: 0, w: 0, h: 0 };
     let rotTierra: LonLat | null = null;
     let tTierra = 0;
+    // Dónde quedó cada punto en el último cuadro, para saber si un toque cayó sobre él.
+    let ubicados: { i: number; x: number; y: number }[] = [];
 
     const medir = () => {
       const r = c.getBoundingClientRect();
@@ -446,10 +454,12 @@ export function Globo({
 
       // Puntos y etiquetas
       const pulso = quieto ? 0.5 : (ahora / 1600) % 1;
-      for (const pt of P.puntos) {
+      ubicados = [];
+      for (const [i, pt] of P.puntos.entries()) {
         if (!ve(pt.lonlat)) continue;
         const a = proj(pt.lonlat);
         if (!a) continue;
+        ubicados.push({ i, x: a[0], y: a[1] });
         const s = Math.max(4, Math.min(8, r * 0.014));
         ctx.beginPath();
         ctx.arc(a[0], a[1], s + pulso * s * 3, 0, Math.PI * 2);
@@ -535,9 +545,12 @@ export function Globo({
     document.addEventListener("visibilitychange", alCambiarVista);
 
     // Arrastre: horizontal gira; en táctil, el desplazamiento vertical queda para la página.
+    let inicio = { x: 0, y: 0, recorrido: 0 };
+    let giroAvisado = false;
     const abajo = (ev: PointerEvent) => {
       if (!props.current.arrastrable) return;
       const e = estado.current;
+      inicio = { x: ev.clientX, y: ev.clientY, recorrido: 0 };
       e.arrastre = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
       e.vuelo = null;
       e.inercia = 0;
@@ -552,6 +565,11 @@ export function Globo({
       const dy = ev.clientY - e.arrastre.y;
       e.arrastre.x = ev.clientX;
       e.arrastre.y = ev.clientY;
+      inicio.recorrido += Math.abs(dx) + Math.abs(dy);
+      if (!giroAvisado && inicio.recorrido > 24) {
+        giroAvisado = true;
+        props.current.alGirar?.();
+      }
       const grados = (px: number) => (px / r) * (180 / Math.PI);
       e.rot[0] -= grados(dx);
       if (ev.pointerType === "mouse") e.rot[1] = Math.max(-55, Math.min(55, e.rot[1] + grados(dy)));
@@ -563,6 +581,23 @@ export function Globo({
       if (!e.arrastre || e.arrastre.id !== ev.pointerId) return;
       e.arrastre = null;
       e.pausaGiroHasta = performance.now() + 1800;
+      const tocar = props.current.alTocarPunto;
+      if (tocar && inicio.recorrido < 10 && ev.type === "pointerup") {
+        e.inercia = 0;
+        const caja = c.getBoundingClientRect();
+        const x = ev.clientX - caja.left;
+        const y = ev.clientY - caja.top;
+        let mejor: (typeof ubicados)[number] | null = null;
+        let dist = 34;
+        for (const u of ubicados) {
+          const d = Math.hypot(u.x - x, u.y - y);
+          if (d < dist) {
+            dist = d;
+            mejor = u;
+          }
+        }
+        if (mejor) tocar(mejor.i, mejor.x, mejor.y);
+      }
     };
     c.addEventListener("pointerdown", abajo);
     c.addEventListener("pointermove", mover);
