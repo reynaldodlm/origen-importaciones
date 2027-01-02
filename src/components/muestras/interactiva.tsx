@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMoti
 import { Globo, type GloboApi, type Paleta, type Ruta } from "./globo";
 import { CLIENTE, DESTINO, Marca, Rotulo } from "./comunes";
 import { LUGARES, RUTAS, VISTA } from "@/lib/rutas-ejemplo";
+import { Toma } from "./toma";
 
 /**
  * Portada interactiva: empieza por lo que quieres traer.
@@ -168,6 +169,17 @@ export function PortadaInteractiva() {
         {anuncio}
       </p>
       <Inicio e={e} globo={globo} elegirProducto={elegirProducto} elegirOrigen={elegirOrigen} />
+      <Toma
+        producto={p}
+        origen={e.desde ? NOMBRE[e.desde] : "China o Turquía"}
+        productos={PRODUCTOS}
+        elegir={(id) => {
+          const q = porId(id);
+          if (q) elegirProducto(q);
+        }}
+        foto={(id, className) => <Foto id={id} sizes="84px" className={className} />}
+        cotizar={destinoDe(e)}
+      />
       <Viaje e={e} />
       <Celular e={e} />
       <Final e={e} cambiar={cambiar} elegirProducto={elegirProducto} />
@@ -583,8 +595,8 @@ function Viaje({ e }: { e: Eleccion }) {
 
   return (
     <section
-      id="viaje"
-      className="relative z-20 -mt-2 rounded-t-[32px] bg-white px-5 pt-7 pb-20 shadow-[0_-20px_40px_-30px_rgba(20,32,30,0.5)] sm:px-8 lg:px-14 lg:pt-16 lg:pb-28"
+      id="pasos"
+      className="relative z-20 rounded-t-[32px] bg-white px-5 pt-7 pb-20 shadow-[0_-20px_40px_-30px_rgba(20,32,30,0.5)] sm:px-8 lg:px-14 lg:pt-16 lg:pb-28"
     >
       <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
         <div className="lg:sticky lg:top-16 lg:self-start">
