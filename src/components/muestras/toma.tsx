@@ -180,8 +180,8 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
 
   const Elegir = (
     <div className="pointer-events-auto">
-      <p className="mb-2 text-center text-[12.5px] font-medium text-[#14201E]/60">¿Qué va adentro?</p>
-      <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Qué va adentro">
+      <p className="mb-2 text-center lg:text-left text-[12.5px] font-medium text-[#14201E]/60">¿Qué va adentro?</p>
+      <div className="flex flex-wrap justify-center gap-1.5 lg:max-w-[460px] lg:justify-start" role="group" aria-label="Qué va adentro">
         {productos.map((p) => {
           const si = producto?.id === p.id;
           return (
@@ -285,7 +285,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
         </ol>
 
         {/* Abajo: lo que va adentro, elegir, y al final Cotizar */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 px-4 pb-[max(20px,env(safe-area-inset-bottom))] sm:pb-10">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 px-4 pb-[max(20px,env(safe-area-inset-bottom))] sm:pb-10 lg:items-start lg:px-16 lg:pb-14">
           {fase <= 1 && Tarjeta}
           {fase === 0 && !abierto && Elegir}
           {fase === 3 && (

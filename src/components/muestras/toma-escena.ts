@@ -492,7 +492,7 @@ type Vista = { tx: number; ty: number; tz: number; az: number; el: number; r: nu
 
 // az en grados desde +x hacia +z; ancho = lo que debe caber a lo ancho (m).
 const A: Vista = { tx: 0.9, ty: 1.3, tz: 0, az: 30, el: 8, r: 0, ancho: 6.2 };
-const B: Vista = { tx: L / 2 - 1.1, ty: 1.3, tz: 0, az: 14, el: 5, r: 0, ancho: 4.3 };
+const B: Vista = { tx: L / 2 - 1.2, ty: 1.3, tz: 0, az: 14, el: 5, r: 0, ancho: 5.1 };
 const C: Vista = { tx: 0.2, ty: 1.45, tz: 0, az: 60, el: 9, r: 0, ancho: 7.8 };
 const D: Vista = { tx: 0, ty: 1.9, tz: 0, az: 66, el: 6, r: 0, ancho: 9.0 };
 
