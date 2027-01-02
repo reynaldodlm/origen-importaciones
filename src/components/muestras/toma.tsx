@@ -43,6 +43,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   const lienzo = useRef<HTMLCanvasElement>(null);
   const cuadros = useRef<Cuadros | null>(null);
   const indice = useRef<(t: number, abre: number) => number>(() => 0);
+  const productoId = useRef(producto?.id);
   const [cerca, setCerca] = useState(false);
   const [listo, setListo] = useState(false);
   const [fase, setFase] = useState(0);
@@ -83,11 +84,11 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
     let vivo = true;
     let ro: ResizeObserver | undefined;
     import("./toma-cuadros")
-      .then(({ Cuadros, indiceDe, vistaPara }) => {
+      .then(({ Cuadros, indiceDe, vistaPara, cargaPara }) => {
         const c = lienzo.current;
         if (!vivo || !c) return;
         const vista = vistaPara(window.innerWidth);
-        const q = new Cuadros(c, { vista, maxDecodificados: vista === "m" ? 8 : 10, alDibujar: () => setListo(true) });
+        const q = new Cuadros(c, { vista, carga: cargaPara(productoId.current), maxDecodificados: vista === "m" ? 6 : 8, alDibujar: () => setListo(true) });
         cuadros.current = q;
         indice.current = (t, abre) => indiceDe(t, abre, q.nS);
         q.ir(indice.current(t.get(), abreDedo.get()));
@@ -106,6 +107,14 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
     // solo al montar el lienzo; lo demás entra por ir()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cerca, quieto]);
+
+  // lo que va adentro: maquinaria tiene su carga; lo demás, huacales cerrados
+  useEffect(() => {
+    productoId.current = producto?.id;
+    const q = cuadros.current;
+    if (!q) return;
+    import("./toma-cuadros").then(({ cargaPara }) => q.cambiarCarga(cargaPara(producto?.id)));
+  }, [producto?.id]);
 
   useMotionValueEvent(t, "change", (v) => {
     if (quieto) return;
@@ -146,7 +155,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   };
   const alternar = () => animate(abreDedo, abierto ? 0 : 1, { type: "spring", stiffness: 90, damping: 18 });
 
-  const fotoFija = (nombre: "o000" | "o024", visible: boolean) => (
+  const fotoFija = (nombre: string, visible: boolean) => (
     <picture key={nombre}>
       <source media="(min-width: 640px)" srcSet={`/toma/sec/d/${nombre}.avif`} type="image/avif" />
       <source srcSet={`/toma/sec/m/${nombre}.avif`} type="image/avif" />
@@ -161,7 +170,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
       />
     </picture>
   );
-  const poster = quieto ? fotoFija("o024", true) : fotoFija("o000", !listo);
+  const poster = quieto ? fotoFija(producto?.id === "maquinaria" ? "o024" : "go024", true) : fotoFija("o000", !listo);
 
   const Tarjeta = (
     <motion.div style={{ y: tarjetaY, opacity: tarjetaOp }} className="pointer-events-none">
@@ -236,10 +245,28 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   }
 
   const textos = [
-    { ojo: "Así viaja", t: <>Abre el contenedor de {nombre}.</>, d: "Desliza las puertas con el dedo." },
+    {
+      ojo: "Así viaja",
+      t: <>Abre el contenedor de {nombre}.</>,
+      d: (
+        <>
+          <span className="pointer-coarse:hidden">Arrastra las puertas o usa el botón.</span>
+          <span className="hidden pointer-coarse:inline">Desliza las puertas con el dedo.</span>
+        </>
+      ),
+    },
     { ojo: "Adentro", t: <>Aquí va {nombre}.</>, d: `Se carga en ${origen}.` },
     { ojo: "Listo para salir", t: <>Se cierra y queda listo.</>, d: "El mismo contenedor, de principio a fin." },
-    { ojo: "Al puerto", t: <>La grúa lo sube al barco.</>, d: `Sale de ${origen} rumbo a México.` },
+    {
+      ojo: "Al puerto",
+      t: (
+        <>
+          La grúa lo sube <br className="hidden sm:block" />
+          al barco.
+        </>
+      ),
+      d: `Sale de ${origen} rumbo a México.`,
+    },
   ];
   const x = textos[fase];
 
@@ -264,7 +291,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
         </div>
 
         {/* Texto de cada tramo */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#F3F1E4] from-50% to-[#F3F1E4]/0 px-5 pt-8 pb-10 sm:px-10 sm:pt-12 lg:px-16">
+        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#F3F1E4] from-50% to-[#F3F1E4]/0 sm:bg-none px-5 pt-8 pb-10 sm:px-10 sm:pt-12 lg:px-16">
           <div className="grid">
             <AnimatePresence initial={false}>
               <motion.div
@@ -296,9 +323,15 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
         </div>
 
         {/* Avance de la toma */}
-        <ol aria-hidden className="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-2 sm:right-6">
+        <ol
+          aria-hidden
+          className="pointer-events-none absolute top-[38px] right-5 flex flex-row gap-1.5 sm:top-1/2 sm:right-6 sm:-translate-y-1/2 sm:flex-col sm:gap-2"
+        >
           {textos.map((_, i) => (
-            <li key={i} className={`block w-1.5 rounded-full transition-all duration-500 ${i === fase ? "h-6 bg-[#C94A14]" : "h-1.5 bg-[#14201E]/20"}`} />
+            <li
+              key={i}
+              className={`block rounded-full transition-all duration-500 ${i === fase ? "h-1.5 w-6 bg-[#C94A14] sm:h-6 sm:w-1.5" : "size-1.5 bg-[#14201E]/20"}`}
+            />
           ))}
         </ol>
 

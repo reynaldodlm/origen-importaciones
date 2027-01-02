@@ -5,7 +5,9 @@
  * Se descargan por cercanía al cuadro actual y solo se decodifican unos cuantos a la vez,
  * porque en iPhone lo que truena es la memoria de los cuadros ya decodificados, no los KB.
  */
-import { TOMA_MAPA, type JuegoToma } from "./toma-mapa";
+import { TOMA_MAPA, type CargaToma, type JuegoToma } from "./toma-mapa";
+
+export type { CargaToma };
 
 export const PASOS_APERTURA = 24;
 export const T_INICIO = 0.3;
@@ -30,7 +32,10 @@ export function urlsDe(juego: JuegoToma, vista: Vista, ext: "avif" | "webp") {
   return [...juego.o, ...juego.s].map((n) => `/toma/sec/${vista}/${n}.${ext}?v=${juego.v}`);
 }
 
-type Opciones = { vista: Vista; maxDecodificados: number; alDibujar?: () => void };
+type Opciones = { vista: Vista; carga: CargaToma; maxDecodificados: number; alDibujar?: () => void };
+
+/** Solo maquinaria tiene su carga renderizada; lo demás abre con huacales cerrados, nunca con un motor. */
+export const cargaPara = (id?: string): CargaToma => (id === "maquinaria" ? "maquinaria" : "general");
 
 export type Medida = { descargados: number; total: number; kb: number; decodificados: number; mbDecodificados: number; atraso: number };
 
@@ -53,10 +58,21 @@ export class Cuadros {
     private canvas: HTMLCanvasElement,
     private o: Opciones,
   ) {
-    this.juego = TOMA_MAPA[o.vista];
+    this.juego = TOMA_MAPA[o.vista][o.carga];
     this.ctx = canvas.getContext("2d", { alpha: false })!;
     this.urls = urlsDe(this.juego, o.vista, this.ext);
     this.medir();
+  }
+
+  /** Cambia lo que va adentro. Los cuadros que comparten archivo (cerrado, giro, grúa) ya descargados se reusan. */
+  cambiarCarga(carga: CargaToma) {
+    if (carga === this.o.carga) return;
+    this.o.carga = carga;
+    this.juego = TOMA_MAPA[this.o.vista][carga];
+    this.urls = urlsDe(this.juego, this.o.vista, this.ext);
+    this.dibujado = "";
+    this.pintar();
+    this.cargar();
   }
 
   get nS() {
@@ -65,7 +81,7 @@ export class Cuadros {
 
   /** Empieza a descargar, primero lo más cercano al cuadro actual. */
   cargar() {
-    for (let i = 0; i < 4; i++) this.siguiente();
+    for (let i = this.pidiendo.size; i < 4; i++) this.siguiente();
   }
 
   ir(indice: number) {
