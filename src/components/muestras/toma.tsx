@@ -301,7 +301,10 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
         </div>
 
         {/* Texto de cada tramo */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#F3F1E4] from-50% to-[#F3F1E4]/0 sm:bg-none px-5 pt-8 pb-10 sm:px-10 sm:pt-12 lg:px-16">
+        {/* En celular, el tramo de la grúa lleva su texto abajo: el spreader entra por arriba y no debe cruzarlo */}
+        <div
+          className={`pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#F3F1E4] from-50% to-[#F3F1E4]/0 px-5 pt-8 pb-10 sm:bg-none sm:px-10 sm:pt-12 lg:px-16 ${fase === 3 ? "max-sm:hidden" : ""}`}
+        >
           <div className="grid">
             <AnimatePresence initial={false}>
               <motion.div
@@ -349,6 +352,18 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 px-4 pb-[max(20px,env(safe-area-inset-bottom))] sm:pb-10 lg:items-start lg:px-16 lg:pb-14">
           {fase <= 1 && Tarjeta}
           {fase === 0 && !abierto && Elegir}
+          {fase === 3 && (
+            <motion.div
+              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-1 text-center sm:hidden"
+            >
+              <p className="text-[13px] font-medium text-[#14201E]/60">{textos[3].ojo}</p>
+              <h2 className="mt-1 text-[30px] leading-[1.04] font-[300] tracking-[-0.04em]">{textos[3].t}</h2>
+              <p className="mt-2 text-[15px] text-[#14201E]/70">{textos[3].d}</p>
+            </motion.div>
+          )}
           {fase === 3 && (
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="pointer-events-auto">
               <Link
