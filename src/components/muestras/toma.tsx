@@ -45,6 +45,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   const escena = useRef<Escena | null>(null);
   const [cerca, setCerca] = useState(false);
   const [listo, setListo] = useState(false);
+  const [sin3d, setSin3d] = useState(false);
   const [fase, setFase] = useState(0);
   const abreDedo = useMotionValue(0);
   const [abierto, setAbierto] = useState(false);
@@ -82,10 +83,13 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   useEffect(() => {
     if (!cerca || !lienzo.current) return;
     let vivo = true;
-    import("./toma-escena").then(({ crearEscena }) => {
-      if (!vivo || !lienzo.current) return;
-      escena.current = crearEscena(lienzo.current, { abre: quieto ? 1 : abreDedo.get(), t: quieto ? 0.3 : t.get(), carga }, () => setListo(true));
-    });
+    import("./toma-escena")
+      .then(({ crearEscena }) => {
+        if (!vivo || !lienzo.current) return;
+        escena.current = crearEscena(lienzo.current, { abre: quieto ? 1 : abreDedo.get(), t: quieto ? 0.3 : t.get(), carga }, () => setListo(true));
+      })
+      // sin 3D (navegador sin WebGL o conexión caída): se quedan las fotos fijas del mismo contenedor
+      .catch(() => vivo && setSin3d(true));
     return () => {
       vivo = false;
       escena.current?.dispose();
@@ -136,19 +140,26 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   };
   const alternar = () => animate(abreDedo, abierto ? 0 : 1, { type: "spring", stiffness: 90, damping: 18 });
 
-  const poster = (
-    <picture>
-      <source media="(min-width: 640px)" srcSet="/toma/cerrado-1280.avif" type="image/avif" />
-      <source srcSet="/toma/cerrado-390.avif" type="image/avif" />
+  const verAbierto = sin3d && (quieto || abierto);
+  const fotoFija = (nombre: "cerrado" | "abierto", visible: boolean) => (
+    <picture key={nombre}>
+      <source media="(min-width: 640px)" srcSet={`/toma/${nombre}-1280.avif`} type="image/avif" />
+      <source srcSet={`/toma/${nombre}-390.avif`} type="image/avif" />
       <img
-        src="/toma/cerrado-390.webp"
+        src={`/toma/${nombre}-390.webp`}
         alt=""
         aria-hidden
         decoding="async"
         loading="lazy"
-        className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${listo ? "opacity-0" : "opacity-100"}`}
+        className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"}`}
       />
     </picture>
+  );
+  const poster = (
+    <>
+      {fotoFija("cerrado", !listo && !verAbierto)}
+      {sin3d && fotoFija("abierto", verAbierto)}
+    </>
   );
 
   const Tarjeta = (
