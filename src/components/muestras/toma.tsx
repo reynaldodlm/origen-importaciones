@@ -57,9 +57,26 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   useEffect(() => {
     const el = seccion.current;
     if (!el) return;
-    const io = new IntersectionObserver(([en]) => en.isIntersecting && setCerca(true), { rootMargin: "120% 0px" });
-    io.observe(el);
-    return () => io.disconnect();
+    // espera a que la página termine de cargar y quede libre: el titular y Cotizar van primero
+    let io: IntersectionObserver | undefined;
+    let id = 0;
+    const vigilar = () => {
+      io = new IntersectionObserver(([en]) => en.isIntersecting && setCerca(true), { rootMargin: "100% 0px" });
+      io.observe(el);
+    };
+    const libre = () => {
+      const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) id = ric(vigilar, { timeout: 2000 });
+      else id = window.setTimeout(vigilar, 600);
+    };
+    if (document.readyState === "complete") libre();
+    else window.addEventListener("load", libre, { once: true });
+    return () => {
+      window.removeEventListener("load", libre);
+      window.clearTimeout(id);
+      (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id);
+      io?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
