@@ -796,7 +796,7 @@ function Celular({ e }: { e: Eleccion }) {
                   transition={{ duration: quieto ? 0 : 0.3 }}
                   className="mt-4"
                 >
-                  <PantallaEjemplo id={actual.id} producto={p?.corto ?? "producto"} origen={origen} />
+                  <PantallaEjemplo id={actual.id} producto={p?.etiqueta ?? "El que elijas"} origen={origen} />
                 </motion.div>
               </AnimatePresence>
 
@@ -826,7 +826,7 @@ function PantallaEjemplo({ id, producto, origen }: { id: string; producto: strin
       <div className="rounded-[20px] bg-white p-3.5">
         <p className="text-[14px] font-semibold">Tu cotización está lista</p>
         <div className="mt-2">
-          <Fila k="Producto" v={producto[0].toUpperCase() + producto.slice(1)} />
+          <Fila k="Producto" v={producto} />
           <Fila k="Desde" v={origen} />
           <Fila k="Precio" v="Lo ves completo aquí" />
         </div>
