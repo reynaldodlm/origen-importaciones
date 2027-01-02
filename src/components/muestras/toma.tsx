@@ -2,13 +2,14 @@
 
 /**
  * La toma: el contenedor en grande. Se abre con el dedo, adentro va lo que elegiste,
- * y al bajar se cierra y la grúa lo levanta. El 3D se carga solo cuando te acercas,
- * así el titular y Cotizar nunca lo esperan; mientras, se ve una foto fija del mismo contenedor.
+ * y al bajar se cierra, gira y la grúa lo levanta. Son cuadros ya renderizados con trazado
+ * de rayos: se piden hasta que la página quedó libre, así el titular y Cotizar nunca los esperan;
+ * mientras, se ve la foto fija del mismo contenedor.
  */
 import Link from "next/link";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import type { Carga, Escena } from "./toma-escena";
+import type { Cuadros } from "./toma-cuadros";
 
 export type ProductoToma = { id: string; etiqueta: string; enTitulo: string; corto: string };
 
@@ -22,8 +23,6 @@ type Props = {
 };
 
 const NARANJA_BOTON = "#C94A14";
-const CARGAS: Carga[] = ["ropa", "hogar", "tecnologia", "maquinaria", "muebles"];
-const cargaDe = (id?: string): Carga => (CARGAS.includes(id as Carga) ? (id as Carga) : "general");
 
 // Tramos de la toma (mismo reparto que en la escena).
 const FASES = [0, 0.3, 0.46, 0.64];
@@ -42,19 +41,18 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   const quieto = useQuieto();
   const seccion = useRef<HTMLElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const escena = useRef<Escena | null>(null);
+  const cuadros = useRef<Cuadros | null>(null);
+  const indice = useRef<(t: number, abre: number) => number>(() => 0);
   const [cerca, setCerca] = useState(false);
   const [listo, setListo] = useState(false);
-  const [sin3d, setSin3d] = useState(false);
   const [fase, setFase] = useState(0);
   const abreDedo = useMotionValue(0);
   const [abierto, setAbierto] = useState(false);
-  const carga = cargaDe(producto?.id);
   const nombre = producto ? producto.enTitulo : "tu producto";
 
   const { scrollYProgress: t } = useScroll({ target: seccion, offset: ["start start", "end end"] });
 
-  // Cargar el 3D solo al acercarse.
+  // Pedir los cuadros solo al acercarse.
   useEffect(() => {
     const el = seccion.current;
     if (!el) return;
@@ -81,34 +79,42 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   }, []);
 
   useEffect(() => {
-    if (!cerca || !lienzo.current) return;
+    if (!cerca || quieto || !lienzo.current) return;
     let vivo = true;
-    import("./toma-escena")
-      .then(({ crearEscena }) => {
-        if (!vivo || !lienzo.current) return;
-        escena.current = crearEscena(lienzo.current, { abre: quieto ? 1 : abreDedo.get(), t: quieto ? 0.3 : t.get(), carga }, () => setListo(true));
+    let ro: ResizeObserver | undefined;
+    import("./toma-cuadros")
+      .then(({ Cuadros, indiceDe, vistaPara }) => {
+        const c = lienzo.current;
+        if (!vivo || !c) return;
+        const vista = vistaPara(window.innerWidth);
+        const q = new Cuadros(c, { vista, maxDecodificados: vista === "m" ? 8 : 10, alDibujar: () => setListo(true) });
+        cuadros.current = q;
+        indice.current = (t, abre) => indiceDe(t, abre, q.nS);
+        q.ir(indice.current(t.get(), abreDedo.get()));
+        q.cargar();
+        ro = new ResizeObserver(() => q.medir());
+        ro.observe(c);
+        (window as Window & { __toma?: Cuadros }).__toma = q;
       })
-      // sin 3D (navegador sin WebGL o conexión caída): se quedan las fotos fijas del mismo contenedor
-      .catch(() => vivo && setSin3d(true));
+      .catch(() => {});
     return () => {
       vivo = false;
-      escena.current?.dispose();
-      escena.current = null;
+      ro?.disconnect();
+      cuadros.current?.dispose();
+      cuadros.current = null;
     };
-    // solo al montar el lienzo; lo demás entra por set()
+    // solo al montar el lienzo; lo demás entra por ir()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cerca, quieto]);
 
-  useEffect(() => escena.current?.set({ carga }), [carga]);
-
   useMotionValueEvent(t, "change", (v) => {
     if (quieto) return;
-    escena.current?.set({ t: v });
+    cuadros.current?.ir(indice.current(v, abreDedo.get()));
     const f = faseDe(v);
     if (f !== fase) setFase(f);
   });
   useMotionValueEvent(abreDedo, "change", (v) => {
-    escena.current?.set({ abre: v });
+    cuadros.current?.ir(indice.current(t.get(), v));
     if (v > 0.6 !== abierto) setAbierto(v > 0.6);
   });
 
@@ -140,13 +146,13 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   };
   const alternar = () => animate(abreDedo, abierto ? 0 : 1, { type: "spring", stiffness: 90, damping: 18 });
 
-  const verAbierto = sin3d && (quieto || abierto);
-  const fotoFija = (nombre: "cerrado" | "abierto", visible: boolean) => (
+  const fotoFija = (nombre: "o000" | "o024", visible: boolean) => (
     <picture key={nombre}>
-      <source media="(min-width: 640px)" srcSet={`/toma/${nombre}-1280.avif`} type="image/avif" />
-      <source srcSet={`/toma/${nombre}-390.avif`} type="image/avif" />
+      <source media="(min-width: 640px)" srcSet={`/toma/sec/d/${nombre}.avif`} type="image/avif" />
+      <source srcSet={`/toma/sec/m/${nombre}.avif`} type="image/avif" />
+      <source media="(min-width: 640px)" srcSet={`/toma/sec/d/${nombre}.webp`} type="image/webp" />
       <img
-        src={`/toma/${nombre}-390.webp`}
+        src={`/toma/sec/m/${nombre}.webp`}
         alt=""
         aria-hidden
         decoding="async"
@@ -155,12 +161,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
       />
     </picture>
   );
-  const poster = (
-    <>
-      {fotoFija("cerrado", !listo && !verAbierto)}
-      {sin3d && fotoFija("abierto", verAbierto)}
-    </>
-  );
+  const poster = quieto ? fotoFija("o024", true) : fotoFija("o000", !listo);
 
   const Tarjeta = (
     <motion.div style={{ y: tarjetaY, opacity: tarjetaOp }} className="pointer-events-none">
@@ -221,7 +222,6 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
           <h2 className="mt-1 text-[30px] leading-[1.05] font-[300] tracking-[-0.04em] sm:text-[44px]">Adentro va {nombre}.</h2>
           <div className="relative mt-6 h-[62svh] min-h-[360px] overflow-hidden rounded-[28px]">
             {poster}
-            <canvas ref={lienzo} className="absolute inset-0 size-full" aria-label="Contenedor abierto con la carga adentro" role="img" />
             <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">{Tarjeta}</div>
           </div>
           <ol className="mt-6 grid gap-2 text-[15px] text-[#14201E]/75 sm:grid-cols-3">
@@ -238,7 +238,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
   const textos = [
     { ojo: "Así viaja", t: <>Abre el contenedor de {nombre}.</>, d: "Desliza las puertas con el dedo." },
     { ojo: "Adentro", t: <>Aquí va {nombre}.</>, d: `Se carga en ${origen}.` },
-    { ojo: "Listo para salir", t: <>Se cierra y queda listo para salir.</>, d: "El mismo contenedor, de principio a fin." },
+    { ojo: "Listo para salir", t: <>Se cierra y queda listo.</>, d: "El mismo contenedor, de principio a fin." },
     { ojo: "Al puerto", t: <>La grúa lo sube al barco.</>, d: `Sale de ${origen} rumbo a México.` },
   ];
   const x = textos[fase];
@@ -255,25 +255,32 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
           onPointerCancel={alSoltar}
           onPointerLeave={alSoltar}
         >
-          <canvas ref={lienzo} className="absolute inset-0 size-full" role="img" aria-label="Contenedor naranja que se abre, se cierra y la grúa levanta" />
+          <canvas
+            ref={lienzo}
+            className={`absolute inset-0 size-full transition-opacity duration-300 ${listo ? "opacity-100" : "opacity-0"}`}
+            role="img"
+            aria-label="Contenedor naranja que se abre, se cierra, gira y la grúa levanta"
+          />
         </div>
 
         {/* Texto de cada tramo */}
         <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#F3F1E4] from-50% to-[#F3F1E4]/0 px-5 pt-8 pb-10 sm:px-10 sm:pt-12 lg:px-16">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={fase}
-              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-[560px]"
-            >
-              <p className="text-[13px] font-medium text-[#14201E]/60">{x.ojo}</p>
-              <h2 className="mt-1 text-[30px] leading-[1.04] font-[300] tracking-[-0.04em] sm:text-[44px] lg:text-[56px]">{x.t}</h2>
-              <p className="mt-2 text-[15px] text-[#14201E]/70">{x.d}</p>
-            </motion.div>
-          </AnimatePresence>
+          <div className="grid">
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={fase}
+                initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-[560px] [grid-area:1/1]"
+              >
+                <p className="text-[13px] font-medium text-[#14201E]/60">{x.ojo}</p>
+                <h2 className="mt-1 text-[30px] leading-[1.04] font-[300] tracking-[-0.04em] sm:text-[44px] lg:text-[56px]">{x.t}</h2>
+                <p className="mt-2 text-[15px] text-[#14201E]/70">{x.d}</p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
           {fase === 0 && (
             <button
               type="button"
