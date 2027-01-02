@@ -79,15 +79,25 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
     };
   }, []);
 
+  // celular o escritorio; si la ventana cruza el corte, se rehace con los cuadros que tocan
+  const [grande, setGrande] = useState<boolean | null>(null);
   useEffect(() => {
-    if (!cerca || quieto || !lienzo.current) return;
+    const mq = window.matchMedia("(min-width: 640px)");
+    const cambio = () => setGrande(mq.matches);
+    cambio();
+    mq.addEventListener("change", cambio);
+    return () => mq.removeEventListener("change", cambio);
+  }, []);
+
+  useEffect(() => {
+    if (!cerca || quieto || grande === null || !lienzo.current) return;
     let vivo = true;
     let ro: ResizeObserver | undefined;
     import("./toma-cuadros")
-      .then(({ Cuadros, indiceDe, vistaPara, cargaPara }) => {
+      .then(({ Cuadros, indiceDe, cargaPara }) => {
         const c = lienzo.current;
         if (!vivo || !c) return;
-        const vista = vistaPara(window.innerWidth);
+        const vista = grande ? "d" : "m";
         const q = new Cuadros(c, { vista, carga: cargaPara(productoId.current), maxDecodificados: vista === "m" ? 6 : 8, alDibujar: () => setListo(true) });
         cuadros.current = q;
         indice.current = (t, abre) => indiceDe(t, abre, q.nS);
@@ -106,7 +116,7 @@ export function Toma({ producto, origen, productos, elegir, foto, cotizar }: Pro
     };
     // solo al montar el lienzo; lo demás entra por ir()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cerca, quieto]);
+  }, [cerca, quieto, grande]);
 
   // lo que va adentro: maquinaria tiene su carga; lo demás, huacales cerrados
   useEffect(() => {
